@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="656" height="114" viewBox="0 0 328 57" role="img" aria-labelledby="title">
+  <title id="title">Open the interactive courtyard</title>
+  <rect x="1" y="1" width="326" height="55" rx="8" fill="#192d28" stroke="#718379"/>
+  <g transform="translate(22,16)" fill="none" stroke="#f9edcf" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="7" cy="21" r="4.3"/>
+    <path d="M7 21l8-6 14-1 7-6 7-1M15 15l7 10 5-.4 3-11"/>
+    <path fill="#d67041" stroke="none" d="M3 2q-1-2 2-2l28 3-4 9-15 1Z"/>
+    <path d="M2 1l31 2"/>
+  </g>
+  <text x="79" y="35" font-family="Georgia,serif" font-size="21" fill="#f9edcf">Explore the courtyard</text>
+  <path d="M283 29h19m-8-8 8 8-8 8" stroke="#ed996c" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"/>
+</svg>
