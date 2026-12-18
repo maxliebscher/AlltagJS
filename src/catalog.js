@@ -5,6 +5,7 @@ import { marketSpecs } from './market/plans.js'
 
 // Width across X, height along Y, depth along Z. Nominal envelopes in metres.
 // Slots are stable. A new finish or detail tier never changes the contact pattern.
+// Core kinds only. src/plan.js appends the generated collections.
 export const catalogue = {
   ...workshopSpecs,
   ...marketSpecs,
@@ -24,6 +25,56 @@ export const catalogue = {
   foldingChair: {family:'garden',size:[.506,.838,.566],state:{fold:0},
     measures:{halfRail:.306,openAngle:.81,closedAngle:.134,foot:.014,seatDepth:.421}}
 }
-export const kinds=Object.freeze(Object.keys(catalogue))
-export const familyOf=kind=>Object.hasOwn(catalogue,kind)?catalogue[kind].family:undefined
 export const isTool=kind=>Object.hasOwn(catalogue,kind)&&!!catalogue[kind].tool
+
+// Collection convention. src/collections/<slug>-plans.js exports `specs`, plain
+// entries of one family, and pose(plan,state,api) like marketPose. The emitter
+// src/collections/<slug>.js exports emit(builder,plan). tools/collections.mjs
+// runs these checks before generating code and src/plan.js again on import.
+export const families=Object.freeze(['garden','market','street'])
+const word=/^[a-z][A-Za-z0-9]{0,47}$/
+// readState gives these controls a non-unit range or a fixed meaning.
+const reserved=['up','distance','bottles','steer']
+const plain=v=>v!==null&&typeof v==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(v))
+// JSON turns -0 into 0, which would break the plan round trip.
+const real=v=>Number.isFinite(v)&&!Object.is(v,-0)
+function named(key,what,at) {
+  if (!word.test(key)||key in Object.prototype) throw new TypeError(at+': invalid '+what+' name '+key)
+}
+export function checkSlug(slug) {
+  if (typeof slug!=='string'||slug.length>40||!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(slug)||
+    /-(plans|parts)$/.test(slug)||slug in Object.prototype) throw new TypeError('Invalid collection slug '+slug)
+  return slug
+}
+/** Validates one collection against the kinds taken so far and returns its kinds in order. */
+export function checkCollection(slug,{specs,pose}={},taken={}) {
+  checkSlug(slug)
+  if (!plain(specs)||typeof pose!=='function') throw new TypeError(slug+': export specs and pose(plan,state,api)')
+  const list=Object.keys(specs),family=specs[list[0]]?.family
+  if (!families.includes(family)) throw new TypeError(slug+': specs need entries of family garden, market or street')
+  const folded=new Set(Object.keys(taken).map(kind=>kind.toLowerCase()))
+  for (const kind of list) {
+    const at=slug+'/'+kind
+    named(kind,'kind',slug)
+    if (folded.has(kind.toLowerCase())) throw new RangeError(at+': duplicate kind')
+    folded.add(kind.toLowerCase())
+    if (!plain(specs[kind])) throw new TypeError(at+': expected a plain catalogue entry')
+    const {family:own,size,state={},measures={},...rest}=specs[kind]
+    if (Object.keys(rest).length) throw new TypeError(at+': unsupported field '+Object.keys(rest)[0])
+    if (own!==family) throw new TypeError(at+': every entry needs family '+family)
+    if (!Array.isArray(size)||size.length!==3||!size.every(v=>real(v)&&v>0)) throw new TypeError(at+': size needs three positive metres')
+    if (!plain(state)||!plain(measures)) throw new TypeError(at+': state and measures must be plain objects')
+    for (const [key,v] of Object.entries(state)) {
+      named(key,'control',at)
+      if (reserved.includes(key)) throw new RangeError(at+': control name '+key+' is reserved')
+      if (!real(v)||v<0||v>1) throw new RangeError(at+': control '+key+' needs a default from 0 to 1 (not -0)')
+    }
+    for (const [key,v] of Object.entries(measures)) {
+      named(key,'measure',at)
+      if (!real(v)&&!(Array.isArray(v)&&(v.length===2||v.length===3)&&v.every(real))) {
+        throw new TypeError(at+': measure '+key+' must be a finite number, pair or triple (not -0)')
+      }
+    }
+  }
+  return list
+}

@@ -3,10 +3,24 @@ import { workshopPose, hosePlan } from './garden/plans.js'
 import { standSpecs,standPose } from './market/display.js'
 import { streetPose } from './street/plans.js'
 import { marketPose } from './market/plans.js'
-import { catalogue, kinds, familyOf, isTool } from './catalog.js'
+import { catalogue as core, isTool, checkCollection } from './catalog.js'
+import collections from './generated/plans.js'
 import { X,Y,Z,O, add, cross, dir, point, unit, hinge, compose, identity, checkFrame, sample, number, vector, inverseDir } from './math.js'
-export { kinds, familyOf }
 export { toMatrix } from './math.js'
+
+// Generated collections follow the core kinds in slug order. Each is checked
+// on import, so a clash or a malformed entry fails loudly instead of loading.
+const catalogue={...core},owners={}
+for (const [slug,entry] of Object.entries(collections)) {
+  for (const kind of checkCollection(slug,entry,catalogue)) {
+    catalogue[kind]=entry.specs[kind]
+    owners[kind]=slug
+  }
+}
+export const kinds=Object.freeze(Object.keys(catalogue))
+export const familyOf=kind=>Object.hasOwn(catalogue,kind)?catalogue[kind].family:undefined
+/** Slug of the collection that supplies a kind, undefined for a core kind. */
+export const collectionOf=kind=>Object.hasOwn(owners,kind)?owners[kind]:undefined
 
 export const weinstrasse = Object.freeze({region:'Südliche Weinstraße',year:1981,
   finishes:Object.freeze(['pine','oxblood','sea','butter']),construction:'riveted'})
@@ -146,7 +160,9 @@ export function describeObject(plan,patch={},frame=identity) {
   }
   const both=[-1,1]
   const api={result,rigs,anchor,contact,four,box,surface,access,spaces}
-  if (plan.family==='street') streetPose(plan,state,api)
+  const slug=collectionOf(kind)
+  if (slug) collections[slug].pose(plan,state,api)
+  else if (plan.family==='street') streetPose(plan,state,api)
   else if (Object.hasOwn(standSpecs,kind)) standPose(plan,state,api)
   else if (plan.family==='market') marketPose(plan,state,api)
   else if (kind==='wheelbarrow') {

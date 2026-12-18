@@ -1,0 +1,128 @@
+{
+  "washBoard": {
+    "name": "Washboard",
+    "use": "Stood in the tub while soaped linen is scrubbed down its 22 rounded wooden slats.",
+    "view": [
+      0.9,
+      1.6,
+      1.3
+    ]
+  },
+  "laundryTub": {
+    "name": "Zinc wash tub",
+    "use": "Holds about 52 litres of wash or rinse water and is lifted by its two wood-rolled end handles.",
+    "view": [
+      1.3,
+      1.1,
+      1.5
+    ]
+  },
+  "wringer": {
+    "name": "Roller wringer",
+    "use": "Clamped to a tub rim, the crank turns both rollers while the top screw closes their gap to press water out.",
+    "view": [
+      1.5,
+      1,
+      1.4
+    ]
+  },
+  "clothesPeg": {
+    "name": "Clothes peg",
+    "use": "Squeezing the handle ends rocks the upper leg on its coil spring and opens the jaw by about 7 mm.",
+    "view": [
+      1.2,
+      1,
+      1.5
+    ]
+  },
+  "pegBasket": {
+    "name": "Peg basket",
+    "use": "Wire basket for pegs that hangs from the line by its hooked bail, which folds back level with the rim.",
+    "view": [
+      1.3,
+      1.2,
+      1.5
+    ]
+  },
+  "wickerHamper": {
+    "name": "Laundry hamper",
+    "use": "Willow hamper for linen, carried by its side handles, with a lid that swings up and back on withy loops.",
+    "view": [
+      1.4,
+      1.2,
+      1.6
+    ]
+  },
+  "collapsibleAirer": {
+    "name": "Clotheshorse",
+    "use": "Three hinged pine leaves stand in a zigzag to air washing and fold flat against each other for storage.",
+    "view": [
+      1.6,
+      1.1,
+      1.8
+    ]
+  },
+  "flatIron": {
+    "name": "Smoothing iron",
+    "use": "Solid iron heated on the stove top, pushed point first by its wooden grip and set down on its trivet.",
+    "view": [
+      1.2,
+      1,
+      1.4
+    ]
+  },
+  "sleeveBoard": {
+    "name": "Sleeve board",
+    "use": "Set on a table so a sleeve slides over the narrow padded arm and each side is pressed without a crease.",
+    "view": [
+      1.3,
+      1.1,
+      1.5
+    ]
+  },
+  "ironingBoard": {
+    "name": "Ironing board",
+    "use": "Padded board on a scissor stand. Folding swings both leg frames flat as the top sinks towards the floor.",
+    "view": [
+      1.5,
+      1.2,
+      1.7
+    ]
+  },
+  "soapDish": {
+    "name": "Soap dish",
+    "use": "Enamel dish beside the tub that keeps a bar of curd soap dry on a perforated zinc grid.",
+    "view": [
+      1.2,
+      1.3,
+      1.4
+    ]
+  },
+  "carpetBeater": {
+    "name": "Carpet beater",
+    "use": "Swung by its wrapped grip to beat dust from rugs hung over a rail while the woven cane head flexes.",
+    "view": [
+      1,
+      1.6,
+      1.2
+    ]
+  },
+  "clothBrush": {
+    "name": "Clothes brush",
+    "use": "Stroked along dried coats and trousers to lift lint, held by its waisted beech back.",
+    "view": [
+      1.2,
+      1.1,
+      1.5
+    ]
+  },
+  "washBoiler": {
+    "name": "Wash boiler",
+    "use": "Wood-fired copper for boiling whites. The firing door swings open for stoking and the lid lifts back.",
+    "view": [
+      1.4,
+      1.1,
+      1.6
+    ]
+  }
+}

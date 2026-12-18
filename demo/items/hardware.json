@@ -1,0 +1,119 @@
+{
+  "clawHammer": {
+    "name": "Claw hammer",
+    "use": "The crowned face drives a nail. The slotted claw draws it out again.",
+    "view": [
+      0.55,
+      0.75,
+      0.45
+    ]
+  },
+  "engineersHammer": {
+    "name": "Engineer's hammer",
+    "use": "Bench hammer with a square face for striking and a cross peen for drawing and riveting metal, held at the swell of the ash haft.",
+    "view": [
+      -0.5,
+      0.75,
+      0.5
+    ]
+  },
+  "woodenMallet": {
+    "name": "Wooden mallet",
+    "use": "A tapered haft passes through the beech head, which seats a joint without bruising the timber.",
+    "view": [
+      0.6,
+      0.6,
+      0.55
+    ]
+  },
+  "clubHammer": {
+    "name": "Club hammer",
+    "use": "Short heavy two-faced hammer for masonry chisels and stakes, swung with one hand from the dipped end of the haft.",
+    "view": [
+      0.6,
+      0.65,
+      0.5
+    ]
+  },
+  "tackHammer": {
+    "name": "Tack hammer",
+    "use": "Set upholstery tacks with the narrow face and lift them with the split claw.",
+    "view": [
+      0.5,
+      0.8,
+      0.4
+    ]
+  },
+  "ballPeenHammer": {
+    "name": "Ball-peen hammer",
+    "use": "Metalworker's hammer with a flat face for punches and a hardened ball for closing rivets and shaping sheet.",
+    "view": [
+      -0.55,
+      0.75,
+      0.45
+    ]
+  },
+  "pincers": {
+    "name": "Pincers",
+    "use": "Spread the handles to part the rounded jaws. Rock the head on the timber to draw a nail.",
+    "view": [
+      0.35,
+      0.8,
+      0.5
+    ]
+  },
+  "combinationPliers": {
+    "name": "Combination pliers",
+    "use": "Spread the dipped handles to open the serrated nose, pipe grip and wire cutters.",
+    "view": [
+      0.3,
+      0.85,
+      0.45
+    ]
+  },
+  "sideCutters": {
+    "name": "Side cutters",
+    "use": "The two bevelled edges meet at the joint to make a flush cut in wire.",
+    "view": [
+      0.3,
+      0.85,
+      0.45
+    ]
+  },
+  "needlePliers": {
+    "name": "Needle-nose pliers",
+    "use": "The tapered jaws open in a narrow arc to place or bend wire in tight spaces.",
+    "view": [
+      0.3,
+      0.85,
+      0.4
+    ]
+  },
+  "adjustableSpanner": {
+    "name": "Adjustable spanner",
+    "use": "Turn the worm to slide the lower jaw along the head. The jaws fit nuts up to 30 mm across.",
+    "view": [
+      0.4,
+      0.85,
+      0.35
+    ]
+  },
+  "pipeWrench": {
+    "name": "Pipe wrench",
+    "use": "Turn the knurled nut to draw the toothed hook away from the heel and admit a larger pipe.",
+    "view": [
+      -0.45,
+      0.8,
+      0.4
+    ]
+  },
+  "handVice": {
+    "name": "Hand vice",
+    "use": "Loosening the wing nut lets the leaf spring spread the jaws for a pin or thin strip of metal.",
+    "view": [
+      0.65,
+      0.55,
+      0.5
+    ]
+  }
+}

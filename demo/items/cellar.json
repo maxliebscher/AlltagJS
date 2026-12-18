@@ -1,0 +1,128 @@
+{
+  "wineBarrel": {
+    "name": "Oak wine cask",
+    "use": "The 250 L oak cask rests between two wedges. Lift the bung clear of its hole to fill the cask.",
+    "view": [
+      0.62,
+      0.38,
+      0.69
+    ]
+  },
+  "caskStand": {
+    "name": "Cask stand",
+    "use": "Two saddle bearers on tusk-tenoned rails carry a lying cask at the cradle anchor, 300 mm above the floor, with a board for its wedges.",
+    "view": [
+      0.66,
+      0.45,
+      0.6
+    ]
+  },
+  "woodenTub": {
+    "name": "Oval harvest tub",
+    "use": "A 100 L hooped oak tub for grapes or must, lifted by two people through the hand slots in its ear staves.",
+    "view": [
+      0.55,
+      0.55,
+      0.63
+    ]
+  },
+  "grapeHotte": {
+    "name": "Back-carried grape hotte",
+    "use": "A 45 L staved hotte worn on the back by two leather straps on its flat side and tipped forward over the shoulder to empty.",
+    "view": [
+      0.6,
+      0.35,
+      0.72
+    ]
+  },
+  "harvestHod": {
+    "name": "Two-man harvest hod",
+    "use": "A 75 L tapered vessel carried by two bearers on ash poles that run through four forged lugs, with a grip at each pole end.",
+    "view": [
+      0.58,
+      0.42,
+      0.7
+    ]
+  },
+  "demijohn": {
+    "name": "Wicker demijohn",
+    "use": "A 25 L corked glass balloon in a woven willow cover, lifted by the two twisted handles at its shoulder.",
+    "view": [
+      0.6,
+      0.36,
+      0.71
+    ]
+  },
+  "bottleWasher": {
+    "name": "Hand-cranked bottle washer",
+    "use": "A bottle is pushed over the brush from the left while the handle is turned. Crank makes one full turn of the handle and four counter-turns of the brush.",
+    "view": [
+      0.42,
+      0.42,
+      0.8
+    ]
+  },
+  "barrelTap": {
+    "name": "Brass cask tap",
+    "use": "The barbed hollow shank is driven into a cask's tap hole and wine runs from the spout. Turn swings the key a quarter turn from shut to open.",
+    "view": [
+      0.72,
+      0.4,
+      0.57
+    ]
+  },
+  "cooperMallet": {
+    "name": "Cooper's mallet",
+    "use": "An iron-banded beech mallet for driving bungs, taps and hoops, held by the ash handle.",
+    "view": [
+      0.62,
+      0.5,
+      0.6
+    ]
+  },
+  "bungPuller": {
+    "name": "Bung puller",
+    "use": "The bridge stands over a bung and the screw is turned into it. Draw winds the wing nut nine turns to raise the spindle and bung by 45 mm.",
+    "view": [
+      0.5,
+      0.3,
+      0.81
+    ]
+  },
+  "corkscrew": {
+    "name": "T-handle corkscrew",
+    "use": "A turned beech handle with an open steel worm that is twisted into a cork and pulled straight out.",
+    "view": [
+      0.6,
+      0.52,
+      0.61
+    ]
+  },
+  "tastingCup": {
+    "name": "Pewter tasting cup",
+    "use": "A shallow bossed cup for judging colour and clarity in the cellar, held by the thumb ring.",
+    "view": [
+      0.45,
+      0.62,
+      0.64
+    ]
+  },
+  "wineThief": {
+    "name": "Glass wine thief",
+    "use": "A hollow glass pipette dipped through the bung hole and closed with a thumb on the top hole to lift a sample from the cask.",
+    "view": [
+      0.7,
+      0.45,
+      0.55
+    ]
+  },
+  "fillingFunnel": {
+    "name": "Cask filling funnel",
+    "use": "A tinned funnel with a strainer and a vent rib on its spout, set in the bung hole to fill a cask and carried by its strap handle.",
+    "view": [
+      0.55,
+      0.4,
+      0.73
+    ]
+  }
+}

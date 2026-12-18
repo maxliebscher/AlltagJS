@@ -1,0 +1,128 @@
+{
+  "foldingRule": {
+    "name": "Folding rule",
+    "use": "Two-metre wooden rule with brass spring joints and millimetre marks. Open swings the top link through 180 degrees about its joint.",
+    "view": [
+      0.6,
+      0.9,
+      1
+    ]
+  },
+  "spiritLevel": {
+    "name": "Spirit level",
+    "use": "600 mm pearwood level with a recessed level vial, a plumb vial in a brass-bezelled window and a ruled front edge. It stands on its sole.",
+    "view": [
+      0.9,
+      0.6,
+      1.2
+    ]
+  },
+  "trySquare": {
+    "name": "Try square",
+    "use": "Rosewood stock with a brass face and a riveted, ruled steel blade. It rests on the stock edge and the blade tip.",
+    "view": [
+      0.5,
+      1.1,
+      0.9
+    ]
+  },
+  "markingGauge": {
+    "name": "Marking gauge",
+    "use": "Beech gauge with a ruled stem, steel pin and brass thumbscrew. Set slides the fence from 4 to 144 mm from the pin.",
+    "view": [
+      0.8,
+      0.8,
+      1.1
+    ]
+  },
+  "braceDrill": {
+    "name": "Brace and bit",
+    "use": "As the bow turns, the head rises about the auger point so the grip clears the bench.",
+    "view": [
+      0.7,
+      0.9,
+      1
+    ]
+  },
+  "handDrill": {
+    "name": "Hand drill",
+    "use": "Geared hand drill with a spoked drive wheel, face teeth and a 12-tooth pinion. Turn cranks the wheel once and the chuck four times.",
+    "view": [
+      0.6,
+      1,
+      0.9
+    ]
+  },
+  "benchPlane": {
+    "name": "Horned smoothing plane",
+    "use": "Beech plane with a hornbeam sole, front horn, wedged iron and cap iron. Depth taps the iron from 1.5 mm retracted to a 0.1 mm cut.",
+    "view": [
+      1,
+      0.8,
+      0.8
+    ]
+  },
+  "blockPlane": {
+    "name": "Block plane",
+    "use": "Low-angle cast plane. Mouth opens the toe plate 0.4 to 4 mm by lever, depth advances the iron by its adjuster.",
+    "view": [
+      0.9,
+      0.8,
+      0.9
+    ]
+  },
+  "woodChisel": {
+    "name": "Bench chisel",
+    "use": "20 mm firmer chisel with an octagonal hornbeam handle, strike hoop and bevelled edge, lying on a handle flat and its back.",
+    "view": [
+      0.8,
+      0.9,
+      0.7
+    ]
+  },
+  "gouge": {
+    "name": "Gouge",
+    "use": "22 mm out-cannel gouge with a six-sided handle, brass ferrule and curved bevel, resting on a handle flat and its convex back.",
+    "view": [
+      0.8,
+      0.9,
+      0.7
+    ]
+  },
+  "copingSaw": {
+    "name": "Coping saw",
+    "use": "Deep spring-steel frame with a pinned blade. Tension turns the handle twice and draws the rear spigot and blade 1.5 mm into seat.",
+    "view": [
+      0.6,
+      1.1,
+      0.9
+    ]
+  },
+  "hacksaw": {
+    "name": "Hacksaw",
+    "use": "Painted frame with a riveted pistol grip and a 300 mm blade. Tension turns the front nut three turns and pulls the hook bolt 1.5 mm.",
+    "view": [
+      0.6,
+      1.1,
+      0.9
+    ]
+  },
+  "barClamp": {
+    "name": "Bar clamp",
+    "use": "Serrated steel rail with cast flanged jaws and a wooden screw handle. Open slides the jaw along the rail and screw drives the swivel pad up to 35 mm.",
+    "view": [
+      0.7,
+      1,
+      1
+    ]
+  },
+  "screwClamp": {
+    "name": "Wooden handscrew",
+    "use": "Two beech jaws on a pair of threaded spindles. Open turns both handles and moves the front jaw from 4 to 154 mm.",
+    "view": [
+      1,
+      1,
+      0.8
+    ]
+  }
+}

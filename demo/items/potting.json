@@ -1,0 +1,128 @@
+{
+  "terracottaPot": {
+    "name": "Pressed clay flowerpot",
+    "use": "Clay pot with a drain bore under a crock shard, nesting in a stack on its rolled rim band",
+    "view": [
+      1,
+      0.8,
+      1.2
+    ]
+  },
+  "seedPan": {
+    "name": "Shallow seed pan",
+    "use": "Wide shallow clay pan with five drain bores for sowing fine seed, stood in water to soak from below",
+    "view": [
+      0.9,
+      1.1,
+      1.2
+    ]
+  },
+  "strawberryPot": {
+    "name": "Strawberry jar",
+    "use": "Tall clay jar with cupped side pockets, each planted with a runner while the neck takes the crown",
+    "view": [
+      1,
+      0.6,
+      1.2
+    ]
+  },
+  "orchidPot": {
+    "name": "Slotted orchid pot",
+    "use": "Clay pot with slotted walls and short feet so bark compost and aerial roots stay airy and drain fast",
+    "view": [
+      1,
+      0.8,
+      1.2
+    ]
+  },
+  "hangingBowl": {
+    "name": "Wire hanging basket",
+    "use": "Moss-lined wire basket hung by its ring on three chains, the chains lie slack when it is set down",
+    "view": [
+      0.9,
+      0.9,
+      1.1
+    ]
+  },
+  "windowBox": {
+    "name": "Window box with zinc liner",
+    "use": "Painted wooden box hooked over a railing, the zinc liner lifts out by its end grips for replanting",
+    "view": [
+      0.6,
+      0.5,
+      1
+    ]
+  },
+  "plantSaucer": {
+    "name": "Glazed clay saucer",
+    "use": "Shallow clay saucer under a pot that catches drain water and stacks inside the next saucer",
+    "view": [
+      0.9,
+      1.1,
+      1.2
+    ]
+  },
+  "pressedFibrePot": {
+    "name": "Pressed fibre pot",
+    "use": "Square pot of pressed peat fibre that is planted whole with the seedling and rots away in the bed",
+    "view": [
+      1,
+      0.8,
+      1.2
+    ]
+  },
+  "pottingTray": {
+    "name": "Potting tray",
+    "use": "Low-fronted wooden tray with a zinc floor set on a bench to mix compost and fill pots with a dibber",
+    "view": [
+      0.8,
+      0.9,
+      1.2
+    ]
+  },
+  "gardenCloche": {
+    "name": "Glass bell cloche",
+    "use": "Blown glass bell set over a tender plant and lifted straight up by its knob to water and air it",
+    "view": [
+      1,
+      0.6,
+      1.2
+    ]
+  },
+  "caneTeepee": {
+    "name": "Bamboo cane wigwam",
+    "use": "Five canes lashed at the top and spread by a ring, pushed into a pot for beans and lifted out whole",
+    "view": [
+      1,
+      0.5,
+      1.3
+    ]
+  },
+  "seedSower": {
+    "name": "Push seed drill",
+    "use": "Single-wheel drill pushed along a row, the wheel drives a belt to the seed roller and the lid flips open to fill",
+    "view": [
+      1.3,
+      0.7,
+      0.8
+    ]
+  },
+  "transplantBoard": {
+    "name": "Dibbing board",
+    "use": "Pegged beech board pressed by its bar into a filled seed tray to make twenty-four planting holes at once",
+    "view": [
+      0.9,
+      1,
+      1.2
+    ]
+  },
+  "rootTrainer": {
+    "name": "Root trainer rack",
+    "use": "Rack of hinged zinc cell books for deep-rooted seedlings, the front leaf swings down to free the root balls",
+    "view": [
+      1,
+      0.8,
+      1.3
+    ]
+  }
+}

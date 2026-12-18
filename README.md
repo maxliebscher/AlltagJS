@@ -11,17 +11,20 @@
 
 <p align="center">
   <a href="https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4"><strong>Watch with sound · 9 seconds</strong></a> ·
-  <a href="docs/catalog.md">41 objects</a> ·
+  <a href="docs/catalog.md">41 core objects</a> ·
+  <a href="docs/collections.md">166 objects in 12 collections</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
   <a href="#placing-a-set">Placement</a> ·
-  <a href="docs/measurements.md">Performance</a> ·
+  <a href="docs/measurements.md">Performance (v0.3.0)</a> ·
   <a href="LICENSE">MIT license</a>
 </p>
 
 A half-full watering can stands beside the tap. The hose still lies on the wet stones. A pair of gloves rests on the ledge where the gardener took them off.
 
 Open the [Hanghof](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&slope=4&stage=work&view=walk) and pick the barrow. Drag its tray to lift the handles, roll the wheel and leave a print. Choose **Break** to see it loaded with soil. In [the market gateway](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1981&view=scale&time=3.42), slide the ruler back to see the scale settle under a bowl of fruit. Try [drawing water](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1993&view=pump&slope=4&time=2.74) at the cast-iron pump to fill a pail. At [the bus stop](https://maxliebscher.github.io/AlltagJS/?site=stop&seed=1981&view=rack&time=1.6), guide a second bicycle past the first.
+
+Explore all **207 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
 
 ## Gallery
 
@@ -35,17 +38,20 @@ The scene bar follows the selected object. Click its portrait for a close-up. Us
 
 ## Quick start
 
-Install the [release tarball](https://github.com/maxliebscher/AlltagJS/releases/tag/v0.3.0) alongside the host's Three.js. The library ships as ES modules with TypeScript declarations.
+Install the current catalogue from `main` alongside the host's Three.js. The library ships as ES modules with TypeScript declarations.
 
 ```sh
-npm install three@0.185.1 https://github.com/maxliebscher/AlltagJS/releases/download/v0.3.0/alltagjs-0.3.0.tgz
+npm install three@0.185.1 https://github.com/maxliebscher/AlltagJS/archive/refs/heads/main.tar.gz
 ```
 
-This one-frame browser example works in a project with an ESM bundler. A [running example with shadows](https://maxliebscher.github.io/AlltagJS/example.html) and its [complete source](demo/minimal.js) include cleanup and resizing.
+The [v0.3.0 release](https://github.com/maxliebscher/AlltagJS/releases/tag/v0.3.0) contains the original 41 objects. The demo and `main` also include the [supplemental collections](docs/collections.md).
+
+This one-frame browser example works in a project with an ESM bundler and top-level `await`. A [running example with shadows](https://maxliebscher.github.io/AlltagJS/example.html) and its [complete source](demo/minimal.js) include cleanup and resizing.
 
 ```js
 import * as THREE from 'three'
-import { planObject, buildObject } from 'alltagjs/garden'
+import { planObject } from 'alltagjs/plan'
+import { loadObject } from 'alltagjs/lazy'
 
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0xece7db)
@@ -57,7 +63,7 @@ sun.position.set(3, 5, 2)
 scene.add(sun, new THREE.HemisphereLight(0xe4f1ff, 0xf6d196, 1.65))
 
 const plan = planObject('wheelbarrow', { seed: 1981, finish: 'pine' })
-const cart = buildObject(plan, { lod: 'near' })
+const cart = await loadObject(plan, { lod: 'near' })
 scene.add(cart.group)
 const renderer = new THREE.WebGLRenderer({ antialias: true })
 renderer.setSize(innerWidth, innerHeight)
@@ -70,18 +76,36 @@ addEventListener('pagehide', () => {
 }, { once: true })
 ```
 
+### Loading geometry
+
+`alltagjs/plan` creates and checks plans without geometry or Three.js. `loadObject` then imports the shared renderer with only the geometry a plan needs. A core kind loads the core objects of its family. A collection kind loads that single collection. Each chunk loads once and is reused.
+
+The family entries build synchronously. `alltagjs/garden`, `alltagjs/market` and `alltagjs/street` each bundle the core objects of their family with every collection of that family. `loadFamily(kind)` imports the same entry on demand. Prefer `loadObject` for a scene with a few kinds and a family entry for a scene that draws on many collections at once.
+
+```js
+import { collectionOf } from 'alltagjs/plan'
+import { planObject, buildObject } from 'alltagjs/garden'
+
+collectionOf('secateurs')   // 'cutting'
+collectionOf('wheelbarrow') // undefined for a core kind
+const shears = buildObject(planObject('secateurs', { seed: 1981 }))
+shears.setState({ open: 1 })
+```
+
+Each collection belongs to one family. `kinds` lists them after the core kinds and `collectionOf(kind)` names the collection that supplies one. Plans, poses, `describeObject`, instancing and disposal work as for the core kinds. The core kinds keep their v0.3.0 names and controls. The [collection index](docs/collections.md) lists each kind with its size, controls and demo link.
+
 ## API
 
 | Import | Use |
 | --- | --- |
-| `alltagjs/plan` | `planObject`, `checkPlan`, `describeObject`, `availableKinds`, `waterPlane`, `toMatrix` and the catalogue types. Runs without Three.js or a DOM. |
-| `alltagjs/garden`, `alltagjs/market`, `alltagjs/street` | Build or prepare a model with just that family's geometry. |
-| `alltagjs/lazy` | `await loadObject(plan, options)` or `await loadFamily(kind)` selects a geometry module at runtime. |
+| `alltagjs/plan` | `planObject`, `checkPlan`, `describeObject`, `availableKinds`, `kinds`, `familyOf`, `collectionOf`, `waterPlane`, `toMatrix` and the catalogue types. Runs without Three.js or a DOM. |
+| `alltagjs/garden`, `alltagjs/market`, `alltagjs/street` | Build or prepare a model synchronously with that family's geometry, including its collections. |
+| `alltagjs/lazy` | `await loadObject(plan, options)` imports the geometry of one family core or one collection. `await loadFamily(kind)` imports a whole family entry. |
 | `alltagjs/placement` | `placeSet(site, options)` and `movePlacement(row, local, frame?, up?)`. |
 | `alltagjs/konstrukt` | `fromKonstrukt(placement, { id })` reads surveyed surfaces, sockets, paths, walls and obstacles from a KonstruktJS placement. |
 | `alltagjs/use` | `stack`, `fitBicycle` and `effectsBetween` for the host's simulation. |
 | `alltagjs/materials`, `alltagjs/signs` | Shared `createMaterials` and optional `createGraphics` for the whole scene. |
-| `alltagjs` | Convenience import with all three families. |
+| `alltagjs` | Convenience import with all three families and their collections. |
 
 A plan is a JSON value with `revision: 1`. Call `checkPlan(JSON.parse(saved))` on restore. Use an unsigned 32-bit seed and a stable object ID. Store a live pose separately or write `{ ...plan, state: cart.state }` to save a change. The library has no clock, render loop or network request.
 
@@ -96,7 +120,7 @@ const { patches, events } = effectsBetween(plan, previous, cart.state, {
 renderer.render(scene, camera)
 ```
 
-State values are absolute. Setting the same pose twice keeps the same wheel angle, waterline and contact points. The host chooses how to handle `track`, `press` and `drip` events. See the [object catalogue](docs/catalog.md) for all measurements, controls and scene links.
+State values are absolute. Setting the same pose twice keeps the same wheel angle, waterline and contact points. The host chooses how to handle `track`, `press` and `drip` events. See the [object catalogue](docs/catalog.md) for the core measurements, controls and scene links and the [collection index](docs/collections.md) for the supplemental kinds.
 
 ### Coordinates and interaction
 
@@ -158,7 +182,7 @@ Dispose each model, batch and prepared handle exactly once at the end of use. Di
 
 ## Scope and limits
 
-The initial collection interprets the southern German Wine Route around 1981. A `style` can set region, year, finishes, construction, a list of kinds and dated availability rules. Changing the year alone does not reconstruct a different historical design. The [inventory](docs/catalog.md) distinguishes portable equipment from existing KonstruktJS structures.
+The initial collection interprets the southern German Wine Route around 1981. The supplemental collections add everyday equipment of the same wine villages from about 1975 to 1985. A `style` can set region, year, finishes, construction, a list of kinds and dated availability rules. Changing the year alone does not reconstruct a different historical design. The [inventory](docs/catalog.md) distinguishes portable equipment from existing KonstruktJS structures.
 
 Placement uses local tangent planes, projected collision boxes and a finite candidate search. The host still owns navigation, collision response, structural loads and fluid exchange. The demo supplies the buildings, bicycles, vineyards, rain reflections and animated droplets. These stay outside the package. The demo requires WebGL 2. The object meshes are also tested with the WebGPU renderer. See [measurements and limitations](docs/measurements.md).
 
@@ -180,6 +204,18 @@ npm run benchmark
 ```
 
 `npm run build` writes the standalone Pages site to `dist/`. `npm run qa` checks plans, geometry, types, a clean tarball installation, the production UI and both renderers. Run `npm run portraits`, then `npm run build` and `npm run gallery` to refresh the selected images. `npm run reel` renders the launch film and synthesises its soundtrack. Reports, intermediate recordings and test captures stay in `test-results/`.
+
+### Collections
+
+A collection lives in `src/collections` as `<slug>-plans.js`, `<slug>.js` and an optional `<slug>-parts.js`. Its names, use sentences and view directions go in `demo/items/<slug>.json`. After a change, regenerate in this order.
+
+```sh
+node tools/collections.mjs
+node tools/showcase.mjs
+node tools/catalogue.mjs
+```
+
+These write the registries in `src/generated`, then `demo/items.js`, then the [collection index](docs/collections.md). Each rewrites a file only when its content changes. Add `--check` to report stale output without writing. A collection kind opens locally at `http://127.0.0.1:4892/?site=gate&view=table&item=<kind>&seed=1993`.
 
 ## License
 

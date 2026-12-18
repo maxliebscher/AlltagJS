@@ -70,6 +70,7 @@
   ],
   "scripts": {
     "dev": "node tools/server.mjs",
+    "collections": "node tools/collections.mjs",
     "test": "node --test tests/*.test.js && tsc -p tests/tsconfig.json",
     "build": "node tools/build.mjs",
     "benchmark": "node --expose-gc tools/benchmark.mjs",

@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {placeSet,movePlacement} from 'alltagjs/placement'
-import {describeObject,kinds} from 'alltagjs/plan'
-import {X,Y,hinge,point,compose,unit,add,mul,sub,dot} from '../src/math.js'
+import {describeObject,kinds,collectionOf} from 'alltagjs/plan'
+import {X,Y,hinge,point,compose,unit,add,mul,sub,dot,cross} from '../src/math.js'
 import {subjects,portraits} from '../demo/subjects.js'
 import {pour,duration,pumpAt} from '../demo/direction.js'
-import {locationPlan,locations} from '../demo/locations.js'
+import {locationPlan,locations,ITEM} from '../demo/locations.js'
+import {showcase,itemFrom} from '../demo/showcase.js'
+import items from '../demo/items.js'
 
 const item=(kind,x=0,z=0)=>({kind,id:'fixture',candidates:[{at:[x,z],yaw:.31}]})
 const one=(site,thing)=>placeSet({id:'lot',...site},{items:[thing]})
@@ -113,7 +115,7 @@ test('a normal by itself describes a tangent, including on objects with three su
   assert.equal(one({normalAt:()=>[1,1,1]},item('crate')).rejected[0].reason,'unsuitable-ground')
 })
 test('every catalogue object resolves to a posed model in a shareable view',()=>{
-  assert.deepEqual([...portraits].sort(),[...kinds].sort())
+  assert.deepEqual([...portraits].sort(),kinds.filter(kind=>!collectionOf(kind)).sort())
   for(const [site,entries] of Object.entries(subjects)) {
     const {placed}=locationPlan({site,seed:1993,slope:4,stage:'work'})
     const rows=new Map(placed.map(p=>[p.id,p]))
@@ -128,6 +130,62 @@ test('every catalogue object resolves to a posed model in a shareable view',()=>
       const eye=describeObject(row.plan,{},row.local).anchors.find(p=>p.id==='eye')
       assert.deepEqual(eye.position,hooks.find(a=>a.id===row.fixture).position)
     }
+  }
+})
+// A requested item leaves every other placement as it was. It stands on the
+// folding table's actual top or on the graded setts clear of the gateway route.
+function showItem(config) {
+  const {placed,rejected}=locationPlan(config)
+  assert.deepEqual(rejected,[],JSON.stringify(config))
+  assert.deepEqual(placed.filter(p=>p.id!==ITEM),locationPlan({...config,item:null}).placed)
+  const row=placed.find(p=>p.id===ITEM)
+  assert.equal(row.plan.kind,config.item)
+  assert.ok(row.matrix.every(Number.isFinite))
+  assert.ok(row.plan.state.up[1]>.97)
+  const feet=describeObject(row.plan,{},row.local).contacts.filter(c=>c.active&&c.role==='ground')
+  // No support goes below the bearing plane and the lowest ones touch it.
+  const bearing=gaps=>{
+    if (!gaps.length) return
+    assert.ok(Math.min(...gaps)>-1e-6&&Math.min(...gaps)<1e-6,JSON.stringify(config))
+  }
+  if (row.mode==='resting') {
+    const table=placed.find(p=>p.id==='table')
+    const top=describeObject(table.plan,{},table.local).surfaces.find(s=>s.id==='table')
+    const side=cross(top.up,top.direction)
+    bearing(feet.map(({position})=>dot(sub(position,top.position),top.up)))
+    for (const {position} of feet) {
+      const d=sub(position,top.position)
+      assert.ok(Math.abs(dot(d,side))<top.size[0]/2&&Math.abs(dot(d,top.direction))<top.size[1]/2)
+    }
+  } else {
+    assert.equal(row.mode,'ground')
+    const grade=-Math.tan(config.slope*Math.PI/180)
+    bearing(feet.map(({position:[,y,z]})=>y-grade*z))
+    for (const shape of row.occupied) assert.ok(shape.every(([x])=>x>1.36)||shape.every(([x])=>x< -.06))
+  }
+  return row
+}
+test('every supplemental kind opens a shareable item view on the folding table or the open setts',()=>{
+  const extra=kinds.filter(kind=>collectionOf(kind))
+  assert.deepEqual(Object.keys(items),extra)
+  assert.deepEqual(showcase,extra)
+  for (const kind of extra) {
+    const {name,use,view}=items[kind]
+    assert.ok(name&&use&&view.length===3&&Math.hypot(...view)>0,kind)
+    assert.equal(itemFrom(new URLSearchParams('site=gate&view=table&item='+kind+'&seed=1993')),kind)
+    assert.equal(itemFrom(new URLSearchParams('site=yard&view=table&item='+kind+'&seed=1993')),null)
+    for (const [slope,stage,seed] of [[-8,'work',0],[0,'break',1993],[12,'tidy',4294967295]]) {
+      showItem({site:'gate',seed,slope,stage,item:kind})
+    }
+  }
+  for (const link of ['site=gate&view=table','site=gate&view=table&item=foldingTable','site=gate&view=cart&item=constructor']) {
+    assert.equal(itemFrom(new URLSearchParams(link)),null)
+  }
+  // Core stand-ins keep both supports covered before any collection exists.
+  assert.equal(showItem({site:'gate',seed:1993,slope:12,stage:'work',item:'mug'}).mode,'resting')
+  assert.equal(showItem({site:'gate',seed:1993,slope:-8,stage:'tidy',item:'marketStall'}).mode,'ground')
+  for (const item of ['potatoSack','coalSack','refuseSack','grapeHotte','strawBale']) {
+    if (showcase.includes(item)) assert.equal(showItem({site:'gate',seed:1993,slope:6,stage:'work',item}).mode,'ground',item)
   }
 })
 test('the demo pours against the actual head and scrubs without refilling on the return stroke',()=>{

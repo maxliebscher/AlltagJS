@@ -2,6 +2,8 @@
 
 The first collection follows a working courtyard, a roadside market and a bus stop on the southern German Wine Route around 1981. Select any kind below to open its view with a fixed seed. Use the ruler to operate a hinge, follow a wheel or inspect the other side.
 
+These are the core kinds of v0.3.0. Kinds added by later collections are listed in the [collection index](collections.md).
+
 ## Inventory and boundaries
 
 | Setting | Already in [KonstruktJS](https://github.com/maxliebscher/KonstruktJS/blob/main/docs/workshop.md) | Supplied here |

@@ -1,0 +1,128 @@
+{
+  "potatoSack": {
+    "name": "Open potato sack",
+    "use": "Jute sack with the mouth rolled down into a collar. Lift it by the collar and take potatoes from the heap.",
+    "view": [
+      0.7,
+      0.75,
+      1
+    ]
+  },
+  "coalSack": {
+    "name": "Torn coal sack",
+    "use": "Heavy two-ply paper sack ripped down the front. Coal fills it to the tear and some lumps lie on the ground.",
+    "view": [
+      0.6,
+      0.55,
+      1
+    ]
+  },
+  "refuseSack": {
+    "name": "Tied refuse sack",
+    "use": "Slack black 70 L sack gathered at the neck and tied with sisal. Carry it by the neck above the knot.",
+    "view": [
+      0.8,
+      0.5,
+      1
+    ]
+  },
+  "flourSack": {
+    "name": "Flour packet",
+    "use": "Paper packet of 2.5 kg with a block bottom and the top rolled down under two glued ears. Grip it by the body.",
+    "view": [
+      0.75,
+      0.5,
+      1
+    ]
+  },
+  "splitLogs": {
+    "name": "Bundle of split logs",
+    "use": "Six cleft billets stand on end inside two twisted wire hoops. Carry the bundle by the twine loop on top.",
+    "view": [
+      0.7,
+      0.9,
+      1
+    ]
+  },
+  "boxStrap": {
+    "name": "Coil of box strapping",
+    "use": "Blued steel band left over from strapping crates, bound by two crimped ties. Its cut end has sprung free.",
+    "view": [
+      0.5,
+      1,
+      0.9
+    ]
+  },
+  "strawBale": {
+    "name": "Pressed straw bale",
+    "use": "Small bale of nine flakes under two strings. Lift it by the strings, sit on it or stack more bales on top.",
+    "view": [
+      0.8,
+      0.5,
+      1
+    ]
+  },
+  "sackScale": {
+    "name": "Sack scale on a tripod",
+    "use": "Spring balance for 50 kg hung from three poles. A sack on the hook draws rod and pointer down the brass scale.",
+    "view": [
+      0.55,
+      0.35,
+      1
+    ]
+  },
+  "seedPacket": {
+    "name": "Opened seed packet",
+    "use": "Paper packet lying face up with its torn top bent back and runner beans shaken out beside it.",
+    "view": [
+      0.4,
+      1,
+      0.8
+    ]
+  },
+  "burlapRoll": {
+    "name": "Roll of burlap",
+    "use": "Jute cloth 900 mm wide on a card core, with the free end drawn out across the ground. Carry it by the core.",
+    "view": [
+      0.75,
+      0.6,
+      1
+    ]
+  },
+  "paperBag": {
+    "name": "Paper bag of rolls",
+    "use": "Block-bottom kraft bag standing open with a pinked edge and tucked gussets. Five bread rolls lie inside.",
+    "view": [
+      0.6,
+      0.9,
+      1
+    ]
+  },
+  "twineSpool": {
+    "name": "Twine stand",
+    "use": "Sisal spool on a spindle stand. Pulling the end through the guide eye turns the spool. A blade cuts the length.",
+    "view": [
+      0.7,
+      0.6,
+      1
+    ]
+  },
+  "butterPaperRoll": {
+    "name": "Butter paper dispenser",
+    "use": "Counter roll of greaseproof paper. The roll turns as a sheet is drawn, and the toothed bar lifts for threading.",
+    "view": [
+      0.7,
+      0.55,
+      1
+    ]
+  },
+  "eggCarton": {
+    "name": "Egg carton",
+    "use": "Moulded pulp box for ten eggs with one cup empty. The lid swings back on its fold and buttons shut at the front.",
+    "view": [
+      0.5,
+      0.8,
+      1
+    ]
+  }
+}

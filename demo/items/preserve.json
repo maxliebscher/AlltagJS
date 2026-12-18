@@ -1,0 +1,128 @@
+{
+  "preservingJar": {
+    "name": "Preserving jar",
+    "use": "1 L glass jar of cherries in syrup. Two spring clips press the glass lid onto an orange rubber ring.",
+    "view": [
+      0.55,
+      0.45,
+      1
+    ]
+  },
+  "bailJar": {
+    "name": "Swing-top jar",
+    "use": "Pickled gherkins under a glass lid. The wire latch swings forward, then the lid lifts on its back hinge.",
+    "view": [
+      0.6,
+      0.5,
+      1
+    ]
+  },
+  "stonewareCrock": {
+    "name": "Stoneware crock",
+    "use": "Two-tone dipped 5 L crock with lug handles. A loose lid rests on a ledge inside the deep lip.",
+    "view": [
+      0.7,
+      0.5,
+      1
+    ]
+  },
+  "preservingPan": {
+    "name": "Preserving pan",
+    "use": "Wide jam pan with a pouring lip. The wire bail swings up from the rim to carry it by the wooden grip.",
+    "view": [
+      0.7,
+      0.65,
+      1
+    ]
+  },
+  "cabbageCutter": {
+    "name": "Cabbage cutter",
+    "use": "Shredding board with three skewed blades. The open box slides along the rails and carries the cabbage over them.",
+    "view": [
+      0.8,
+      0.6,
+      0.9
+    ]
+  },
+  "pickingBasket": {
+    "name": "Picking basket",
+    "use": "Round wicker basket for fruit picking. The wire bail with its rung hook swings up from the rim to hang or carry.",
+    "view": [
+      0.7,
+      0.6,
+      1
+    ]
+  },
+  "fermenter": {
+    "name": "Fermenting crock",
+    "use": "10 L crock with a water seal and weight stones. Lifted by the knob, the lid rises out of the channel and tips.",
+    "view": [
+      0.7,
+      0.6,
+      1
+    ]
+  },
+  "pickleWeight": {
+    "name": "Weight stones",
+    "use": "Pair of glazed half-moon weights that hold sauerkraut under brine. Lift them by the shared centre hole.",
+    "view": [
+      0.5,
+      0.9,
+      0.8
+    ]
+  },
+  "honeyPot": {
+    "name": "Honey pot",
+    "use": "Glazed pot of honey with a wooden dipper that rests in the honey and leaves through a notch in the lid.",
+    "view": [
+      0.75,
+      0.55,
+      1
+    ]
+  },
+  "flourTin": {
+    "name": "Flour tin",
+    "use": "Enamelled tin with a scoop in the flour. The deep lid lifts by its front tab and swings back on a pin hinge.",
+    "view": [
+      0.6,
+      0.55,
+      1
+    ]
+  },
+  "breadBox": {
+    "name": "Bread box",
+    "use": "Painted steel bread bin with a loaf inside. The curved lid rolls up and back under the top by its pull.",
+    "view": [
+      0.75,
+      0.5,
+      1
+    ]
+  },
+  "jamFunnel": {
+    "name": "Jam funnel",
+    "use": "Wide enamel funnel for filling jars, with a nested strainer on its wire rim and a hanging ear.",
+    "view": [
+      0.6,
+      0.8,
+      1
+    ]
+  },
+  "peaSheller": {
+    "name": "Pea sheller",
+    "use": "Bench sheller with two rubber rollers. Turning the crank draws pods in from the tray and drops peas in front.",
+    "view": [
+      1,
+      0.55,
+      0.8
+    ]
+  },
+  "fruitMill": {
+    "name": "Food mill",
+    "use": "Sieve mill on three legs for purée. Turning the crank sweeps the sprung blade over the perforated base.",
+    "view": [
+      0.6,
+      0.75,
+      1
+    ]
+  }
+}

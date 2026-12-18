@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { buildObject, planObject } from 'alltagjs/garden'
+import { planObject } from 'alltagjs/plan'
+import { loadObject } from 'alltagjs/lazy'
 
 const scene = new THREE.Scene()
 scene.background = new THREE.Color(0xece7db)
@@ -10,7 +11,8 @@ const sun = new THREE.DirectionalLight(0xffefd7, 3.2)
 sun.position.set(3, 5, 2)
 sun.castShadow = true
 scene.add(sun, new THREE.HemisphereLight(0xe4f1ff, 0xf6d196, 1.65))
-const cart = buildObject(planObject('wheelbarrow', { seed: 1981, finish: 'pine' }))
+// The plan is plain data; loadObject fetches only the emitters this kind needs.
+const cart = await loadObject(planObject('wheelbarrow', { seed: 1981, finish: 'pine' }))
 scene.add(cart.group)
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({opacity:.2}))
 ground.rotation.x = -Math.PI / 2

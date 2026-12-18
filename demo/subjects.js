@@ -1,3 +1,5 @@
+import { ITEM, showcase, itemInfo, itemReading } from './showcase.js'
+
 // The same list drives selection, keyboard traversal, captions and the small
 // studio portraits. Entries point to an existing row in the host scene.
 export const subjects={
@@ -54,7 +56,18 @@ export const subjects={
   ]
 }
 export const portraits=[...new Set(Object.values(subjects).flat().map(x=>x[3]))]
+// An item link steps through the showcase instead of the site's own subjects.
+// Its entries carry the kind in the fourth slot, never a view of the scene.
+let items
+function itemSelection(kind) {
+  const info=itemInfo(kind)
+  items??=showcase.map(k=>['table',itemInfo(k).name,itemInfo(k).action,k])
+  const index=Math.max(0,showcase.indexOf(kind))
+  return {view:'table',label:info.name,action:info.action,kind,index,
+    values:items.length?items:[['table',info.name,info.action,kind]],focused:true,item:info}
+}
 export function selection(state) {
+  if (state.item) return itemSelection(state.item)
   const values=subjects[state.site]
   const index=Math.max(0,values.findIndex(a=>a[0]===state.view))
   const [view,label,verb,kind]=values[index]
@@ -67,6 +80,7 @@ const percent=n=>Math.round(100*n)+'%'
 const degrees=n=>Math.round(n)+'°'
 const third=(t,a,b,c)=>t<2.32?a:t<5.68?b:c
 export function reading(key,rows,t,state) {
+  if (state?.item) return itemReading(rows.get(ITEM)?.model,t)
   const get=id=>rows.get(id).model
   switch (key) {
     case 'barrow': case 'wheel': {

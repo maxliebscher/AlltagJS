@@ -1,3 +1,4 @@
+import type { CollectionSpecs } from './generated/plans.js'
 /** Rigid, right-handed local frame in metres. Arrays read X, Y, Z. */
 export type Point = [number, number, number]
 export type Pair = [number, number]
@@ -5,7 +6,8 @@ export type Matrix = [number, number, number, number, number, number, number, nu
   number, number, number, number, number, number, number, number]
 export interface Frame { origin: Point, x: Point, y: Point, z: Point }
 export interface Panel { id: string, at: Point, width: number, height: number, rig?: string, yaw?: number, arcRadius?: number }
-interface Specs {
+// Core kinds. Collection kinds come from the generated CollectionSpecs.
+interface Specs extends CollectionSpecs {
   hoe: ['garden', {}, {socket: number, shaftRadius: number}]
   shovel: ['garden', {}, {socket: number, shaftRadius: number}]
   broom: ['garden', {}, {socket: number, shaftRadius: number}]
@@ -125,6 +127,8 @@ export const weinstrasse: Readonly<Required<Pick<Style, 'region' | 'year' | 'fin
 export function availableKinds(style?: Style): Kind[]
 export function familyOf<K extends Kind>(kind: K): Specs[K][0]
 export function familyOf(kind: string): Family | undefined
+/** Slug of the collection that supplies a kind, undefined for a core kind. */
+export function collectionOf(kind: string): string | undefined
 export function planObject<K extends Kind>(kind: K, options?: PlanOptions<NoInfer<K>>): Plan<K>
 export function checkPlan<K extends Kind>(plan: Plan<K>): Plan<K>
 export function checkPlan(plan: unknown): Plan

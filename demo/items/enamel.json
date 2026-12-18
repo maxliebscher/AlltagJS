@@ -1,0 +1,128 @@
+{
+  "enamelPot": {
+    "name": "Enamel stockpot",
+    "use": "Five-litre cooking pot with two riveted loop handles. The lid control lifts the lid 110 mm and tips its front edge up.",
+    "view": [
+      1,
+      0.75,
+      1.15
+    ]
+  },
+  "saucepan": {
+    "name": "Saucepan",
+    "use": "Small pan with pouring lips on both sides and a riveted stamped handle with a hanging hole. Static.",
+    "view": [
+      1.15,
+      0.8,
+      0.9
+    ]
+  },
+  "fryingPan": {
+    "name": "Enamel frying pan",
+    "use": "Shallow flared pan with a rolled tube handle, hanging ring and a pressed helper lug opposite. Static.",
+    "view": [
+      1.2,
+      0.85,
+      0.8
+    ]
+  },
+  "milkPot": {
+    "name": "Milk pot",
+    "use": "Tall pot with a pulled pouring beak and a hollow handle on a saddle rosette for heating milk. Static.",
+    "view": [
+      1.1,
+      0.7,
+      1
+    ]
+  },
+  "colander": {
+    "name": "Colander",
+    "use": "Footed draining bowl with a punched floor, staggered wall holes and two flat lugs with hanging holes. Static.",
+    "view": [
+      1,
+      0.95,
+      1.1
+    ]
+  },
+  "kettle": {
+    "name": "Swing-bail kettle",
+    "use": "Three-litre kettle with a swan spout and a wire bail with a wooden grip. The bail control folds it back onto the shoulder.",
+    "view": [
+      1,
+      0.7,
+      1.2
+    ]
+  },
+  "coffeePot": {
+    "name": "Coffee pot",
+    "use": "Tall tapered pot with a long spout, strap handle and a pinned lid. The lid control swings it open over the handle.",
+    "view": [
+      0.9,
+      0.75,
+      1.2
+    ]
+  },
+  "teaPot": {
+    "name": "Teapot",
+    "use": "Round pot with a short curved spout, welded tube handle and a loose lid. The lid control lifts and tilts it.",
+    "view": [
+      1,
+      0.7,
+      1.2
+    ]
+  },
+  "enamelBowl": {
+    "name": "Mixing bowl",
+    "use": "Deep bowl on a stand ring with a hanging tab at the back. Static.",
+    "view": [
+      0.9,
+      1,
+      1.2
+    ]
+  },
+  "washBasin": {
+    "name": "Wash basin",
+    "use": "Wide courtyard basin with a dished flange and a hanging hole. Static.",
+    "view": [
+      0.8,
+      1.1,
+      1.2
+    ]
+  },
+  "butterDish": {
+    "name": "Butter dish",
+    "use": "Oblong tray with a domed cover and knob. The lid control lifts and tilts the cover.",
+    "view": [
+      1.1,
+      0.9,
+      1.1
+    ]
+  },
+  "lunchPail": {
+    "name": "Lunch pail",
+    "use": "Oval food carrier with a slip-over lid and a wire bail. The bail control lowers it down the back.",
+    "view": [
+      1,
+      0.75,
+      1.2
+    ]
+  },
+  "ladle": {
+    "name": "Ladle",
+    "use": "Hemispherical ladle lying on its bowl and hooked handle end. Static.",
+    "view": [
+      1.2,
+      0.9,
+      0.9
+    ]
+  },
+  "measuringJug": {
+    "name": "Measuring jug",
+    "use": "One-litre jug with quarter-litre marks facing the user, a pouring beak and a riveted strap handle. Static.",
+    "view": [
+      0.9,
+      0.7,
+      1.2
+    ]
+  }
+}

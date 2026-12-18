@@ -1,7 +1,10 @@
 import { placeSet } from '../src/placement.js'
 import { planObject,describeObject } from '../src/plan.js'
-import { Y,X,O,hash,hinge,compose,inverseDir,toMatrix } from '../src/math.js'
+import { Y,X,O,hash,hinge,compose,inverseDir,toMatrix,cross,dir,sample } from '../src/math.js'
 import { yardPlan,grades,hoseRoute } from './yard.js'
+
+// Placement id of a requested showcase item. No core row or view uses it.
+export const ITEM='item'
 
 export const locations={
   yard:{name:'Hanghof',actions:['Work','Break','Tidied'],titles:['After watering','The midday break','Tools put away'],
@@ -87,7 +90,119 @@ function market(state) {
   result.placed.push(fixed(state,'wagon','handcart',[.61,0,-.19],.04,{finish:'oxblood',state:{distance:[.2,-.91,.54][p]}}))
   result.placed.push(fixed(state,'gloves','gloves',[2.142,.934,-1.571],-.3,{},hinge(Y,0,O,[0,grades(slope)*-1.97,0]),'resting'))
   result.placed.push(fixed(state,'cases','crate',[2.76,0,.305],-.51,{state:{bottles:p===2?1:11}}))
+  if (state.item) showcase(state,site,result)
   return result
+}
+
+// Corners of a pose box in the frame it was described in.
+function corners({position:p,direction:z,up:y,size:[a,b,c]}) {
+  const x=cross(y,z),list=[]
+  for (const i of [-.5,.5]) for (const j of [-.5,.5]) for (const k of [-.5,.5]) {
+    list.push(p.map((v,n)=>v+i*a*x[n]+j*b*y[n]+k*c*z[n]))
+  }
+  return list
+}
+// Standing plane and plan-view rectangle of an object at rest, read from its
+// active ground contacts and collision boxes rather than a nominal envelope.
+function footing(plan) {
+  const {contacts,collision}=describeObject(plan)
+  const feet=contacts.filter(c=>c.active&&c.role==='ground')
+  const points=collision.flatMap(corners)
+  const base=feet.length?Math.min(...feet.map(c=>c.position[1])):Math.min(...points.map(p=>p[1]))
+  for (const {position:[x,,z],radius} of feet) points.push([x-radius,0,z-radius],[x+radius,0,z+radius])
+  const xs=points.map(p=>p[0]),zs=points.map(p=>p[2])
+  const lo=[Math.min(...xs),Math.min(...zs)],hi=[Math.max(...xs),Math.max(...zs)]
+  return {base,lo,hi,center:[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],size:[hi[0]-lo[0],hi[1]-lo[1]]}
+}
+// Leave bulky loads, sacks and tall equipment on the setts, even if their
+// feet alone would fit between the edges of the folding table.
+function onTable(state,probe,table,foot) {
+  const [width,height,depth]=probe.size
+  if (height>.52||width*height*depth>.09) return null
+  const top=describeObject(table.plan,{},table.local).surfaces.find(s=>s.id==='table')
+  if (!top) return null
+  // The bearing plane follows the table's own fit to the grade.
+  const frame={x:cross(top.up,top.direction),y:top.up,z:top.direction,origin:top.position}
+  const half=top.size.map(v=>v/2),edge=.025
+  const lean=(sample(probe.seed,'yaw')-.5)*.16
+  // Lengthwise goods turn across the top before they fail to fit.
+  for (const turn of [0,Math.PI/2]) for (const yaw of [turn+lean,turn]) {
+    const spin=hinge(Y,yaw)
+    const ring=[[foot.lo[0],foot.lo[1]],[foot.hi[0],foot.lo[1]],[foot.hi[0],foot.hi[1]],[foot.lo[0],foot.hi[1]]]
+      .map(([x,z])=>dir(spin,[x,0,z]))
+    const lo=[0,2].map(k=>Math.min(...ring.map(p=>p[k]))),hi=[0,2].map(k=>Math.max(...ring.map(p=>p[k])))
+    const room=[0,1].map(i=>2*(half[i]-edge)-(hi[i]-lo[i]))
+    if (room[0]<0||room[1]<0) continue
+    // Centre the footprint, then set it down a little off the middle by hand.
+    const at=[0,1].map(i=>-(lo[i]+hi[i])/2+(sample(probe.seed,'at',i)-.5)*room[i]*.45)
+    const local=compose(frame,hinge(Y,yaw,O,[at[0],-foot.base,at[1]]))
+    const plan=planObject(probe.kind,{id:ITEM,seed:probe.seed,state:{up:inverseDir(local,Y)}})
+    // Keep the contact shade on the boards: reach from the footprint centre to
+    // the nearest edge along each item axis.
+    const c=dir(spin,[foot.center[0],0,foot.center[1]])
+    const reach=a=>Math.min(...[0,2].flatMap((k,i)=>Math.abs(a[k])<1e-9?[]:[(half[i]-Math.abs(c[k]+at[i]))/Math.abs(a[k])]))
+    const shade=[foot.center[0],foot.center[1],Math.min(foot.size[0]*1.5,2*reach(dir(spin,X))),
+      Math.min(foot.size[1]*1.3,2*reach(dir(spin,[0,0,1])))]
+    return {id:ITEM,plan,siteId:state.site,local,matrix:toMatrix(local),mode:'resting',fixture:'table',
+      occupied:[],clearance:[],base:foot.base,shade}
+  }
+  return null
+}
+// Open setts east of the gateway route, then west of the chalkboard. Each spot
+// is tried turned towards the gate approach, then square to the façades.
+const setts=[[3.04,2.06],[3.56,2.74],[2.36,2.9],[-2.16,3.06],[-3.72,3.06],[4.06,1.34]]
+const approach=[1,4.6]
+const grid=Array.from({length:19*11},(_,i)=>[(i%19-9)/2,Math.floor(i/19)/2-1.5])
+  .sort((a,b)=>Math.hypot(a[0]-setts[0][0],a[1]-setts[0][1])-Math.hypot(b[0]-setts[0][0],b[1]-setts[0][1]))
+const facing=([x,z])=>[{at:[x,z],yaw:Math.atan2(approach[0]-x,approach[1]-z)},{at:[x,z],yaw:0}]
+// The wide search runs only when no authored spot fits, so remember it per scene.
+const pavement=new Map()
+function onSetts(state,site,result,foot) {
+  const key=[state.item,state.seed,state.slope,state.stage].join()
+  if (!pavement.has(key)) {
+    let row=null
+    // Every placed volume and clearance stays respected before only the site's own
+    // walls, bounds and route are.
+    for (const [preserve,spots] of [[result.placed,setts],[result.placed,grid],[[],[...setts,...grid]]]) {
+      const candidates=spots.flatMap(facing).map((c,i)=>({...c,priority:-i}))
+      row=placeSet(site,{seed:state.seed,preserve,items:[{id:ITEM,kind:state.item,candidates}]}).placed.find(r=>r.id===ITEM)
+      if (row) break
+    }
+    if (pavement.size>23) pavement.delete(pavement.keys().next().value)
+    pavement.set(key,row&&{...row,base:foot.base,shade:[...foot.center,foot.size[0]*1.6,foot.size[1]*1.25]})
+  }
+  return pavement.get(key)
+}
+// Solid volumes that can stand between the item camera and the item: the yard
+// walls of demo/valley.js, the façade line of demo/village.js and the collision
+// boxes of every placed row. A block holds x and z ranges and bounds y+g*z, so
+// g=tan(slope) follows the grade and g=0 is level. yard is the open footprint
+// for a ground-level eye; outside it the eye must clear the walls by over.
+function sightRoom(state,placed) {
+  const a=state.slope*Math.PI/180,g=Math.tan(a),top=1.07/Math.cos(a)
+  const blocks=[
+    {x:[-4.89,-4.17],z:[-1.56,5.02],w:[-2,top],g},
+    {x:[4.17,4.89],z:[-1.56,5.02],w:[-2,top],g},
+    {x:[-4.96,4.96],z:[4.545,5.215],w:[-2,1.4],g},
+    {x:[-12,12],z:[-12,-1.83],w:[-5,12],g},
+    {x:[1.59,2.69],z:[-2,-1.36],w:[-5,1.97*g+.94],g:0}
+  ]
+  for (const row of placed) if (row.id!==ITEM) for (const box of describeObject(row.plan,{},row.local).collision) {
+    const c=corners(box),span=k=>[Math.min(...c.map(p=>p[k])),Math.max(...c.map(p=>p[k]))]
+    blocks.push({x:span(0),z:span(2),w:span(1),g:0})
+  }
+  return {key:[state.item,state.seed,state.slope,state.stage].join(),grade:g,yard:[-4.17,-1.83,4.17,4.545],over:1.5,blocks}
+}
+// A requested item becomes its own independent placement. It shares the stream
+// placeSet would give it, so table and setts produce the same finish and wear.
+function showcase(state,site,result) {
+  const seed=hash(state.seed,site.id,ITEM)
+  const probe=planObject(state.item,{id:ITEM,seed})
+  const foot=footing(probe)
+  const table=result.placed.find(r=>r.id==='table')
+  const row=(table&&onTable(state,probe,table,foot))||onSetts(state,site,result,foot)
+  if (row) result.placed.push({...row,room:sightRoom(state,result.placed)})
+  else result.rejected.push({id:ITEM,kind:state.item,reason:'no-area'})
 }
 function stop(state) {
   const {slope,seed}=state,p=stageIndex(state.stage)

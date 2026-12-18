@@ -1,0 +1,128 @@
+{
+  "bistroChair": {
+    "name": "Bistro chair",
+    "use": "Woven two-colour strip seat and curved back band on a bent steel tube frame with glides.",
+    "view": [
+      1.1,
+      0.8,
+      1.5
+    ]
+  },
+  "bentwoodChair": {
+    "name": "Bentwood café chair",
+    "use": "Steam-bent beech chair with a caned seat, inner back loop, leg ring and screwed arches.",
+    "view": [
+      1.2,
+      0.8,
+      1.4
+    ]
+  },
+  "foldingArmchair": {
+    "name": "Folding armchair",
+    "use": "Director's chair. The X braces close sideways, the seat rails lift and the canvas halves fold in.",
+    "view": [
+      1.3,
+      0.9,
+      1.3
+    ]
+  },
+  "canvasDeckchair": {
+    "name": "Canvas deckchair",
+    "use": "Striped sling on crossed beech frames. The rest strut moves along a notched rack to set the recline.",
+    "view": [
+      1.6,
+      0.9,
+      0.9
+    ]
+  },
+  "rushChair": {
+    "name": "Rush seat chair",
+    "use": "Ladder-back chair with turned posts, pegged arched slats and a domed hand-wound rush seat.",
+    "view": [
+      1.1,
+      0.9,
+      1.5
+    ]
+  },
+  "rockingChair": {
+    "name": "Bentwood rocker",
+    "use": "Caned rocking chair. The runners roll on one arc so the contact point travels as it rocks.",
+    "view": [
+      1.7,
+      0.8,
+      0.8
+    ]
+  },
+  "footStool": {
+    "name": "Footrest stool",
+    "use": "Rubber-matted top hinged at the front. A prop slides in a guide rail to tilt it up to 25 degrees.",
+    "view": [
+      1.2,
+      1.1,
+      1.3
+    ]
+  },
+  "childHighChair": {
+    "name": "Child's high chair",
+    "use": "Splayed maple high chair. The tray swings on pivot arms up over the backrest onto rubber stops.",
+    "view": [
+      1.3,
+      0.9,
+      1.3
+    ]
+  },
+  "foldingTrayStand": {
+    "name": "Tray stand",
+    "use": "Scissor stand for a serving tray. The frames close on brass pivots and the webbing straps go slack.",
+    "view": [
+      1.2,
+      1,
+      1.4
+    ]
+  },
+  "cafeTable": {
+    "name": "Tip-up café table",
+    "use": "Stone top on a cast three-foot base. Release the latch and the top tips forward to stand upright.",
+    "view": [
+      1.2,
+      1.1,
+      1.4
+    ]
+  },
+  "drinksTrolley": {
+    "name": "Drinks trolley",
+    "use": "Brass serving trolley with a bottle rack. Lifting the handle rocks it onto its spoked wheels.",
+    "view": [
+      1.5,
+      1,
+      1.1
+    ]
+  },
+  "cigarAshtray": {
+    "name": "Push-button ashtray",
+    "use": "Weighted bowl with three cigar rests. Pressing the knob tips two hinged flaps into the bowl.",
+    "view": [
+      1,
+      1.2,
+      1.3
+    ]
+  },
+  "menuHolder": {
+    "name": "Menu holder",
+    "use": "Two glazed menu leaves on a brass pin in a cast foot. The leaves swing open like a book.",
+    "view": [
+      0.7,
+      0.8,
+      1.6
+    ]
+  },
+  "iceBucket": {
+    "name": "Wine cooler stand",
+    "use": "Tripod stand holding a steel bucket with ice. The drop ring handles swing up for lifting it out.",
+    "view": [
+      1.2,
+      0.9,
+      1.4
+    ]
+  }
+}

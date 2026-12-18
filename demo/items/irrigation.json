@@ -1,0 +1,128 @@
+{
+  "rotarySprinkler": {
+    "name": "Rotary arm sprinkler",
+    "use": "Stands on three padded legs while the jets from its bent arms turn the brass rotor on the riser.",
+    "view": [
+      0.9,
+      0.75,
+      1.1
+    ]
+  },
+  "impactSprinkler": {
+    "name": "Impact sprinkler on tripod",
+    "use": "The weighted arm knocks out of the jet and springs back while the head creeps round its set sector.",
+    "view": [
+      1.1,
+      0.55,
+      1
+    ]
+  },
+  "fanSprinkler": {
+    "name": "Oscillating bar sprinkler",
+    "use": "The arched brass tube rocks from side to side on its sled and lays a fan of fine jets over a bed.",
+    "view": [
+      1.2,
+      0.7,
+      0.9
+    ]
+  },
+  "brassNozzle": {
+    "name": "Brass twist nozzle",
+    "use": "Screwing the knurled barrel forward off the needle opens the jet from a mist to a solid stream.",
+    "view": [
+      1,
+      0.8,
+      0.9
+    ]
+  },
+  "hoseGun": {
+    "name": "Pistol hose gun",
+    "use": "Squeezing the palm lever against the scalloped grip draws the valve stem back and lets the jet through.",
+    "view": [
+      0.5,
+      1.2,
+      -0.9
+    ]
+  },
+  "hoseSplitter": {
+    "name": "Two-way hose splitter",
+    "use": "Two quarter-turn levers open or shut each branch so that one tap can feed two hoses.",
+    "view": [
+      0.6,
+      1.1,
+      1
+    ]
+  },
+  "tapKey": {
+    "name": "Standpipe tap key",
+    "use": "The square socket fits a keyless garden tap and the wooden cross handle turns its spindle.",
+    "view": [
+      0.8,
+      0.9,
+      1.1
+    ]
+  },
+  "wateringLance": {
+    "name": "Watering lance",
+    "use": "A thumb lever in front of the grip swings a quarter turn to open the long tube to its brass rose.",
+    "view": [
+      -1.2,
+      0.8,
+      0.7
+    ]
+  },
+  "hoseCoupling": {
+    "name": "Screw hose coupling",
+    "use": "Unscrewing the knurled nut backs the tail off its washer until the two cut hose ends part.",
+    "view": [
+      1.2,
+      0.7,
+      0.5
+    ]
+  },
+  "footValve": {
+    "name": "Foot valve with strainer",
+    "use": "Stands on its strainer cage at the end of a suction hose and a pull on the lever lifts the disc to drain it.",
+    "view": [
+      1.1,
+      0.5,
+      1
+    ]
+  },
+  "wellBucket": {
+    "name": "Coopered well bucket",
+    "use": "Oak staves in iron hoops with a bail that swings up from the side to hang from the well hook.",
+    "view": [
+      0.9,
+      0.7,
+      1.1
+    ]
+  },
+  "fieldSprayer": {
+    "name": "Knapsack field sprayer",
+    "use": "Worn on the back while the side lever rocks the pump plunger and the other hand guides the lance.",
+    "view": [
+      1.2,
+      0.6,
+      1
+    ]
+  },
+  "compressionSprayer": {
+    "name": "Compression sprayer",
+    "use": "The plunger is pumped up and down to charge the pot, which is then carried by its sling and sprayed.",
+    "view": [
+      -0.9,
+      0.6,
+      1.2
+    ]
+  },
+  "dripCan": {
+    "name": "Drip can on stand",
+    "use": "A thumb key on the brass cock sets how fast the raised zinc can drips onto the foot of a young vine.",
+    "view": [
+      0.9,
+      0.6,
+      1.2
+    ]
+  }
+}

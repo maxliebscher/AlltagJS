@@ -1,0 +1,128 @@
+{
+  "handTrowel": {
+    "name": "Hand trowel",
+    "use": "Pressed steel blade on a cranked tang and turned ash grip for planting and lifting small plants. Lies on its blade back and grip belly, no controls.",
+    "view": [
+      0.6,
+      0.55,
+      0.58
+    ]
+  },
+  "pottingScoop": {
+    "name": "Potting scoop",
+    "use": "Deep galvanised 0.35 L scoop with a wired edge and riveted socket for moving compost into pots. Fill it at the bowl anchor, no controls.",
+    "view": [
+      -0.55,
+      0.6,
+      0.58
+    ]
+  },
+  "transplantingSpade": {
+    "name": "Transplanting spade",
+    "use": "Narrow long-bladed spade with folded treads, strapped socket and cross grip for lifting rooted plants. Laid down on blade and grip, no controls.",
+    "view": [
+      0.7,
+      0.5,
+      -0.5
+    ]
+  },
+  "handFork": {
+    "name": "Hand fork",
+    "use": "Three flat lapped tines on a forged shoulder for loosening soil between plants. Rests on the tine backs, no controls.",
+    "view": [
+      0.6,
+      0.55,
+      -0.58
+    ]
+  },
+  "daisyGrubber": {
+    "name": "Daisy grubber",
+    "use": "Flat bar with a cranked fulcrum and split tip that levers tap-rooted weeds out of turf. Rests on the fulcrum, no controls.",
+    "view": [
+      0.75,
+      0.45,
+      -0.48
+    ]
+  },
+  "handCultivator": {
+    "name": "Hand cultivator",
+    "use": "Three square-forged claws hooked to points for breaking the surface crust. Stands on its three points and the grip, no controls.",
+    "view": [
+      0.62,
+      0.5,
+      -0.6
+    ]
+  },
+  "stirrupHoe": {
+    "name": "Stirrup hoe",
+    "use": "The stirrup pivots through 17 degrees to slice weeds on both strokes.",
+    "view": [
+      0.68,
+      0.42,
+      -0.6
+    ]
+  },
+  "seedDibber": {
+    "name": "Seed dibber",
+    "use": "Turned wooden dibber with a steel shoe, scorched depth marks and cross grip for making planting holes. Lies on its belly and grip, no controls.",
+    "view": [
+      0.6,
+      0.55,
+      -0.58
+    ]
+  },
+  "bulbPlanter": {
+    "name": "Bulb planter",
+    "use": "Hollow tapered clamshell cutter that lifts a soil plug. Squeeze closes the lever on the fixed grip and opens the upper half shell to release the plug.",
+    "view": [
+      0.7,
+      0.45,
+      -0.55
+    ]
+  },
+  "gardenClaw": {
+    "name": "Twist cultivator",
+    "use": "Twist the crossbar to work the four forged tines down into the soil.",
+    "view": [
+      0.62,
+      0.48,
+      -0.62
+    ]
+  },
+  "soilSieve": {
+    "name": "Soil sieve",
+    "use": "Beech hoop riddle with a lapped 10 mm wire mesh for screening compost and soil. Hold it at the two rim anchors and load the mesh, no controls.",
+    "view": [
+      0.5,
+      0.7,
+      0.5
+    ]
+  },
+  "edgingIron": {
+    "name": "Edging iron",
+    "use": "Half-moon blade with a tread lip, strapped socket and cross grip for cutting lawn edges. Laid flat on blade and grip, no controls.",
+    "view": [
+      0.6,
+      0.6,
+      -0.52
+    ]
+  },
+  "lawnAerator": {
+    "name": "Hollow-tine lawn aerator",
+    "use": "Tread bar with four hollow coring tines and a two-handed steel handle, stepped into turf to pull plugs. Laid flat, no controls.",
+    "view": [
+      0.55,
+      0.62,
+      -0.56
+    ]
+  },
+  "gardenRoller": {
+    "name": "Garden roller",
+    "use": "Lift the tubular handle to pushing height. The drum rolls away beneath a fixed scraper.",
+    "view": [
+      0.66,
+      0.4,
+      0.64
+    ]
+  }
+}

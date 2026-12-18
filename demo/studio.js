@@ -2,7 +2,8 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createMaterials } from '../src/materials.js'
 import { createGraphics } from '../src/signs.js'
-import { loadFamily } from '../src/lazy.js'
+import { loadObject } from '../src/lazy.js'
+import { coreBuilder } from '../src/lazy-builders.js'
 import { patterns,drop,sky,paving,occlusion } from './surfaces.js'
 import { courtyard } from './court.js'
 import { gate,stopStreet,asphalt } from './village.js'
@@ -17,15 +18,19 @@ import { bicycles } from './cycles.js'
 import { shower,weighPan,pumpJet } from './detail.js'
 import { panel,picking } from './panel.js'
 import { inspection,selection } from './subjects.js'
+import { ITEM,itemFrom,itemInfo,itemPose,turnAt,sway,sweep,frame,lens,clearance,miniature } from './showcase.js'
 
 const el=id=>document.getElementById(id)
+const UP=new T.Vector3(0,1,0)
 const query=new URLSearchParams(location.search)
 const param=(key,values)=>values.includes(query.get(key))?query.get(key):values[0]
 const site=param('site',Array.from(el('sites').children,b=>b.dataset.site))
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const int=(key,fallback,min,max)=>query.has(key)&&Number.isFinite(Number(query.get(key)))?clamp(Math.round(Number(query.get(key))),min,max):fallback
+// A supplemental item opens on the market table view under its own key.
+const requested=itemFrom(query,site)
 const state={site,stage:param('stage',['work','break','tidy']),slope:int('slope',site==='yard'?4:0,-8,12),seed:int('seed',1981,0,4294967295),
-  wet:query.get('weather')==='wet',view:param('view',[...views,...Object.keys(locations[site].details)]),
+  wet:query.get('weather')==='wet',view:requested?'table':param('view',[...views,...Object.keys(locations[site].details)]),item:requested,
   lod:param('lod',['near','mid','far']),debug:param('debug',['beauty','slots','wear','wire'])}
 const clean=query.has('clean'),inspect=query.has('inspect')
 const moment=query.has('time')?clamp(Number(query.get('time'))||0,0,duration):null
@@ -59,16 +64,21 @@ const surfaces=patterns(),ao=occlusion(),graphics=createGraphics()
 const palette=createMaterials({size:256,debug:state.debug})
 const rows=new Map(),factories=new Map()
 let deck,house,distance,lights,cycles,action,jet,landing,dirty=false,raf=0,last=-Infinity,playing=false,time=0,start=0,frames=0
-const ui=panel(state,rows,{view:go,seek,commit:()=>{clearTimeout(writeTimer);play(false)}})
-let transition,explicitTime=moment!==null,noticeTimer,loading=0,version=0,dead=false
+// The item's strip plate and the part of the frame left above the dock.
+let picture=null,gap={top:1,bottom:-1}
+const ui=panel(state,rows,{view:go,seek,commit:()=>{clearTimeout(writeTimer);play(false)},item:showItem,
+  picture:()=>picture?.kind===state.item?picture.url:null})
+let transition,explicitTime=moment!==null,noticeTimer,noticeUntil=0,loading=0,version=0,dead=false
 function notice(text) {
   clearTimeout(noticeTimer)
   el('status').textContent=text
+  noticeUntil=performance.now()+1800
   noticeTimer=setTimeout(()=>{el('status').textContent=''},1800)
 }
 function writeURL(at=time) {
   const q=new URLSearchParams()
   for (const key of ['site','seed','stage','slope','view']) q.set(key,state[key])
+  if (state.item) q.set('item',state.item)
   if (at>0||explicitTime) q.set('time',Number(at.toFixed(2)))
   if (state.wet) q.set('weather','wet')
   if (state.lod!=='near') q.set('lod',state.lod)
@@ -102,26 +112,62 @@ function sync() {
   }
   writeURL()
 }
-function place(plan=locationPlan(state)) {
+// Leave the item view rather than fail the whole scene.
+function abandon(text) {
+  state.item=null
+  notice(text)
+  sync()
+  return locationPlan(state)
+}
+function scenePlan() {
+  const plan=locationPlan(state)
+  return state.item&&plan.rejected.some(r=>r.id===ITEM)?abandon('No room for this object at the gate'):plan
+}
+// Only the requested collection's emitter loads for an item.
+async function itemModel(plan) {
+  const row=plan.placed.find(r=>r.id===ITEM)
+  if (!row) return {plan,built:null}
+  try {return {plan,built:await loadObject(row.plan,{materials:palette,lod:state.lod,graphics})}}
+  catch (e) {
+    console.error(e)
+    return {plan:abandon('This object could not be loaded'),built:null}
+  }
+}
+function forget(id) {
+  const rec=rows.get(id)
+  rec.print?.dispose()
+  rec.model.dispose()
+  rec.root.removeFromParent()
+  rows.delete(id)
+  if (id===ITEM) {picture=null;limits()}
+}
+function place(plan=scenePlan(),built=null) {
   if (plan.rejected.length) throw Error('No safe place for '+JSON.stringify(plan.rejected))
+  const ids=new Set()
   for (const row of plan.placed) {
     const {id,plan:p}=row
+    ids.add(id)
     let rec=rows.get(id)
-    if (p.kind==='hose'&&rec&&JSON.stringify(p.measures.path)!==JSON.stringify(rec.model.plan.measures.path)) {
-      rec.model.dispose()
-      rec.root.removeFromParent()
+    // Another kind, a prepared item model or a rerouted hose replaces the record.
+    if (rec&&(rec.model.plan.kind!==p.kind||id===ITEM&&built||
+      p.kind==='hose'&&JSON.stringify(p.measures.path)!==JSON.stringify(rec.model.plan.measures.path))) {
+      forget(id)
       rec=null
     }
     if (!rec) {
-      const model=factories.get(p.family)(p,{materials:palette,lod:state.lod,graphics})
+      const model=id===ITEM?built:factories.get(p.family)(p,{materials:palette,lod:state.lod,graphics})
+      if (!model) continue
+      if (id===ITEM) built=null
       const root=new T.Group()
       root.name='placement.'+id
       root.add(model.group)
       scene.add(root)
-      const [x,,z]=p.size
-      const shadow=ao.add(root,0,0,x*1.72,z*1.23,id==='cart'?.32:.46)
+      const [x,,z]=p.size,lift=row.base??0
+      const [cx,cz,w,d]=row.shade??[0,0,x*1.72,z*1.23]
+      const shadow=ao.add(root,cx,cz,w,d,id==='cart'?.32:.46)
+      shadow.position.y+=lift
       const feet=model.pose.contacts.map(c=>ao.add(root,0,0,Math.max(.09,c.radius*5),Math.max(.09,c.radius*5),.64))
-      rec={root,model,shadow,feet}
+      rec={root,model,shadow,feet,lift,shadowZ:cz}
       if (id==='cart') rec.print=tyrePrint(root,p.seed)
       rows.set(id,rec)
     }
@@ -130,9 +176,13 @@ function place(plan=locationPlan(state)) {
     rec.root.matrix.fromArray(row.matrix)
     rec.root.matrixWorldNeedsUpdate=true
     rec.model.setState(p.state)
+    if (id===ITEM) rec.bounds??=sweep(rec.model)
     rec.print?.draw(0,0)
     contact(rec)
   }
+  // A record the plan no longer lists, such as a closed item, leaves the scene.
+  for (const id of [...rows.keys()]) if (!ids.has(id)) forget(id)
+  built?.dispose()
   house.position.y=grades(state.slope)*({yard:-1.55,gate:-1.97,stop:-2.867})[state.site]
   if (house.userData.opposite) house.userData.opposite.position.y=grades(state.slope)*(8.26+2.867)
   distance.position.y=grades(state.slope)*4.88
@@ -156,15 +206,16 @@ function place(plan=locationPlan(state)) {
   ui.update(0)
 }
 function contact(rec) {
-  const {model,feet,shadow,row}=rec
+  const {model,feet,shadow,row,lift=0}=rec
   const onFloor=row.mode!=='hung'&&row.mode!=='mounted'
   shadow.visible=onFloor&&row.id!=='hose'
   if (row.id==='water') shadow.scale.y=1-model.state.tilt*.54
-  shadow.position.z=model.state.distance??0
+  shadow.position.z=(rec.shadowZ??0)+(model.state.distance??0)
   model.pose.contacts.forEach(({active,role,position:p},i)=>{
     const foot=feet[i]
+    if (!foot) return
     foot.visible=active&&onFloor&&role==='ground'
-    foot.position.set(p[0],.0012,p[2])
+    foot.position.set(p[0],lift+.0012,p[2])
   })
 }
 function clear() {
@@ -180,17 +231,20 @@ function clear() {
     root.removeFromParent()
   }
   rows.clear()
+  picture=null
   if (house) {drop(house);drop(deck);drop(distance);lights.dispose()}
 }
 async function world(playOnce=false) {
   const ticket=++version
   loading=ticket
-  const plan=locationPlan(state)
-  const required=new Map(plan.placed.map(r=>[r.plan.family,r.plan.kind]))
-  for (const [family,kind] of required) {
-    if (!factories.has(family)) factories.set(family,(await loadFamily(kind)).buildObject)
-  }
-  if (ticket!==version||dead) return
+  const draft=scenePlan()
+  // Scene rows are core kinds: load each family's core emitters only, from the
+  // cache that loadObject shares, so no supplemental geometry is fetched here.
+  const required=new Set(draft.placed.filter(r=>r.id!==ITEM).map(r=>r.plan.family))
+  await Promise.all([...required].filter(family=>!factories.has(family))
+    .map(async family=>factories.set(family,await coreBuilder(family))))
+  const {plan,built}=await itemModel(draft)
+  if (ticket!==version||dead) {built?.dispose();return}
   clear()
   palette.setWetness(state.wet?.89:0)
   lights=sky(scene,state.wet)
@@ -213,7 +267,7 @@ async function world(playOnce=false) {
     flowers(house,palette,surfaces,state.seed,[-3.215,3.263,-2.712],2)
   }
   grit(deck,palette,surfaces,state.seed)
-  place(plan)
+  place(plan,built)
   loading=0
   dirty=false
   const run=playOnce&&autoPlay&&state.view==='walk'
@@ -225,8 +279,41 @@ async function world(playOnce=false) {
     writeURL()
   }
   draw()
-  el('status').textContent=''
+  portrait()
+  if (performance.now()>=noticeUntil) el('status').textContent=''
   if (run) play(true)
+}
+// Switch the item on the table without rebuilding the yard.
+async function swap(from) {
+  const ticket=++version
+  loading=ticket
+  const {plan,built}=await itemModel(scenePlan())
+  if (ticket!==version||dead) {built?.dispose();return}
+  loading=0
+  dirty=false
+  place(plan,built)
+  focus()
+  if (from&&cinematic) {
+    fly(from)
+    transition?.(performance.now())
+  }
+  draw()
+  portrait()
+}
+// Paint the strip plate from the item's own posed model, then restore the frame.
+function portrait() {
+  const rec=rows.get(ITEM)
+  if (!rec?.bounds||clean) return
+  const kind=rec.model.plan.kind
+  try {
+    const url=miniature(renderer,scene,rec.root,rec.bounds,itemInfo(kind).view)
+    picture=url?{kind,url}:null
+  } catch (e) {
+    console.error(e)
+    picture=null
+  }
+  ui.sync()
+  draw()
 }
 function look(position,target,fov) {
   camera.position.fromArray(position)
@@ -236,13 +323,43 @@ function look(position,target,fov) {
   camera.lookAt(controls.target)
   controls.update()
 }
+function limits(near=.18,far=8) {
+  controls.minDistance=near
+  controls.maxDistance=far
+}
+// Frame the item's swept bounds with the real camera and the window above the
+// dock. The orbit floor then follows the signed distance to those bounds.
+// A static item's view turns about the target at a fixed distance; the lens
+// widens only as far as the turned item needs.
+function itemShot(turn=0) {
+  const rec=rows.get(ITEM)
+  if (!rec?.bounds) return null
+  const {view,moving}=itemInfo(rec.model.plan.kind)
+  const aspect=camera.aspect,fov=aspect<1?Math.min(58,36/Math.max(.62,aspect)):36
+  const options={aspect,fov,...gap,near:camera.near,spin:moving?0:sway,room:rec.row.room}
+  const s=frame(rec.bounds,rec.root.matrix,view,options)
+  limits(.02,Math.max(8,s.distance*2))
+  if (!turn) return [s.eye,s.target,fov]
+  const center=new T.Vector3(...s.target)
+  const eye=new T.Vector3(...s.eye).sub(center).applyAxisAngle(UP,turn).add(center)
+  return [eye.toArray(),s.target,lens(rec.bounds,rec.root.matrix,s,turn,options)]
+}
 function focus(moment=time) {
   if (loading) return
   const detail=!views.includes(state.view)
+  gap={top:1,bottom:-1}
   if (!clean&&!document.body.classList.contains('quiet')) {
-    const offset=Math.min(.18*innerHeight,(innerHeight-el('dock').getBoundingClientRect().top)*(detail?.476:.28))
+    const edge=el('dock').getBoundingClientRect().top
+    const offset=Math.min(.18*innerHeight,(innerHeight-edge)*(detail?.476:.28))
     camera.setViewOffset(innerWidth,innerHeight,0,offset,innerWidth,innerHeight)
+    gap={top:1-2*offset/innerHeight,bottom:Math.min(-.15,1-2*(edge+offset)/innerHeight)}
   } else camera.clearViewOffset()
+  if (state.item) {
+    const s=itemShot()
+    if (s) look(...s)
+    return
+  }
+  limits()
   look(...shot(state,camera.aspect,rows,moment))
 }
 // Interpolate the orbit target, distance and direction separately. A straight
@@ -268,7 +385,22 @@ function fly(from) {
   }
   request()
 }
+const snapshot=()=>({eye:camera.position.clone().sub(controls.target),target:controls.target.clone(),fov:camera.fov})
 function animate(t) {
+  if (state.item) {
+    // A moving item works its controls on the ruler; a static one turns the view.
+    const rec=rows.get(ITEM)
+    if (rec&&itemInfo(rec.model.plan.kind).moving) {
+      rec.model.setState(itemPose(rec.row.plan,t))
+      contact(rec)
+      renderer.shadowMap.needsUpdate=true
+    } else if (rec) {
+      const s=itemShot(turnAt(t))
+      if (s) look(...s)
+    }
+    ui.update(t)
+    return
+  }
   if (inspection.has(state.view)) {
     const [eye,at,fov]=shot(state,camera.aspect,rows),center=new T.Vector3(...at)
     const turn=Math.sin(t/duration*Math.PI*2)*(state.view==='poster'?105:28)*Math.PI/180
@@ -310,20 +442,37 @@ function seek(value) {
 }
 function go(name) {
   if(loading)return
-  const from={eye:camera.position.clone().sub(controls.target),target:controls.target.clone(),fov:camera.fov}
+  const from=snapshot()
+  // Any scene view closes an item view, including the table under it.
+  const leaving=!!state.item
   const wasMoving=playing||time>0||explicitTime
   const previous=state.view
-  const retain=wasMoving&&selection(state).view===selection({...state,view:name}).view
+  const retain=!leaving&&wasMoving&&selection(state).view===selection({...state,view:name}).view
+  state.item=null
   state.view=name
   transition=null
   if(document.body.classList.contains('adjust'))el('adjust').click()
   if(!retain){time=0;explicitTime=false}
   play(false)
-  if(!retain&&wasMoving)place()
+  if(leaving||!retain&&wasMoving)place()
   sync()
   focus()
   ui.update(time)
-  if(cinematic&&name!==previous)fly(from)
+  if(cinematic&&(name!==previous||leaving))fly(from)
+}
+// Step to another item. Only its model is built; the yard stays as it is.
+function showItem(kind) {
+  if (loading||!kind||kind===state.item&&rows.get(ITEM)?.model.plan.kind===kind) return
+  const from=snapshot()
+  if (document.body.classList.contains('adjust')) el('adjust').click()
+  state.item=kind
+  state.view='table'
+  transition=null
+  time=0
+  explicitTime=false
+  play(false)
+  sync()
+  swap(from).catch(error)
 }
 function draw() {
   renderer.render(scene,camera)
@@ -364,7 +513,8 @@ function change(full=false,playOnce=false) {
   if (full||loading) {
     delete canvas.dataset.ready
     world(playOnce).catch(error)
-  } else {
+  } else if (state.item&&rows.get(ITEM)?.model.plan.kind!==state.item) swap().catch(error)
+  else {
     dirty=true
     request()
   }
@@ -377,6 +527,10 @@ function size() {
   request()
 }
 controls.addEventListener('change',request)
+controls.addEventListener('change',()=>{
+  const rec=state.item&&rows.get(ITEM)
+  if (rec?.bounds) controls.minDistance=clearance(rec.bounds,rec.root.matrix,controls.target,camera.position,camera.near)
+})
 controls.addEventListener('start',()=>{transition=null})
 el('sites').onclick=e=>{
   const site=e.target.closest('button')?.dataset.site
@@ -388,6 +542,7 @@ el('sites').onclick=e=>{
     state.slope=site==='yard'?4:0
   }
   state.view='walk'
+  state.item=null
   change(next,true)
 }
 el('stage').onclick=e=>{if(e.target.dataset.stage){state.stage=e.target.dataset.stage;change()}}
@@ -409,10 +564,12 @@ el('toggle').onclick=()=>{
 }
 el('share').onclick=async()=>{writeURL();try{await navigator.clipboard.writeText(location.href);notice('Scene link copied')}catch{notice('Copy the address from your browser')}}
 addEventListener('keydown',e=>{
+  // Escape has no native use on these controls, so it always returns to the
+  // site view, even with #next or a slider still focused. Held keys act once.
+  if (e.key==='Escape') {if (!e.repeat) go('walk');return}
   if (/INPUT|SELECT|BUTTON/.test(e.target.tagName)) return
   if (e.key==='ArrowRight') ui.step(1)
   if (e.key==='ArrowLeft') ui.step(-1)
-  if (e.key==='Escape') go('walk')
   if (e.key.toLowerCase()==='h') el('toggle').click()
   if (e.key===' ') {e.preventDefault();play(!playing)}
 })

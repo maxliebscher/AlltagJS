@@ -1,0 +1,119 @@
+{
+  "secateurs": {
+    "name": "Vine secateurs",
+    "use": "Release the catch to let the volute spring spread the elm grips for the next vine cut.",
+    "view": [
+      0.4,
+      0.8,
+      0.45
+    ]
+  },
+  "hedgeShears": {
+    "name": "Hedge shears",
+    "use": "The straight blades pivot on one bolt. Rubber stops cushion the handles at the end of each cut.",
+    "view": [
+      0.45,
+      0.75,
+      0.5
+    ]
+  },
+  "loppers": {
+    "name": "Long-handled loppers",
+    "use": "Spread the handles to set the bypass blades around a woody cane.",
+    "view": [
+      0.5,
+      0.7,
+      0.5
+    ]
+  },
+  "grassShears": {
+    "name": "One-hand grass shears",
+    "use": "A pin on the sprung lever sweeps the upper blade across the fixed edge to cut grass close to a post.",
+    "view": [
+      -0.6,
+      0.45,
+      0.65
+    ]
+  },
+  "pruningSaw": {
+    "name": "Curved pruning saw",
+    "use": "Pull saw with raked, alternately set teeth for cutting out old vine trunks and branches. It has no moving parts and hangs by the hole near its tip.",
+    "view": [
+      -0.45,
+      0.75,
+      0.5
+    ]
+  },
+  "foldingSaw": {
+    "name": "Folding pruning saw",
+    "use": "Swing the saw out of its wooden cheeks and tighten the wing nut against the spine.",
+    "view": [
+      -0.35,
+      0.8,
+      0.5
+    ]
+  },
+  "billhook": {
+    "name": "Vine billhook",
+    "use": "The hooked edge clears brush and cuts willow for tying up vines.",
+    "view": [
+      -0.4,
+      0.8,
+      0.45
+    ]
+  },
+  "graftingKnife": {
+    "name": "Grafting knife",
+    "use": "Unfold the single-bevel blade against its back spring to make a clean cut on a scion.",
+    "view": [
+      -0.35,
+      0.85,
+      0.4
+    ]
+  },
+  "buddingKnife": {
+    "name": "Budding knife",
+    "use": "Open the blade to cut a bud. The brass tip at the other end lifts the bark.",
+    "view": [
+      -0.3,
+      0.85,
+      0.45
+    ]
+  },
+  "pruningKnife": {
+    "name": "Hawkbill pruning knife",
+    "use": "The hooked blade folds into a curved handle after a pulling cut through shoots and ties.",
+    "view": [
+      -0.35,
+      0.85,
+      0.4
+    ]
+  },
+  "axe": {
+    "name": "Felling axe",
+    "use": "Long-hafted axe with a flared bit for felling and limbing. It has no moving parts and lies on the cheek of its head and the knob of its ash haft.",
+    "view": [
+      -0.6,
+      0.7,
+      -0.4
+    ]
+  },
+  "hatchet": {
+    "name": "Bearded hatchet",
+    "use": "One-hand hatchet for pointing vineyard stakes, with a square poll for driving them in. It has no moving parts and lies flat on its cheek and knob.",
+    "view": [
+      -0.6,
+      0.7,
+      -0.4
+    ]
+  },
+  "splittingMaul": {
+    "name": "Splitting maul",
+    "use": "The wedge splits firewood. A steel collar protects the oak haft from glancing blows.",
+    "view": [
+      -0.6,
+      0.7,
+      -0.4
+    ]
+  }
+}

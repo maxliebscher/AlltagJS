@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Box3, Vector3 } from 'three'
-import { createMaterials, planObject } from 'alltagjs'
+import { createMaterials, planObject, describeObject, checkPlan, collectionOf, familyOf } from 'alltagjs'
 import { buildObject } from 'alltagjs/garden'
 
 const handTools=['hoe','shovel','spade','rake','broom']
@@ -155,5 +155,201 @@ test('moving workshop parts preserve hose bounds and level ladder feet through t
     assert.equal(hose.anchors.filter(a=>a.role==='inlet'||a.role==='outlet').length,2)
     assert.equal(hose.contacts.length,hose.plan.measures.path.length)
     hose.dispose()
+  } finally { materials.dispose() }
+})
+
+// Joinery and measuring kit supplied by the workshop collection.
+const joinery=['foldingRule','spiritLevel','trySquare','markingGauge','braceDrill','handDrill','benchPlane',
+  'blockPlane','woodChisel','gouge','copingSaw','hacksaw','barClamp','screwClamp']
+const near=(a,b,eps=1e-9)=>Math.abs(a-b)<=eps
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
+function exact(model) {
+  model.group.updateMatrixWorld(true)
+  const box=new Box3()
+  for (const mesh of model.group.children) if (mesh.visible) box.expandByObject(mesh,true)
+  return box
+}
+const pick=(list,id)=>{
+  const item=list.find(a=>a.id===id)
+  assert.ok(item,'missing '+id)
+  return item
+}
+
+test('joinery kinds are garden objects of the workshop collection and survive a JSON round trip',()=>{
+  for (const kind of joinery) {
+    assert.equal(collectionOf(kind),'workshop',kind)
+    assert.equal(familyOf(kind),'garden',kind)
+    const plan=planObject(kind,{seed:1977})
+    assert.equal(checkPlan(JSON.parse(JSON.stringify(plan))).kind,kind)
+    for (const value of Object.values(plan.state)) if (typeof value==='number') assert.ok(value>=0&&value<=1,kind)
+  }
+})
+
+test('joinery kit rests on the ground at every level with matching silhouettes and supports',()=>{
+  const materials=createMaterials({size:0})
+  try {
+    for (const kind of joinery) {
+      const plan=planObject(kind,{seed:1981,wear:.8,repaired:true})
+      let first,triangles=Infinity
+      for (const lod of ['near','mid','far']) {
+        const model=buildObject(plan,{lod,materials})
+        const box=exact(model)
+        assert.ok(Math.abs(box.min.y)<=.001,kind+' / '+lod+' ground '+box.min.y)
+        first??=box
+        for (const key of ['min','max']) for (const axis of ['x','y','z']) {
+          assert.ok(Math.abs(box[key][axis]-first[key][axis])<.012,kind+' / '+lod+' '+key+'.'+axis)
+        }
+        assert.ok(model.stats.triangles<=triangles,kind+' / '+lod+' triangle budget')
+        triangles=model.stats.triangles
+        const ground=model.contacts.filter(c=>c.active&&c.role==='ground')
+        assert.ok(ground.length>=3,kind+' needs three supports')
+        for (const c of ground) assert.ok(Math.abs(c.position[1])<.0015,kind+' contact '+c.id+' off the ground')
+        assert.ok(model.anchors.some(a=>a.role==='hand'),kind+' hand anchor')
+        for (const a of model.anchors) assert.ok(near(Math.hypot(...a.direction),1,1e-9)&&near(Math.hypot(...a.up),1,1e-9))
+        assert.ok(model.collision.length>0&&model.spaces.length>0,kind+' collision and operating space')
+        assert.equal(new Set(model.parts.map(p=>p.id)).size,model.parts.length)
+        model.dispose()
+      }
+    }
+  } finally { materials.dispose() }
+})
+
+test('measuring tools carry ruled millimetre geometry and recessed vials',()=>{
+  const materials=createMaterials({size:0})
+  try {
+    const marks=(kind,lod)=>{
+      const model=buildObject(planObject(kind),{lod,materials})
+      const count=model.parts.filter(p=>p.id.startsWith('scale')).reduce((n,p)=>n+p.count,0)/30
+      return {model,count}
+    }
+    for (const kind of ['foldingRule','spiritLevel','trySquare','markingGauge']) {
+      const fine=marks(kind,'near'),mid=marks(kind,'mid'),far=marks(kind,'far')
+      assert.ok(fine.count>=150,kind+' millimetre ticks '+fine.count)
+      assert.ok(fine.count>mid.count&&mid.count>far.count&&far.count>0,kind+' coarser ticks further away')
+      for (const m of [fine,mid,far]) m.model.dispose()
+    }
+    const level=buildObject(planObject('spiritLevel'),{lod:'near',materials})
+    const {height,plate}=level.plan.measures
+    for (const id of ['vial.glass','vial.spirit','vial.bubble','plumb.glass','plumb.bubble']) {
+      const part=level.parts.find(p=>p.id===id)
+      assert.ok(part,id)
+      assert.ok(part.max[1]<height+plate,id+' sits below the brass top plate')
+    }
+    assert.ok(level.group.getObjectByName('fixed/window'),'glass vials and side windows')
+    level.dispose()
+  } finally { materials.dispose() }
+})
+
+test('hinges, slides and cranks follow their full travel',()=>{
+  const at=(kind,state)=>describeObject(planObject(kind),state)
+
+  const rule=[0,1].map(open=>at('foldingRule',{open}))
+  assert.ok(near(rule[0].reach,0)&&near(rule[1].reach,.383,1e-6))
+  const end=rule.map(p=>pick(p.anchors,'end').position)
+  assert.ok(near(end[0][1],end[1][1])&&near(end[1][0],.283,1e-6))
+
+  const gauge=[0,1].map(set=>at('markingGauge',{set}))
+  assert.ok(near(gauge[0].setting,.004)&&near(gauge[1].setting,.144))
+  assert.ok(near(pick(gauge[0].anchors,'fence').position[0]-pick(gauge[1].anchors,'fence').position[0],.14))
+
+  const pin=pick(at('braceDrill',{turn:0}).anchors,'bit').position
+  for (const turn of [0,.25,.5,.75,1]) {
+    const pose=at('braceDrill',{turn})
+    assert.ok(dist(pick(pose.anchors,'bit').position,pin)<1e-9,'bit stays on the axis')
+    assert.equal(pick(pose.contacts,'grip').active,turn===0||turn===1)
+  }
+  // Rest at both ends; under the axis the head rolls up about the fixed bit point.
+  const brace=t=>at('braceDrill',{turn:t}),rest=brace(0),low=brace(.75)
+  assert.ok(rest.pitch===0&&brace(1).pitch===0&&brace(.25).pitch===0,'lies flat while the sweep is up')
+  assert.ok(low.pitch>.2&&low.pitch<.6,'rolls up to clear the sweep '+low.pitch)
+  assert.ok(pick(low.anchors,'head').position[1]>pick(rest.anchors,'head').position[1]+.1)
+  assert.ok(!pick(low.contacts,'pad').active&&pick(low.contacts,'tip').active&&pick(rest.contacts,'pad').active)
+  for (const id of ['pad','chuck','grip']) assert.ok(Math.abs(pick(rest.contacts,id).position[1])<1e-9,'brace '+id)
+  let prev=0
+  for (let i=0;i<=96;i++) {
+    const pose=brace(i/96),bit=pick(pose.anchors,'bit').position
+    assert.ok(Math.abs(pose.pitch-prev)<.04,'pitch is continuous at '+i/96)
+    prev=pose.pitch
+    for (const id of ['grip','head']) {
+      assert.ok(near(dist(pick(pose.anchors,id).position,bit),dist(pick(rest.anchors,id).position,pin),1e-9),id+' travels rigidly')
+    }
+  }
+
+  const crank=[0,.5,1].map(turn=>at('handDrill',{turn}))
+  assert.ok(near(crank[1].chuckAngle,4*Math.PI))
+  assert.ok(dist(pick(crank[0].anchors,'crank').position,pick(crank[2].anchors,'crank').position)<1e-9)
+  assert.ok(dist(pick(crank[0].anchors,'crank').position,pick(crank[1].anchors,'crank').position)>.08)
+
+  const plane=[0,1].map(depth=>at('benchPlane',{depth}))
+  assert.ok(near(plane[0].projection,-.0015)&&near(plane[1].projection,.0001))
+  assert.deepEqual(plane.map(p=>pick(p.contacts,'edge').active),[false,true])
+  const [e0,e1]=plane.map(p=>pick(p.anchors,'edge').position)
+  assert.ok(near(e1[1]-e0[1],-.0016)&&near(e1[1]-e0[1],-(e1[2]-e0[2])),'iron slides down the 45° bed')
+
+  const block=[0,1].map(v=>at('blockPlane',{mouth:v,depth:v}))
+  assert.ok(near(block[0].mouthGap,.0004)&&near(block[1].mouthGap,.004))
+  assert.ok(near(pick(block[1].contacts,'toe').position[2]-pick(block[0].contacts,'toe').position[2],.0036))
+  assert.ok(near(pick(block[1].anchors,'edge').position[1],-.0001,1e-9))
+
+  for (const [kind,anchor,rig] of [['copingSaw','handle','handle'],['hacksaw','nut','nut']]) {
+    const loose=at(kind,{tension:0}),quarter=at(kind,{tension:kind==='hacksaw'?1/12:1/8})
+    const a=pick(loose.anchors,anchor),b=pick(quarter.anchors,anchor)
+    assert.equal(a.rig,rig)
+    assert.ok(dist(a.position,b.position)<1e-9,kind+' turns on its own axis')
+    assert.ok(Math.abs(a.up.reduce((s,v,i)=>s+v*b.up[i],0))<1e-6,kind+' quarter turn')
+  }
+  const saw=[0,1].map(tension=>pick(at('copingSaw',{tension}).anchors,'teeth').position)
+  assert.ok(near(dist(saw[0],saw[1]),.0015),'blade takes up its slack')
+
+  for (const open of [0,.5,1]) for (const screw of [0,.5,1]) {
+    assert.ok(at('barClamp',{open,screw}).opening>.001,'pad never reaches the fixed jaw')
+  }
+  const pads=[0,1].map(screw=>pick(at('barClamp',{open:.5,screw}).anchors,'pad').position)
+  assert.ok(near(pads[0][0]-pads[1][0],.035))
+  const jaws=[0,1].map(open=>pick(at('barClamp',{open}).contacts,'jaw.0').position[0])
+  assert.ok(near(jaws[1]-jaws[0],.24))
+
+  const hand=[0,1].map(open=>at('screwClamp',{open}))
+  assert.ok(near(hand[0].opening,.004)&&near(hand[1].opening,.154))
+  assert.ok(near(pick(hand[1].anchors,'handleB').position[2]-pick(hand[0].anchors,'handleB').position[2],.15))
+  assert.ok(dist(pick(hand[0].anchors,'handleA').position,pick(hand[1].anchors,'handleA').position)<1e-9)
+})
+
+test('moving joinery parts stay above the ground and edges carry the wear',()=>{
+  const materials=createMaterials({size:0,debug:'wear'})
+  try {
+    for (const [kind,key] of [['markingGauge','set'],['benchPlane','depth'],['blockPlane','mouth'],
+      ['copingSaw','tension'],['hacksaw','tension'],['barClamp','open'],['screwClamp','open'],['handDrill','turn']]) {
+      const model=buildObject(planObject(kind),{lod:'mid',materials})
+      for (const v of [0,.5,1]) {
+        model.setState({[key]:v})
+        assert.ok(exact(model).min.y>=-.0012,kind+' '+key+' '+v)
+      }
+      model.dispose()
+    }
+    // Scrubbing the whole turn: no part of the brace may pass through the bench.
+    for (const lod of ['near','mid']) {
+      const brace=buildObject(planObject('braceDrill'),{lod,materials})
+      let lowest=Infinity
+      for (let i=0;i<=64;i++) {
+        brace.setState({turn:i/64})
+        const y=exact(brace).min.y
+        assert.ok(y>=-.001,'brace '+lod+' turn '+i/64+' at '+y)
+        lowest=Math.min(lowest,y)
+      }
+      assert.ok(lowest<=.001,'brace still lies on the bench')
+      brace.dispose()
+    }
+    const square=buildObject(planObject('trySquare'),{lod:'near',materials})
+    for (const c of square.contacts) assert.ok(Math.abs(c.position[1])<1e-6,'try square '+c.id+' '+c.position[1])
+    assert.ok(pick(square.contacts,'tip.0').position[0]>.2&&Math.abs(exact(square).min.y)<.0005)
+    square.dispose()
+
+    const chisel=buildObject(planObject('woodChisel',{wear:.9}),{lod:'near',materials})
+    const rows=partRows(chisel,'blade'),tip=chisel.plan.measures.tip
+    const edge=Math.max(...rows.filter(r=>r.z>tip-.004).map(r=>r.wear))
+    const neck=Math.max(...rows.filter(r=>r.z<.05).map(r=>r.wear))
+    assert.ok(edge>neck+.3,'honed edge '+edge+' against neck '+neck)
+    chisel.dispose()
   } finally { materials.dispose() }
 })

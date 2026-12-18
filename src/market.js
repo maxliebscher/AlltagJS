@@ -1,13 +1,15 @@
 import { builders } from './render.js'
-import { emitStand } from './market/stand.js'
-import { foldingTable, stool, fruitCrate } from './market/wood.js'
-import { mug, basket, scale, handcart, milkCan } from './market/metal.js'
-import { sack, gloves } from './market/softgoods.js'
+import { emit as emitCore } from './market/core.js'
+import { collectionOf } from './plan.js'
+import collections from './generated/market.js'
 
 export function emitMarket(builder,plan) {
   if (plan.family!=='market') throw new RangeError('Expected a market plan')
-  if (['chalkboard','marketStall','bottle'].includes(plan.kind)) return emitStand(builder,plan)
-  const emit={foldingTable,stool,mug,basket,fruitCrate,sack,scale,handcart,gloves,milkCan}[plan.kind]
+  // Core kinds live in src/market/core.js. Collection kinds dispatch by slug
+  // to the generated static market emitters.
+  const slug=collectionOf(plan.kind)
+  if (!slug) return emitCore(builder,plan)
+  const emit=Object.hasOwn(collections,slug)&&collections[slug].emit
   if (!emit) throw new RangeError('Unknown market object '+plan.kind)
   return emit(builder,plan)
 }
