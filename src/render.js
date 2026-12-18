@@ -193,6 +193,10 @@ function build(emit,plan,{lod='near',materials,graphics}={}) {
     b.batches.clear()
     b.bindings.clear()
     setState({})
+    if (!liquid&&draws.every(d=>d.rig==='fixed'&&!d.update)) {
+      group.userData.staticSubtree=true
+      group.userData.staticShadow=true
+    }
   } catch (e) {dispose();throw e}
   return {plan,group,lod,parts:b.parts,setState,dispose,
     get state(){return pose.state},
