@@ -9,8 +9,10 @@ const collections={
   pottery:['market',['dryingBench','storageUrn','clayJug','turningBoard','wickerTray','potterTools']],
   excavation:['garden',['digBucket','trowel','dustBrush','findsTray','surveyStake','levelStaff','photoScale']],
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
+  handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','clayOven']],
 }
-const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail']}
+const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
+  handBellows:['open']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -110,6 +112,21 @@ test('moving kinds reuse their buffers and stay above the ground',()=>{
     }
     assert.ok(object.parts.some(p=>p.rig!=='fixed'),kind+' has moving geometry')
   })
+})
+
+test('soft parts end where they would be built',()=>{
+  // Reshaping through setState must agree with a model planned in that state.
+  for (const [kind,key,from,to] of [['handBellows','open',.1,.9]]) {
+    const read=object=>{
+      const out=[]
+      object.group.traverse(m=>{if (m.isMesh&&m.visible) out.push(...m.geometry.attributes.position.array)})
+      return out
+    }
+    const target=withModel(kind,{plan:{state:{[key]:to}}},o=>{o.setState({[key]:to});return read(o)})
+    const moved=withModel(kind,{plan:{state:{[key]:from}}},o=>{o.setState({[key]:to});return read(o)})
+    assert.equal(moved.length,target.length)
+    assert.ok(moved.every((v,i)=>Math.abs(v-target[i])<1e-5),kind+' settles on the same shape')
+  }
 })
 
 test('fill controls move the soil and count the apples',()=>{
