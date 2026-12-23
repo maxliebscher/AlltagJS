@@ -1,0 +1,65 @@
+{
+  "digBucket": {
+    "name": "Dig bucket",
+    "use": "A worn builder’s bucket for spoil. Set fill and finds, then swing the wire bail up to carry it.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "trowel": {
+    "name": "Pointing trowel",
+    "use": "A small pointed trowel with a cranked steel neck, laid blade down on the ground.",
+    "view": [
+      0.5,
+      0.55,
+      0.66
+    ]
+  },
+  "dustBrush": {
+    "name": "Dust brush",
+    "use": "A flat brush with a brass ferrule and loose bristles for clearing fine soil.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  },
+  "findsTray": {
+    "name": "Finds tray",
+    "use": "A wooden tray with two hand slots. Fill controls the soil, finds the sherds lying in it.",
+    "view": [
+      0.55,
+      0.6,
+      0.6
+    ]
+  },
+  "surveyStake": {
+    "name": "Survey stake",
+    "use": "A pointed timber stake with a painted head and a wire eye for string.",
+    "view": [
+      0.5,
+      0.55,
+      0.66
+    ]
+  },
+  "levelStaff": {
+    "name": "Levelling staff",
+    "use": "A one-metre staff with alternating E marks and figures. The foot sits on the measured point.",
+    "view": [
+      0.35,
+      0.2,
+      0.91
+    ]
+  },
+  "photoScale": {
+    "name": "Photo scale bar",
+    "use": "A flat 30 cm bar with centimetre fields, laid beside an object before it is photographed.",
+    "view": [
+      0.4,
+      0.72,
+      0.56
+    ]
+  }
+}

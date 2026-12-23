@@ -5,6 +5,7 @@ import * as c_cellar from '../collections/cellar.js'
 import * as c_enamel from '../collections/enamel.js'
 import * as c_laundry from '../collections/laundry.js'
 import * as c_packing from '../collections/packing.js'
+import * as c_pottery from '../collections/pottery.js'
 import * as c_preserve from '../collections/preserve.js'
 export default {
   'cafe':c_cafe,
@@ -12,5 +13,6 @@ export default {
   'enamel':c_enamel,
   'laundry':c_laundry,
   'packing':c_packing,
+  'pottery':c_pottery,
   'preserve':c_preserve,
 }

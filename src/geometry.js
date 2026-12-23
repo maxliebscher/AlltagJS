@@ -120,10 +120,11 @@ export class Builder {
     if (serial) id+='#'+serial
     const key=rig+'/'+slot
     if (!this.batches.has(key)) this.batches.set(key,{rig,slot,p:[],n:[],uv:[],rgb:[],mask:[],tints:[],i:[]})
-    const dest=this.batches.get(key), {position:p,normal:n,uv}=geo.attributes
+    const dest=this.batches.get(key), {position:p,normal:n,uv,color:own}=geo.attributes
     const base=dest.p.length/3,first=dest.i.length
     const baseColor=new Color(color)
-    const raw=[baseColor.r,baseColor.g,baseColor.b].map(v=>Math.round(255*clamp(v)))
+    const byte=v=>Math.round(255*clamp(v))
+    let {r,g,b}=baseColor
     const u=offset?sample(this.plan.seed,id,'u'):0,v=offset?sample(this.plan.seed,id,'v'):0
     const age=this.plan.style.wear
     const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity]
@@ -136,10 +137,12 @@ export class Builder {
       const exposure=clamp(.24+.76*ny)
       const intensity=(shade?shade(x,y,z,ny):1)*(1-.55*grime)
       const k=abrasion*.34
+      // A geometry may bring linear vertex colours in place of one part tint.
+      if (own) {r=own.getX(i);g=own.getY(i);b=own.getZ(i)}
       if (this.debug==='wear') dest.rgb.push(abrasion,grime,exposure)
-      else dest.rgb.push((baseColor.r*(1-k)+.36*k)*intensity,(baseColor.g*(1-k)+.29*k)*intensity,(baseColor.b*(1-k)+.22*k)*intensity)
+      else dest.rgb.push((r*(1-k)+.36*k)*intensity,(g*(1-k)+.29*k)*intensity,(b*(1-k)+.22*k)*intensity)
       dest.mask.push(abrasion,grime,exposure)
-      dest.tints.push(raw[0],raw[1],raw[2],255)
+      dest.tints.push(byte(r),byte(g),byte(b),255)
       dest.uv.push((uv?.getX(i)??x)+u,(uv?.getY(i)??z)+v)
       dest.p.push(x,y,z)
       dest.n.push(n.getX(i),ny,n.getZ(i))

@@ -4,12 +4,15 @@ import * as c_cafe from '../collections/cafe-plans.js'
 import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
 import * as c_enamel from '../collections/enamel-plans.js'
+import * as c_excavation from '../collections/excavation-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
+import * as c_pottery from '../collections/pottery-plans.js'
 import * as c_potting from '../collections/potting-plans.js'
 import * as c_preserve from '../collections/preserve-plans.js'
+import * as c_quay from '../collections/quay-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
@@ -17,12 +20,15 @@ export default {
   'cellar':c_cellar,
   'cutting':c_cutting,
   'enamel':c_enamel,
+  'excavation':c_excavation,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
   'laundry':c_laundry,
   'packing':c_packing,
+  'pottery':c_pottery,
   'potting':c_potting,
   'preserve':c_preserve,
+  'quay':c_quay,
   'tillage':c_tillage,
   'workshop':c_workshop,
 }
