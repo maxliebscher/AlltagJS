@@ -7,6 +7,7 @@ export default {
   'cutting':()=>import('../collections/cutting.js'),
   'enamel':()=>import('../collections/enamel.js'),
   'excavation':()=>import('../collections/excavation.js'),
+  'exhibition':()=>import('../collections/exhibition.js'),
   'handcraft':()=>import('../collections/handcraft.js'),
   'hardware':()=>import('../collections/hardware.js'),
   'irrigation':()=>import('../collections/irrigation.js'),
