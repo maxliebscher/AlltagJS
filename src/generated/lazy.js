@@ -2,6 +2,7 @@
 // One literal dynamic import per collection emitter, read by src/lazy.js.
 export default {
   'cafe':()=>import('../collections/cafe.js'),
+  'camp':()=>import('../collections/camp.js'),
   'cellar':()=>import('../collections/cellar.js'),
   'cutting':()=>import('../collections/cutting.js'),
   'enamel':()=>import('../collections/enamel.js'),

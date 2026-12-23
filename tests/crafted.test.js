@@ -10,9 +10,10 @@ const collections={
   excavation:['garden',['digBucket','trowel','dustBrush','findsTray','surveyStake','levelStaff','photoScale']],
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','clayOven']],
+  camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
-  handBellows:['open']}
+  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -116,7 +117,7 @@ test('moving kinds reuse their buffers and stay above the ground',()=>{
 
 test('soft parts end where they would be built',()=>{
   // Reshaping through setState must agree with a model planned in that state.
-  for (const [kind,key,from,to] of [['handBellows','open',.1,.9]]) {
+  for (const [kind,key,from,to] of [['handBellows','open',.1,.9],['ridgeTent','open',0,1]]) {
     const read=object=>{
       const out=[]
       object.group.traverse(m=>{if (m.isMesh&&m.visible) out.push(...m.geometry.attributes.position.array)})
@@ -127,6 +128,12 @@ test('soft parts end where they would be built',()=>{
     assert.equal(moved.length,target.length)
     assert.ok(moved.every((v,i)=>Math.abs(v-target[i])<1e-5),kind+' settles on the same shape')
   }
+})
+
+test('the kettle rises on its chain below the lashing',()=>{
+  const kettle=planObject('kettleTripod'),m=kettle.measures
+  close(find(describeObject(kettle,{raise:1}),'anchors','mouth').position[1]-find(describeObject(kettle),'anchors','mouth').position[1],m.travel)
+  assert.ok(find(describeObject(kettle,{raise:1}),'anchors','mouth').position[1]<m.apex-.2,'the pot stays below the lashing')
 })
 
 test('fill controls move the soil and count the apples',()=>{

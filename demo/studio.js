@@ -143,7 +143,7 @@ function forget(id) {
 }
 function place(plan=scenePlan(),built=null) {
   if (plan.rejected.length) throw Error('No safe place for '+JSON.stringify(plan.rejected))
-  const ids=new Set()
+  const ids=new Set(),cleared=plan.placed.some(r=>r.cleared)
   for (const row of plan.placed) {
     const {id,plan:p}=row
     ids.add(id)
@@ -172,6 +172,7 @@ function place(plan=scenePlan(),built=null) {
       rows.set(id,rec)
     }
     rec.row=row
+    rec.root.visible=!cleared||id===ITEM
     rec.root.matrixAutoUpdate=false
     rec.root.matrix.fromArray(row.matrix)
     rec.root.matrixWorldNeedsUpdate=true
