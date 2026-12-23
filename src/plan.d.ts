@@ -73,6 +73,8 @@ export interface PlanOptions<K extends Kind = Kind> {
   repaired?: boolean
   wear?: number
   path?: K extends 'hose' ? Point[] : never
+  /** Own dimensions in metres, for kinds that are cut to size. */
+  measures?: K extends 'hewnBeam' ? Partial<Measures<'hewnBeam'>> : never
   state?: Partial<State<K>>
 }
 export interface Plan<K extends Kind = Kind> {

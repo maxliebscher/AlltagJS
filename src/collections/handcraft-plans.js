@@ -18,7 +18,29 @@ export const specs = {
   hideFrame: {family:'garden',size:[1.34,1.604,.69],measures:{width:1.24,height:1.6,lean:.34,hide:[.42,.52]}},
   choppingBlock: {family:'garden',size:[.52,.44,.534],measures:{radius:.235,top:.44}},
   // Domed clay oven on a stone ring. The mouth opens towards +Z.
+  // Hewn timber along X, cut to size. wear ages it from fresh to grey. A tenon
+  // counts towards the length at +X, a mortise opens in the top near -X.
+  hewnBeam: {family:'garden',size:[2.4,.20,.18],measures:{length:2.4,height:.20,width:.18,tenon:0,mortise:0}},
+  // Twelve beams in three layers on bearers, kept apart by drying battens.
+  beamStack: {family:'garden',size:[2.445,.631,.80],
+    measures:{length:2.4,section:[.16,.16],layers:3,across:4,pitch:.20,bearer:.10,batten:.025}},
   clayOven: {family:'garden',size:[1.19,1.006,1.275],measures:{base:.30,radius:.55,height:.70,mouth:[.34,.30],mouthZ:.65,sole:.31}},
+}
+/** Measures a caller may set through planObject(kind,{measures}), with their limits. */
+export const adjust={hewnBeam:{length:[.4,8],height:[.06,.45],width:[.06,.45],tenon:[0,.3],mortise:[0,.4]}}
+/** Slot of a mortise as [start,end,half width,depth] on a beam centred at X = 0. */
+export const mortiseOf=m=>{
+  const c=-m.length/2+Math.max(.12+m.mortise/2,m.length*.25)
+  return [c-m.mortise/2,c+m.mortise/2,m.width/6,m.height*.62]
+}
+/** Checks an adjusted beam and derives its size. */
+export function fit(plan) {
+  if (plan.kind!=='hewnBeam') return
+  const m=plan.measures
+  if (m.tenon&&m.tenon>m.length/3) throw new RangeError('The tenon is too long for this beam')
+  if (m.mortise&&(m.mortise<.03||mortiseOf(m)[1]>m.length/2-m.tenon-.10)) throw new RangeError('The mortise does not fit this beam')
+  if (m.tenon&&m.tenon<.02) throw new RangeError('A tenon needs at least 20 mm')
+  plan.size=[m.length,m.height,m.width]
 }
 const round=(contact,r)=>{for (let i=0;i<4;i++) contact('foot.'+i,[r*Math.cos(i*Math.PI/2),0,r*Math.sin(i*Math.PI/2)],'fixed',.03)}
 const poses = {
@@ -85,6 +107,31 @@ const poses = {
     box('block',[0,m.top/2,0],[2*m.radius,m.top,2*m.radius])
     box('swing',[0,1.2,.2],[1,1.5,1.4],'fixed',spaces)
     access(.8,.8)
+  },
+  hewnBeam(m,s,{anchor,contact,surface,box,access}) {
+    const x1=m.length/2-m.tenon,x0=-m.length/2,z=m.width/2-.02
+    for (const [a,x] of [[0,x0+.03],[1,x1-.03]]) for (const b of signs) contact('foot.'+a+'.'+b,[x,0,b*z],'fixed',.018)
+    anchor('end.left','hand',[x0,m.height/2,0],'fixed',[-1,0,0],Y)
+    if (m.tenon) anchor('tenon','joint',[x1,m.height/2,0],'fixed',X,Y)
+    else anchor('end.right','hand',[x1,m.height/2,0],'fixed',X,Y)
+    if (m.mortise) {
+      const [a,b,,depth]=mortiseOf(m)
+      anchor('mortise','joint',[(a+b)/2,m.height-depth,0],'fixed',Y,X)
+    }
+    surface('top',[(x0+x1)/2,m.height,0],[x1-x0,m.width])
+    box('beam',[(x0+x1)/2,m.height/2,0],[x1-x0,m.height,m.width])
+    if (m.tenon) box('tenon',[m.length/2-m.tenon/2,m.height/2,0],[m.tenon,m.height*.8,m.width/3])
+    access(.6,m.length)
+  },
+  beamStack(m,s,{anchor,contact,surface,box,access}) {
+    const top=m.bearer+m.layers*m.section[0]+(m.layers-1)*m.batten+.005
+    for (const x of [-1,0,1]) for (const z of signs) contact('bearer.'+x+'.'+z,[x*.85,0,z*.34],'fixed',.03)
+    anchor('top','support',[0,top,0],'fixed',Z,Y)
+    anchor('end','hand',[m.length/2,m.bearer+m.section[0]/2,(m.across-1)/2*m.pitch],'fixed',X,Y)
+    surface('top',[0,top,0],[m.length-.1,m.across*m.pitch-.06])
+    box('stack',[0,(m.bearer+top)/2,0],[m.length,top-m.bearer,m.across*m.pitch-.04])
+    box('bearers',[0,m.bearer/2,0],[1.84,m.bearer,.80])
+    access(.7,m.length)
   },
   clayOven(m,s,{anchor,contact,surface,box,access}) {
     round(contact,.5)

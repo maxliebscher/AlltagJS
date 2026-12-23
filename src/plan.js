@@ -53,6 +53,18 @@ export function readState(plan,patch={}) {
   }
   return values
 }
+const rangesOf=kind=>collections[collectionOf(kind)]?.adjust?.[kind]
+// Kinds with adjust ranges accept their own dimensions. The collection's fit
+// checks how they combine and derives the nominal size.
+function adjustPlan(plan,patch={}) {
+  const ranges=rangesOf(plan.kind)??{}
+  for (const [key,value] of Object.entries(patch)) {
+    if (!Object.hasOwn(ranges,key)) throw new TypeError(plan.kind+' has no adjustable measure '+key)
+    plan.measures[key]=number(value,key,...ranges[key])
+  }
+  collections[collectionOf(plan.kind)]?.fit?.(plan)
+  return plan
+}
 export function planObject(kind,options={}) {
   const family=familyOf(kind)
   if (!family) throw new RangeError('Unknown object '+kind)
@@ -77,6 +89,7 @@ export function planObject(kind,options={}) {
       repaired:options.repaired===undefined?sample(seed,kind,'repair')<.23:!!options.repaired},
     state:{...spec.state,up:[...defaults.up]}}
   if (kind==='hose') hosePlan(plan,options.path)
+  if (options.measures!==undefined) adjustPlan(plan,options.measures)
   plan.state=readState(plan,options.state)
   return plan
 }
@@ -109,6 +122,12 @@ export function checkPlan(plan) {
     if(Array.isArray(base)&&(!Array.isArray(v)||v.length!==base.length||!v.every(Number.isFinite))) {
       throw new TypeError('Invalid measure '+key)
     }
+  }
+  const ranges=rangesOf(plan.kind)
+  if (ranges) {
+    const fresh={kind:plan.kind,size:[...plan.size],measures:structuredClone(measures)}
+    adjustPlan(fresh,Object.fromEntries(Object.keys(ranges).map(key=>[key,measures[key]])))
+    if (fresh.size.some((v,i)=>Math.abs(v-plan.size[i])>1e-6)) throw new RangeError('Size does not match the measures')
   }
   if(measures.panels!==undefined) {
     if(!Array.isArray(measures.panels))throw new TypeError('Invalid panels')

@@ -83,6 +83,8 @@ export default {
   "weightedLoom": {"name":"Warp-weighted loom","use":"A leaning loom with fourteen clay rings holding the warp taut and cloth begun at the top beam.","view":[0.5,0.28,0.82]},
   "hideFrame": {"name":"Hide stretching frame","use":"A pole frame on two props. The hide is laced all round and faces the worker.","view":[0.45,0.28,0.85]},
   "choppingBlock": {"name":"Chopping block","use":"A sawn stump with its bark on and old axe cuts in the top. Keep the swing space clear.","view":[0.55,0.6,0.58]},
+  "hewnBeam": {"name":"Hewn timber beam","use":"One loose beam, cut to any length and section. Wear takes it from fresh to grey; add a tenon or a mortise.","view":[0.7,0.5,0.62]},
+  "beamStack": {"name":"Stack of hewn beams","use":"Twelve squared beams in three layers. Bearers keep them off the ground and battens let them dry.","view":[0.66,0.42,0.62]},
   "clayOven": {"name":"Domed clay oven","use":"A clay dome on a stone ring with an arched mouth, a stone sill and a vent at the crown.","view":[0.62,0.42,0.66]},
   "clawHammer": {"name":"Claw hammer","use":"The crowned face drives a nail. The slotted claw draws it out again.","view":[0.55,0.75,0.45]},
   "engineersHammer": {"name":"Engineer's hammer","use":"Bench hammer with a square face for striking and a cross peen for drawing and riveting metal, held at the swell of the ash haft.","view":[-0.5,0.75,0.5]},

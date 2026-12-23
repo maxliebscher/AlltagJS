@@ -1,6 +1,8 @@
+import { Color } from 'three'
 import { signs } from '../geometry.js'
-import { TAU, mix, rnd, path, smooth } from '../skin.js'
-import { crafted, beam, pole, cord, block, stone, sheet, log, tone, oak, pine, iron, linen } from '../craft.js'
+import { TAU, mix, rnd, path, smooth, noise, limit } from '../skin.js'
+import { mortiseOf } from './handcraft-plans.js'
+import { crafted, beam, pole, cord, block, stone, sheet, log, tone, wobble, oak, pine, iron, linen } from '../craft.js'
 
 const {sin,cos}=Math,coal=[0x1f1c1a,0x2b2724,0x171514],rock=[0x8b867a,0x7b7568,0x99917f,0x6f6a60]
 // Flat top of a sawn or hewn stump with growth rings and axe marks.
@@ -39,6 +41,110 @@ function embers(w,id,rx,rz,y,n) {
     const a=i*2.39996,q=Math.sqrt((i+.5)/n),r=.030+.022*rnd(w.seed,200+i)
     stone(w,id+'.'+i,[rx*q*cos(a),y+.05*(1-q*q)+.01*rnd(w.seed,i),rz*q*sin(a)],[r,r*.7,r*.8],
       {name:'earth',key:300+i,turn:a,color:q<.55&&i%3===0?0xc4501c:q>.8?0x8f8880:tone(w,400+i,coal),rough:.2,n:w.detail(7,6,4),dirt:0})
+  }
+}
+
+const young=[0xc99d66,0xbf915b,0xd0a873],old=[0x857a6b,0x786e61,0x90836f]
+/**
+ * Hewn beam along X with its underside centre at the given point. Broad axe facets,
+ * uneven chamfers, drying checks and ringed end grain; wear greys the surface.
+ * mortise is an open slot in the top as [start,end,half width,depth].
+ */
+function hewn(w,id,[ox,oy,oz],{length:L,height:H,width:D,tenon=0},{key=1,fine=1,mortise=null}={}) {
+  const age=w.level,x0=-L/2,x1=L/2-tenon,B=x1-x0,c=Math.min(.014,.09*Math.min(H,D)),R=k=>rnd(w.seed,key*53+k)
+  const fresh=new Color(young[Math.floor(R(1)*3)]),grey=new Color(old[Math.floor(R(2)*3)]),dark=new Color(0x2a2018),shade=new Color()
+  // Section corners anticlockwise seen from +X: the odd edges are chamfers.
+  const corner=(k,x)=>{
+    const e=c*(.75+.25*wobble(w.seed,key*31+k%8,(x-x0)/B,3)),h=H/2,d=D/2
+    const [y,z]=[[-h+c,d],[h-e,d],[h,d-e],[h,-d+e],[h-e,-d],[-h+c,-d],[-h,-d+c],[-h,d-c]][k%8]
+    return [x,h+y,z]
+  }
+  const normal=[[0,0,1],[0,1,1],[0,1,0],[0,1,-1],[0,0,-1],[0,-1,-1],[0,-1,0],[0,-1,1]]
+  const hollow=(k,f,x)=>{
+    if (w.lod==='far'||k===6) return 0
+    let edge=Math.min(1,(x-x0)/.03,(x1-x)/.03)*Math.min(1,f*5,(1-f)*5)
+    if (mortise&&k===2) edge*=limit(Math.max(mortise[0]-x,x-mortise[1],Math.abs((.5-f)*(D-2*c))-mortise[2])/.02)
+    const lane=Math.floor(f*2.999),t=(x-x0)/.115+R(k*9+lane)*5+f*.8
+    return Math.max(0,edge)*(.0004+.0021*Math.sin(Math.PI*(t%1))**2)*(.5+R(k*31+lane*7+Math.floor(t)))
+  }
+  const at=(k,f,x,lift=0)=>{
+    const a=corner(k,x),b=corner(k+1,x),d=lift-hollow(k,f,x)
+    return a.map((v,i)=>mix(v,b[i],f)+(k%2?0:normal[k][i]*d)+[ox,oy,oz][i])
+  }
+  const tint=(k,f,x)=>{
+    const s=(x-x0)/.28,v=(k*.37+f*.4+R(5))
+    const streak=noise(s*.05+R(6),v,9,120),broad=noise(s*.11+R(7),v,7,9)
+    const weather=limit(age*1.15-.12+.5*streak*age+.35*broad*age+(k===2?.12*age:0))
+    shade.copy(fresh).lerp(grey,weather).multiplyScalar(1+.24*streak+.13*broad-(k===6?.12:0))
+    if (w.lod!=='far') shade.multiplyScalar(1-70*hollow(k,f,x))
+    return shade
+  }
+  const o={wear:.08,dirt:.08},steps=l=>w.detail(Math.max(2,Math.min(150,Math.round(l*38*fine))),Math.max(1,Math.min(40,Math.round(l*8*fine))),1)
+  const patch=(name,k,f0,f1,a,b,nu)=>w.skin(name,'wood',0xffffff,nu,steps(b-a),(u,v)=>{
+    const f=mix(f0,f1,u),x=mix(a,b,v),p=at(k,f,x)
+    return [...p,(x-x0)/.28+R(8),(k*.31+f*(k%4?D:H)/.28)+R(9),1,0,tint(k,f,x)]
+  },{reverse:true,...o})
+  const lanes=w.detail(fine<1?4:9,3,1)
+  for (let k=0;k<8;k++) {
+    if (k!==2||!mortise) {patch(id+'.face.'+k,k,0,1,x0,x1,k%2?1:lanes);continue}
+    // The top is laid around the slot, whose walls and floor follow below.
+    const [a,b,h,depth]=mortise,q=h/(D-2*c),lo=.5-q,hi=.5+q
+    patch(id+'.top.start',2,0,1,x0,a,lanes)
+    patch(id+'.top.end',2,0,1,b,x1,lanes)
+    patch(id+'.top.front',2,0,lo,a,b,Math.max(1,lanes>>1))
+    patch(id+'.top.back',2,hi,1,a,b,Math.max(1,lanes>>1))
+    const y=oy+H,z=[oz+h,oz-h],wall=(name,p,q,l)=>w.skin(id+'.mortise.'+name,'wood',0xffffff,1,w.detail(4,2,1),(u,v)=>{
+      const s=p.map((n,i)=>mix(n,q[i],u))
+      return [s[0]+ox,y-v*depth,s[1],s[0]/.28+u*.1,v*depth/.28,1-.55*v,0,shade.copy(fresh).lerp(grey,age*.55).multiplyScalar(l)]
+    },{reverse:true,...o})
+    wall('front',[b,z[0]],[a,z[0]],.82)
+    wall('back',[a,z[1]],[b,z[1]],.94)
+    wall('left',[a,z[0]],[a,z[1]],.74)
+    wall('right',[b,z[1]],[b,z[0]],.74)
+    w.skin(id+'.mortise.floor','wood',0xffffff,1,1,(u,v)=>[mix(a,b,v)+ox,y-depth,mix(z[0],z[1],u),v,u*.2,.42,0,shade.copy(fresh).lerp(grey,age*.55)],{reverse:true,...o})
+  }
+  // End grain: rings around a pith that rarely sits in the middle.
+  const py=H*(.5+.34*(R(11)-.5)),pz=D*.38*(R(12)-.5),pitch=mix(.011,.015,R(13))
+  const grain=(name,x,dir,outline,rings)=>{
+    const m=outline.length,mid=outline.reduce((s,p)=>[s[0]+p[0]/m,s[1]+p[1]/m],[0,0])
+    w.skin(name,'wood',0xffffff,m,rings,(u,v,i)=>{
+      const p=outline[i%m],y=mix(mid[0],p[0],v),z=mix(mid[1],p[1],v),r=Math.hypot(y-py,(z-pz)*.93)
+      const a=Math.atan2(y-py,z-pz),ring=w.lod==='near'?Math.cos(TAU*(r/pitch+.07*Math.sin(3*a+key)+.03*Math.sin(5*a))):0
+      shade.copy(fresh).lerp(grey,age*.8).multiplyScalar((.80+.13*ring+.10*noise(y*3+.5,z*3+.5,40,40))*(1-.22*limit(1-r/.012)))
+      return [x+ox,y+oy,z+oz,y/.28,z/.28,1,0,shade]
+    },{centre:true,seam:true,reverse:dir<0,...o})
+  }
+  const section=x=>Array.from({length:8},(_,k)=>path(k%2?1:w.detail(fine<1?8:18,3,1),t=>at(k,t,x).map((v,i)=>v-[ox,oy,oz][i])).slice(0,-1)).flat().map(p=>[p[1],p[2]])
+  const rows=w.detail(fine<1?15:36,3,1)
+  grain(id+'.end.left',x0,-1,section(x0),rows)
+  grain(id+'.end.right',x1,1,section(x1),rows)
+  if (tenon) {
+    const h=H*.4,d=D/6,q=.003,box=[[-h+q,d],[h-q,d],[h,d-q],[h,-d+q],[h-q,-d],[-h+q,-d],[-h,-d+q],[-h,d-q]].map(([y,z])=>[H/2+y,z])
+    const n=w.detail(6,2,1),line=box.flatMap((p,k)=>path(k%2?1:n,t=>[mix(p[0],box[(k+1)%8][0],t),mix(p[1],box[(k+1)%8][1],t)]).slice(0,-1))
+    for (let k=0;k<8;k++) w.skin(id+'.tenon.'+k,'wood',0xffffff,1,w.detail(8,3,1),(u,v)=>{
+      const p=box[k],r=box[(k+1)%8],x=mix(x1,L/2,v)
+      return [x+ox,mix(p[0],r[0],u)+oy,mix(p[1],r[1],u)+oz,x/.28,k*.3+u*.4,.78+.2*limit(v*4),0,shade.copy(fresh).lerp(grey,age*.6).multiplyScalar(1+.2*noise(x*.4+R(14),k*.3+u*.2,9,90))]
+    },{reverse:true,...o})
+    grain(id+'.tenon.end',L/2,1,line,w.detail(20,3,1))
+  }
+  if (w.lod==='far') return
+  // Drying checks open from the pith. The widest one runs on along a side.
+  const open=mix(.0012,.0052,age),count=w.detail(fine<1?4:6,3,0)
+  for (const [e,x,dir] of [[0,x0,-1],...(tenon?[]:[[1,x1,1]])]) for (let i=0;i<count;i++) {
+    const a=(i+.55*R(20+e*9+i))*TAU/count,C=cos(a),S=sin(a)
+    const far=Math.min(((S>0?H-.004:.004)-py)/(S||1e-9),((C>0?D/2-.004:-D/2+.004)-pz)/(C||1e-9)),l=far*(i?.45+.4*R(40+e*9+i):1),t=open*(i?.35+.4*R(60+e*9+i):1)
+    w.skin(id+'.check.'+e+'.'+i,'wood',0xffffff,1,w.detail(7,3,1),(u,v)=>{
+      const q=l*(.06+.94*v),k=(u-.5)*t*(i?4*v*(1-v)+.05:.25+.75*v),j=.0025*sin(v*9+i)*v*(1-v)*4
+      return [x+dir*.0005+ox,py+S*q+C*(k+j)+oy,pz+C*q-S*(k+j)+oz,u*.02,v,1,0,dark]
+    },{reverse:dir<0,wear:0,dirt:0})
+  }
+  for (let i=0;i<w.detail(fine<1?3:7,2,0);i++) {
+    const k=[0,4,2][i%3],f=.25+.5*R(80+i),l=B*(i<2?.22+.2*R(90+i):.06+.12*R(90+i)),a=i<2?x0+.004:x0+(B-l)*R(100+i),t=open*(i<2?.8:.5)/(k%4?D:H)
+    if (mortise&&k===2&&a<mortise[1]+.02&&a+l>mortise[0]-.02) continue
+    w.skin(id+'.split.'+i,'wood',0xffffff,1,w.detail(Math.max(4,Math.round(l*44)),4,1),(u,v)=>{
+      const x=a+l*v,g=f+.018*sin(v*7+i)+(u-.5)*t*2*(i<2?1-v:4*v*(1-v))
+      return [...at(k,g,x,.0007),v,u*.02,1,0,dark]
+    },{reverse:true,wear:0,dirt:0})
   }
 }
 
@@ -181,6 +287,21 @@ const emitters={
   },
   choppingBlock(w,b,m) {
     stump(w,m.radius,m.top,w.detail(22,12,6),.2)
+  },
+  hewnBeam(w,b,m) {
+    hewn(w,'beam',[0,0,0],m,{key:3,mortise:m.mortise?mortiseOf(m):null})
+  },
+  beamStack(w,b,m) {
+    const [h,d]=m.section,z=(m.across-1)/2*m.pitch
+    for (const x of [-1,0,1]) beam(w,'bearer.'+x,[x*.85,m.bearer/2,-.40],[x*.85,m.bearer/2,.40],[.12,m.bearer],{side:[1,0,0],color:tone(w,x+3,[0x6f5a43,0x7a664d]),key:x+4,cut:.008})
+    for (let j=0;j<m.layers;j++) {
+      const y=m.bearer+j*(h+m.batten)
+      for (let i=0;i<m.across;i++) {
+        const k=j*m.across+i,a=rnd(w.seed,k+40)-.5
+        hewn(w,'beam.'+k,[a*.06,y,i*m.pitch-z],{length:m.length-.03*rnd(w.seed,k+60),height:h,width:d,tenon:0},{key:k*7+9,fine:.42})
+      }
+      if (j<m.layers-1) for (const x of [-1,0,1]) beam(w,'batten.'+j+'.'+x,[x*.85+.02*(rnd(w.seed,j*3+x+90)-.5),y+h+m.batten/2,-.385],[x*.85,y+h+m.batten/2,.385],[.045,m.batten],{side:[1,0,0],color:tone(w,j*3+x+20,pine),key:j*3+x+30,cut:.002})
+    }
   },
   clayOven(w,b,m) {
     const R=m.radius,H=m.height,[mw,mh]=m.mouth

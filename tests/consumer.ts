@@ -53,6 +53,11 @@ const batch = prepared.instantiate([...stack([stool,planObject('stool',{id:'two'
 for(const item of [batch,prepared,sign,scale,rack,can,cart,graphics,materials]) item.dispose()
 availableKinds(style).map(kind=>describeObject(planObject(kind)))
 
+planObject('hewnBeam',{measures:{length:3,tenon:.1}}).measures.length.toFixed()
+// @ts-expect-error an anvil is not cut to size
+planObject('anvilBlock',{measures:{face:1}})
+// @ts-expect-error a beam has no depth measure
+planObject('hewnBeam',{measures:{depth:.2}})
 // @ts-expect-error a chair has no wheel
 planObject('foldingChair',{state:{distance:1}})
 // @ts-expect-error a wheelbarrow has no folding control
