@@ -10,7 +10,7 @@ const collections={
   pottery:['market',['dryingBench','storageUrn','clayJug','turningBoard','wickerTray','potterTools']],
   excavation:['garden',['digBucket','trowel','dustBrush','findsTray','surveyStake','levelStaff','photoScale']],
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
-  handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','clayOven']],
+  handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','hewnBeam','beamStack','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
@@ -131,6 +131,56 @@ test('soft parts end where they would be built',()=>{
     assert.equal(moved.length,target.length)
     assert.ok(moved.every((v,i)=>Math.abs(v-target[i])<1e-5),kind+' settles on the same shape')
   }
+})
+
+test('a hewn beam is cut to any length and section',()=>{
+  const measures={length:3.2,height:.24,width:.16,tenon:.12,mortise:.18}
+  const plan=planObject('hewnBeam',{measures,wear:0})
+  assert.deepEqual(plan.measures,measures)
+  assert.deepEqual(plan.size,[3.2,.24,.16])
+  assert.deepEqual(checkPlan(JSON.parse(JSON.stringify(plan))),plan)
+  assert.deepEqual(planObject('hewnBeam').size,[2.4,.20,.18],'the catalogue entry keeps its defaults')
+  for (const [bad,error] of [[{length:9},RangeError],[{width:'thick'},Error],[{depth:.2},TypeError],[{length:.4,tenon:.2},RangeError],
+    [{tenon:.01},RangeError],[{length:.5,mortise:.4},RangeError]]) assert.throws(()=>planObject('hewnBeam',{measures:bad}),error,JSON.stringify(bad))
+  assert.throws(()=>planObject('anvilBlock',{measures:{face:1}}),/adjustable/)
+  assert.throws(()=>checkPlan({...plan,measures:{...measures,length:12}}),RangeError)
+  assert.throws(()=>checkPlan({...plan,size:[2,.24,.16]}),/Size/)
+  const pose=describeObject(plan),slot=find(pose,'anchors','mortise').position
+  assert.equal(find(pose,'anchors','tenon').role,'joint')
+  close(find(pose,'surfaces','top').size[0],3.2-.12)
+  for (const lod of ['near','mid','far']) withModel('hewnBeam',{plan:{measures},lod},object=>{
+    const box=boundsOf(object)
+    for (const i of [0,1,2]) close(box[i+3]-box[i],plan.size[i],.003,lod+' extent '+i)
+    const floor=object.parts.find(p=>p.id==='beam.mortise.floor'),tenon=object.parts.filter(p=>p.id.startsWith('beam.tenon.'))
+    close(floor.min[1],slot[1],1e-5)
+    assert.ok(slot[0]>floor.min[0]&&slot[0]<floor.max[0]&&floor.max[0]-floor.min[0]>.17)
+    assert.ok(tenon.length&&Math.max(...tenon.map(p=>p.max[2]))<.16/4,'the tenon is a third of the width')
+  })
+  // Every surface faces outwards, and the slot faces its own opening.
+  withModel('hewnBeam',{plan:{wear:1,measures}},object=>{
+    const {index,attributes:{position}}=object.group.children[0].geometry
+    const facing=id=>{
+      const {first,count}=object.parts.find(p=>p.id===id),sum=[0,0,0]
+      for (let i=first;i<first+count;i+=3) {
+        const [a,b,c]=[0,1,2].map(j=>{const k=index?index.getX(i+j):i+j;return [position.getX(k),position.getY(k),position.getZ(k)]})
+        const u=b.map((v,j)=>v-a[j]),w=c.map((v,j)=>v-a[j])
+        for (const j of [0,1,2]) sum[j]+=u[(j+1)%3]*w[(j+2)%3]-u[(j+2)%3]*w[(j+1)%3]
+      }
+      const k=sum.findIndex(v=>Math.abs(v)===Math.max(...sum.map(Math.abs)))
+      return (sum[k]>0?'+':'-')+'xyz'[k]
+    }
+    for (const [id,side] of Object.entries({'face.0':'+z','top.start':'+y','top.front':'+y','face.4':'-z','face.6':'-y','end.left':'-x','end.right':'+x',
+      'tenon.0':'+z','tenon.2':'+y','tenon.end':'+x','mortise.front':'-z','mortise.back':'+z','mortise.left':'+x','mortise.right':'-x','mortise.floor':'+y',
+      'check.0.0':'-x','split.0':'+z','split.1':'-z'})) assert.equal(facing('beam.'+id),side,id)
+  })
+  // Nothing covers the open slot from above.
+  withModel('hewnBeam',{plan:{measures}},object=>{
+    const hits=object.parts.filter(p=>/top|split/.test(p.id)&&p.min[0]<slot[0]&&p.max[0]>slot[0]&&p.min[2]<0&&p.max[2]>0&&p.min[1]>.1)
+    assert.deepEqual(hits.map(p=>p.id),[])
+  })
+  const paint=wear=>withModel('hewnBeam',{plan:{wear}},object=>object.group.children[0].geometry.attributes.color??object.group.children[0].geometry.attributes.tint)
+  const spread=a=>{let s=0;for (let i=0;i<a.count;i++) s+=a.getX(i)-a.getZ(i);return s/a.count}
+  assert.ok(spread(paint(0))>spread(paint(1))*1.5,'fresh timber is warmer than weathered timber')
 })
 
 test('gears mesh at their pitch circles and turn against each other',()=>{

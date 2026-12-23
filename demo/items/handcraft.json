@@ -61,5 +61,23 @@
       0.42,
       0.66
     ]
+  },
+  "hewnBeam": {
+    "name": "Hewn timber beam",
+    "use": "One loose beam, cut to any length and section. Wear takes it from fresh to grey; add a tenon or a mortise.",
+    "view": [
+      0.7,
+      0.5,
+      0.62
+    ]
+  },
+  "beamStack": {
+    "name": "Stack of hewn beams",
+    "use": "Twelve squared beams in three layers. Bearers keep them off the ground and battens let them dry.",
+    "view": [
+      0.66,
+      0.42,
+      0.62
+    ]
   }
 }

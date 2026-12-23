@@ -83,6 +83,8 @@ export interface CollectionSpecs {
   weightedLoom: ['garden', {}, {width: number, beamY: number, rodY: number, shedY: number, lean: number, cloth: number}]
   hideFrame: ['garden', {}, {width: number, height: number, lean: number, hide: [number, number]}]
   choppingBlock: ['garden', {}, {radius: number, top: number}]
+  hewnBeam: ['garden', {}, {length: number, height: number, width: number, tenon: number, mortise: number}]
+  beamStack: ['garden', {}, {length: number, section: [number, number], layers: number, across: number, pitch: number, bearer: number, batten: number}]
   clayOven: ['garden', {}, {base: number, radius: number, height: number, mouth: [number, number], mouthZ: number, sole: number}]
   clawHammer: ['garden', {}, {seat: [number, number], restA: [number, number, number], restB: [number, number, number], restC: [number, number, number], top: number, length: number, grip: number, face: [number, number], peen: [number, number], cheek: number, depth: [number, number], eye: [number, number], haft: [number, number]}]
   engineersHammer: ['garden', {}, {seat: [number, number], restA: [number, number, number], restB: [number, number, number], restC: [number, number, number], top: number, length: number, grip: number, face: [number, number], peen: [number, number], cheek: number, depth: [number, number], eye: [number, number], haft: [number, number]}]
