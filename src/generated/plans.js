@@ -15,6 +15,7 @@ import * as c_pottery from '../collections/pottery-plans.js'
 import * as c_potting from '../collections/potting-plans.js'
 import * as c_preserve from '../collections/preserve-plans.js'
 import * as c_quay from '../collections/quay-plans.js'
+import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
@@ -33,6 +34,7 @@ export default {
   'potting':c_potting,
   'preserve':c_preserve,
   'quay':c_quay,
+  'streettrade':c_streettrade,
   'tillage':c_tillage,
   'workshop':c_workshop,
 }

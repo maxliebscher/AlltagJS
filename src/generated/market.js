@@ -7,6 +7,7 @@ import * as c_laundry from '../collections/laundry.js'
 import * as c_packing from '../collections/packing.js'
 import * as c_pottery from '../collections/pottery.js'
 import * as c_preserve from '../collections/preserve.js'
+import * as c_streettrade from '../collections/streettrade.js'
 export default {
   'cafe':c_cafe,
   'cellar':c_cellar,
@@ -15,4 +16,5 @@ export default {
   'packing':c_packing,
   'pottery':c_pottery,
   'preserve':c_preserve,
+  'streettrade':c_streettrade,
 }
