@@ -1,0 +1,56 @@
+{
+  "displayCase": {
+    "name": "Glazed display case",
+    "use": "A brass-framed table case with a lined deck. The glass lid lifts on its rear hinges.",
+    "view": [
+      0.5,
+      0.45,
+      0.74
+    ]
+  },
+  "modelTable": {
+    "name": "Model display table",
+    "use": "A low plinth with an oak rim around a sunk felt bed for a scale model.",
+    "view": [
+      0.5,
+      0.55,
+      0.67
+    ]
+  },
+  "gearPair": {
+    "name": "Hand-cranked gear pair",
+    "use": "A 36-tooth wheel drives an 18-tooth pinion at twice its speed. Turn it by the crank.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "plateStand": {
+    "name": "Painted plate on a stand",
+    "use": "A cream plate with cobalt brushwork, leaning on a wire easel.",
+    "view": [
+      0.3,
+      0.25,
+      0.92
+    ]
+  },
+  "parkLantern": {
+    "name": "Park lantern",
+    "use": "A fluted cast-iron lantern with a glass globe. Place your light at its light anchor.",
+    "view": [
+      0.45,
+      0.12,
+      0.88
+    ]
+  },
+  "festoonLights": {
+    "name": "Festoon lights",
+    "use": "Eleven bulbs on a drooping cable between two weighted poles. Each bulb has a light anchor.",
+    "view": [
+      0.3,
+      0.12,
+      0.95
+    ]
+  }
+}

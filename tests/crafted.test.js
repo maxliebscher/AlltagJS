@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { Box3, BufferGeometry, Color, Matrix4 } from 'three'
 import { planObject, checkPlan, describeObject, buildObject, createMaterials, kinds, familyOf, collectionOf } from 'alltagjs'
 import { Writer } from '../src/skin.js'
+import { gear } from '../src/collections/exhibition.js'
 
 // Collections whose surfaces are written through the shared skin Writer.
 const collections={
@@ -12,9 +13,10 @@ const collections={
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
+  exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
-  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt']}
+  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -131,6 +133,37 @@ test('soft parts end where they would be built',()=>{
   }
 })
 
+test('gears mesh at their pitch circles and turn against each other',()=>{
+  const plan=planObject('gearPair'),m=plan.measures,[N,n]=m.teeth
+  close(m.axisX[1]-m.axisX[0],m.module*(N+n)/2,1e-9,'centre distance')
+  close(N/n,m.ratio)
+  for (const t of [0,.1,.5,1]) {
+    const pose=describeObject(plan,{turn:t})
+    close(pose.pinionAngle,-m.ratio*pose.wheelAngle)
+    close(dist(find(pose,'anchors','crank').position.slice(0,2).concat(0),[m.axisX[0],m.axisY,0]),m.crank,1e-9)
+  }
+  // No tooth corner of one wheel may enter the other's outline during a pitch.
+  const inside=(p,poly)=>{
+    let hit=false
+    for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
+      const [a,b]=[poly[i],poly[j]]
+      if ((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) hit=!hit
+    }
+    return hit
+  }
+  const turn=(points,a,x)=>points.map(([p,q])=>[x+p*Math.cos(a)-q*Math.sin(a),p*Math.sin(a)+q*Math.cos(a)])
+  const big=gear(N,m.module,4),small=gear(n,m.module,4)
+  for (let i=0;i<12;i++) {
+    const a=-i/12*2*Math.PI/N,A=turn(big,a,m.axisX[0]),B=turn(small,Math.PI+Math.PI/n-a*m.ratio,m.axisX[1])
+    const depth=(P,Q)=>Math.max(0,...P.filter(p=>inside(p,Q)).map(p=>Math.min(...Q.map((q,k)=>{
+      const r=Q[(k+1)%Q.length],d=[r[0]-q[0],r[1]-q[1]],t=Math.max(0,Math.min(1,((p[0]-q[0])*d[0]+(p[1]-q[1])*d[1])/(d[0]**2+d[1]**2)))
+      return Math.hypot(p[0]-q[0]-t*d[0],p[1]-q[1]-t*d[1])
+    }))))
+    const worst=Math.max(depth(A,B),depth(B,A))
+    assert.ok(worst<.0006,`step ${i}: teeth overlap by ${worst}`)
+  }
+})
+
 test('the balance keeps its pans level and trades height between them',()=>{
   const plan=planObject('balanceScale'),level=describeObject(plan),right=describeObject(plan,{tilt:1})
   close(find(level,'anchors','pan.left').position[1],find(level,'anchors','pan.right').position[1])
@@ -159,6 +192,12 @@ test('the kettle rises on its chain below the lashing',()=>{
   assert.ok(find(describeObject(kettle,{raise:1}),'anchors','mouth').position[1]<m.apex-.2,'the pot stays below the lashing')
 })
 
+test('the glass lid lifts clear of the case',()=>{
+  const box=planObject('displayCase'),open=describeObject(box,{lid:1})
+  assert.ok(find(open,'anchors','lid').position[1]>box.measures.top+.4)
+  close(open.lidAngle,box.measures.travel)
+})
+
 test('fill controls move the soil and count the apples',()=>{
   const bucket=planObject('digBucket')
   assert.ok(describeObject(bucket,{fill:1}).level>describeObject(bucket,{fill:.2}).level)
@@ -170,6 +209,17 @@ test('fill controls move the soil and count the apples',()=>{
     object.setState({fill:0})
     assert.ok(object.group.children.some((c,i)=>c.geometry?.drawRange.count<half[i]||!c.visible),'an empty basket draws no apples')
     assert.ok(mesh||half.some(Number.isFinite))
+  })
+})
+
+test('lights offer one mount for every bulb',()=>{
+  const plan=planObject('festoonLights'),pose=describeObject(plan)
+  assert.equal(pose.anchors.filter(a=>a.id.startsWith('bulb.')).length,plan.measures.bulbs)
+  withModel('festoonLights',{},object=>{
+    for (let i=0;i<plan.measures.bulbs;i++) {
+      const p=object.parts.find(p=>p.id==='bulb.'+i),a=find(pose,'anchors','bulb.'+i).position
+      assert.ok(a.every((v,k)=>v>=p.min[k]&&v<=p.max[k]),'the anchor sits inside bulb '+i)
+    }
   })
 })
 

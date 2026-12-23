@@ -6,6 +6,7 @@ import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
 import * as c_enamel from '../collections/enamel-plans.js'
 import * as c_excavation from '../collections/excavation-plans.js'
+import * as c_exhibition from '../collections/exhibition-plans.js'
 import * as c_handcraft from '../collections/handcraft-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
@@ -25,6 +26,7 @@ export default {
   'cutting':c_cutting,
   'enamel':c_enamel,
   'excavation':c_excavation,
+  'exhibition':c_exhibition,
   'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
