@@ -1,0 +1,74 @@
+{
+  "ridgeTent": {
+    "name": "Canvas ridge tent",
+    "use": "A two-pole tent for four, held by pegged guy lines. The open control folds both door flaps back.",
+    "view": [
+      0.55,
+      0.32,
+      0.77
+    ]
+  },
+  "roundTent": {
+    "name": "Round pavilion tent",
+    "use": "A round tent on one central mast, with a scalloped valance and its door cloths drawn aside.",
+    "view": [
+      0.4,
+      0.28,
+      0.87
+    ]
+  },
+  "shadeSail": {
+    "name": "Shade sail",
+    "use": "A sagging canvas sheet on six guyed poles. It shades a working area with full headroom.",
+    "view": [
+      0.55,
+      0.3,
+      0.78
+    ]
+  },
+  "firePit": {
+    "name": "Stone-ringed fire pit",
+    "use": "Thirteen stones around ash, charcoal and leaning logs. Its flame space must stay clear.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  },
+  "kettleTripod": {
+    "name": "Cauldron on a tripod",
+    "use": "A cauldron hangs by chain from three lashed poles. Raise it to take heat off the pot.",
+    "view": [
+      0.55,
+      0.3,
+      0.78
+    ]
+  },
+  "logStack": {
+    "name": "Stacked firewood logs",
+    "use": "Thirty-nine logs in six rows, held by four stakes. Take them from the upper end.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "poleRack": {
+    "name": "Pole and stave rack",
+    "use": "A notched rail with eight places for poles, long tools or staves. Five staves stand ready.",
+    "view": [
+      0.5,
+      0.3,
+      0.81
+    ]
+  },
+  "flagPole": {
+    "name": "Pennant on a pole",
+    "use": "A striped pennant on a freestanding pole with a braced cross foot. Change its paint to recolour it.",
+    "view": [
+      0.35,
+      0.18,
+      0.92
+    ]
+  }
+}

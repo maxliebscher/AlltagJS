@@ -193,6 +193,17 @@ function sightRoom(state,placed) {
   }
   return {key:[state.item,state.seed,state.slope,state.stage].join(),grade:g,yard:[-4.17,-1.83,4.17,4.545],over:1.5,blocks}
 }
+// Tents, wagons and other pieces longer than a yard bay need the whole court.
+// The market keeps its placements and hides them while such a piece is shown.
+function onCourt(state,site,probe) {
+  const [width,,depth]=probe.size,turned=depth>5.6&&width<depth
+  const [across,along]=turned?[depth,width]:[width,depth]
+  if (Math.max(width,depth)<=4||across>8.2||along>6.3) return null
+  const foot=footing(probe),yaw=turned?Math.PI/2:0,c=dir(hinge(Y,yaw),[foot.center[0],0,foot.center[1]])
+  const court={id:site.id,heightAt:site.heightAt}
+  const row=placeSet(court,{seed:state.seed,items:[{id:ITEM,kind:state.item,candidates:[{at:[-c[0],1.36-c[2]],yaw}]}]}).placed[0]
+  return row?{...row,cleared:true,base:foot.base,shade:[...foot.center,foot.size[0]*1.3,foot.size[1]*1.2]}:null
+}
 // A requested item becomes its own independent placement. It shares the stream
 // placeSet would give it, so table and setts produce the same finish and wear.
 function showcase(state,site,result) {
@@ -200,8 +211,8 @@ function showcase(state,site,result) {
   const probe=planObject(state.item,{id:ITEM,seed})
   const foot=footing(probe)
   const table=result.placed.find(r=>r.id==='table')
-  const row=(table&&onTable(state,probe,table,foot))||onSetts(state,site,result,foot)
-  if (row) result.placed.push({...row,room:sightRoom(state,result.placed)})
+  const row=onCourt(state,site,probe)||(table&&onTable(state,probe,table,foot))||onSetts(state,site,result,foot)
+  if (row) result.placed.push({...row,room:sightRoom(state,row.cleared?[]:result.placed)})
   else result.rejected.push({id:ITEM,kind:state.item,reason:'no-area'})
 }
 function stop(state) {
