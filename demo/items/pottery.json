@@ -1,0 +1,56 @@
+{
+  "dryingBench": {
+    "name": "Pottery drying bench",
+    "use": "A pegged trestle bench for thrown ware. Set pots along the top surface; four feet carry it.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "storageUrn": {
+    "name": "Clay storage urn",
+    "use": "A thrown storage urn with a rolled rim and a dark hollow. Fill it through the mouth anchor.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "clayJug": {
+    "name": "Hand-thrown jug",
+    "use": "A pinched spout and pulled strap handle. Pour at the spout and hold it by the handle anchor.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "turningBoard": {
+    "name": "Turning board with bowl",
+    "use": "A low pivoted board with a coiled bowl on it. Its turn control spins board and bowl together.",
+    "view": [
+      0.55,
+      0.55,
+      0.63
+    ]
+  },
+  "wickerTray": {
+    "name": "Oval wicker tray",
+    "use": "An oval tray woven around upright stakes, with a wrapped rim. Carry it by both ends.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  },
+  "potterTools": {
+    "name": "Potter's mallet and cord",
+    "use": "A turned wooden mallet beside a tied hank of cord, laid down ready for use.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  }
+}

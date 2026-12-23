@@ -1,0 +1,150 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Box3, BufferGeometry, Color, Matrix4 } from 'three'
+import { planObject, checkPlan, describeObject, buildObject, createMaterials, kinds, familyOf, collectionOf } from 'alltagjs'
+import { Writer } from '../src/skin.js'
+
+// Collections whose surfaces are written through the shared skin Writer.
+const collections={
+  pottery:['market',['dryingBench','storageUrn','clayJug','turningBoard','wickerTray','potterTools']],
+  excavation:['garden',['digBucket','trowel','dustBrush','findsTray','surveyStake','levelStaff','photoScale']],
+  quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
+}
+const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail']}
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
+const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
+const all=Object.values(collections).flatMap(c=>c[1])
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
+const close=(a,b,eps=1e-6,note='')=>assert.ok(Math.abs(a-b)<=eps,`${note} ${a} differs from ${b}`)
+const find=(pose,list,id)=>{
+  const row=pose[list].find(r=>r.id===id)
+  assert.ok(row,'missing '+list+' '+id)
+  return row
+}
+function boundsOf(object) {
+  object.group.updateMatrixWorld(true)
+  const box=new Box3()
+  object.group.traverseVisible(m=>{if (m.isMesh) box.expandByObject(m,true)})
+  return [...box.min.toArray(),...box.max.toArray()]
+}
+function withModel(kind,options,use) {
+  const materials=createMaterials({size:0}),object=buildObject(planObject(kind,options.plan),{materials,lod:options.lod})
+  try { return use(object) } finally { object.dispose(); materials.dispose() }
+}
+
+test('crafted collections are catalogued with unit controls and plain plans',()=>{
+  for (const [slug,[family,list]] of Object.entries(collections)) for (const kind of list) {
+    assert.ok(kinds.includes(kind),kind+' is catalogued')
+    assert.equal(familyOf(kind),family)
+    assert.equal(collectionOf(kind),slug)
+    const plan=planObject(kind,{seed:7})
+    assert.deepEqual(Object.keys(plan.state).filter(k=>k!=='up'),controls[kind]??[],kind+' controls')
+    assert.deepEqual(JSON.parse(JSON.stringify(plan)),plan)
+    assert.equal(checkPlan(JSON.parse(JSON.stringify(plan))).kind,kind)
+    for (const key of controls[kind]??[]) {
+      assert.throws(()=>planObject(kind,{state:{[key]:1.01}}),RangeError)
+      assert.throws(()=>planObject(kind,{state:{[key]:-.01}}),RangeError)
+    }
+  }
+})
+
+test('every kind has ground contacts, an oriented anchor, collision and a working space',()=>{
+  for (const kind of all) {
+    const pose=describeObject(planObject(kind)),active=pose.contacts.filter(c=>c.active)
+    assert.ok(active.length>0,kind+' needs a support')
+    for (const c of active) close(c.position[1],0,1e-6,kind+' contact '+c.id)
+    assert.ok(pose.anchors.some(a=>useful.has(a.role)),kind+' needs a usable anchor')
+    assert.ok(pose.collision.length>0&&pose.spaces.length>0,kind+' needs collision and clearance')
+    for (const row of [...pose.contacts,...pose.anchors,...pose.collision,...pose.spaces,...pose.surfaces]) {
+      assert.ok(row.position.every(Number.isFinite),kind+' / '+row.id)
+      close(Math.hypot(...row.direction),1,1e-5,kind+' / '+row.id)
+      close(dot(row.direction,row.up),0,1e-5,kind+' / '+row.id)
+    }
+    for (const row of [...pose.collision,...pose.spaces]) assert.ok(row.size.every(v=>v>0),kind+' / '+row.id+' has a volume')
+    for (const list of ['anchors','contacts','collision']) assert.equal(new Set(pose[list].map(a=>a.id)).size,pose[list].length,kind+' '+list+' ids')
+    for (const row of pose.collision.filter(r=>r.rig==='fixed')) assert.ok(row.position[1]-row.size[1]*.5>-.002,kind+' / '+row.id)
+  }
+})
+
+for (const [slug,[,list]] of Object.entries(collections)) test(slug+' models match their survey in every level',()=>{
+  const materials=createMaterials({size:0})
+  try {
+    for (const kind of list) {
+      const plan=planObject(kind)
+      let first,triangles=Infinity
+      for (const lod of ['near','mid','far']) {
+        const object=buildObject(plan,{lod,materials})
+        try {
+          const box=boundsOf(object)
+          assert.ok(box.every(Number.isFinite),kind+'/'+lod)
+          assert.ok(Math.abs(box[1])<=.0015,`${kind}/${lod} ground ${box[1]}`)
+          // Grown and hewn parts vary a little with the seed.
+          for (const i of [0,1,2]) assert.ok(Math.abs(box[i+3]-box[i]-plan.size[i])<=.02,`${kind}/${lod} size ${i}: ${box[i+3]-box[i]}`)
+          first??=box
+          box.forEach((v,i)=>assert.ok(Math.abs(v-first[i])<=.012,`${kind}/${lod} extent ${i}: ${v} vs ${first[i]}`))
+          assert.ok(object.stats.triangles<=triangles&&object.stats.triangles<=80000,kind+'/'+lod+' triangle budget '+object.stats.triangles)
+          triangles=object.stats.triangles
+          for (const part of object.parts) {
+            assert.ok(slots.has(part.slot),kind+' slot '+part.slot)
+            assert.ok(object.pose.rigs[part.rig],kind+' rig '+part.rig)
+          }
+          assert.equal(new Set(object.parts.map(p=>p.id)).size,object.parts.length,kind+' part ids')
+          for (const c of object.contacts.filter(c=>c.active)) assert.ok([0,2].every(i=>c.position[i]>=box[i]-.004&&c.position[i]<=box[i+3]+.004),
+            `${kind}/${lod} contact ${c.id} leaves the footprint`)
+          for (const a of object.anchors) assert.ok(a.position.every((v,i)=>v>=box[i]-.09&&v<=box[i+3]+.09),`${kind}/${lod} anchor ${a.id} is detached`)
+        } finally { object.dispose() }
+      }
+    }
+  } finally { materials.dispose() }
+})
+
+test('moving kinds reuse their buffers and stay above the ground',()=>{
+  for (const [kind,keys] of Object.entries(controls)) withModel(kind,{},object=>{
+    const meshes=object.group.children.slice(),buffers=meshes.map(m=>m.geometry?.attributes.position.array)
+    for (const key of keys) for (const t of [0,.25,.5,.75,1,planObject(kind).state[key]]) {
+      assert.equal(object.setState({[key]:t}).state[key],t)
+      const box=boundsOf(object)
+      assert.ok(box.every(Number.isFinite)&&box[1]>=-.0015,`${kind} ${key}=${t} dips to ${box[1]}`)
+      assert.ok(object.group.children.every((m,i)=>m===meshes[i]&&m.geometry?.attributes.position.array===buffers[i]),kind+' reuses its buffers')
+    }
+    assert.ok(object.parts.some(p=>p.rig!=='fixed'),kind+' has moving geometry')
+  })
+})
+
+test('fill controls move the soil and count the apples',()=>{
+  const bucket=planObject('digBucket')
+  assert.ok(describeObject(bucket,{fill:1}).level>describeObject(bucket,{fill:.2}).level)
+  assert.equal(describeObject(planObject('appleBasket'),{fill:.5}).count,10)
+  withModel('appleBasket',{},object=>{
+    const mesh=object.group.children.find(c=>c.isMesh&&c.geometry.drawRange.count!==Infinity)
+    object.setState({fill:.5})
+    const half=object.group.children.map(c=>c.geometry?.drawRange.count)
+    object.setState({fill:0})
+    assert.ok(object.group.children.some((c,i)=>c.geometry?.drawRange.count<half[i]||!c.visible),'an empty basket draws no apples')
+    assert.ok(mesh||half.some(Number.isFinite))
+  })
+})
+
+test('the skin writer closes seams, places frames and trims at the floor',()=>{
+  const added=[]
+  const b={plan:{seed:3,style:{wear:.5}},batches:new Map(),lod:'near',detail:n=>n,add:(id,slot,geometry,o)=>added.push({id,slot,geometry,o})}
+  const w=new Writer(b,{slots:{wood:['wood',1]}})
+  w.frame=new Matrix4().makeTranslation(0,1,0)
+  w.sweep('pole','wood',0x8d6c47,[[0,0,0],[0,.5,0],[0,1,0]],.1,{n:12})
+  assert.equal(added[0].id,'pole')
+  for (const {geometry} of added) {
+    assert.ok(geometry instanceof BufferGeometry)
+    geometry.computeBoundingBox()
+    assert.ok(geometry.boundingBox.min.y>=1-1e-6&&geometry.boundingBox.max.y<=2+1e-6)
+    const n=geometry.attributes.normal
+    for (let i=0;i<n.count;i++) close(Math.hypot(n.getX(i),n.getY(i),n.getZ(i)),1,1e-4,'unit normal')
+  }
+  w.frame=null
+  w.floor=0
+  added.length=0
+  w.skin('slab','wood',0xffffff,1,1,(u,v)=>[u,v-.5,0,u,v,1])
+  added[0].geometry.computeBoundingBox()
+  close(added[0].geometry.boundingBox.min.y,0)
+  assert.ok(new Color(0xffffff).r===1&&added[0].geometry.attributes.color,'colours travel with the skin')
+})

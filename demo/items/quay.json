@@ -1,0 +1,47 @@
+{
+  "appleBasket": {
+    "name": "Basket of apples",
+    "use": "A woven basket whose fill sets the number of apples. Its bail folds from the rim to upright.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "apple": {
+    "name": "Apple",
+    "use": "One apple with stalk and calyx, resting on its base. Scatter a few with different seeds.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "quayBollard": {
+    "name": "Oak mooring post",
+    "use": "A hewn oak post on a broad sole. Belay a line around its neck and over the cross pin.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "hempCoil": {
+    "name": "Coiled hemp rope",
+    "use": "Three-strand hemp laid down in a flat coil, with one free end to pick up.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  },
+  "belayedLine": {
+    "name": "Belayed mooring line",
+    "use": "Turns of hemp made to fit around the oak mooring post, with a coil and tail on the ground.",
+    "view": [
+      0.5,
+      0.62,
+      0.6
+    ]
+  }
+}
