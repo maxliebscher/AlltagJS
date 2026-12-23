@@ -1,0 +1,56 @@
+{
+  "ladderWagon": {
+    "name": "Ladder wagon",
+    "use": "A four-wheeled hay wagon. Roll turns all wheels at their own rate, load heaps the hay.",
+    "view": [
+      0.72,
+      0.4,
+      0.57
+    ]
+  },
+  "spokedWheel": {
+    "name": "Spoked wagon wheel",
+    "use": "A twelve-spoke wheel with felloes, turned hub and iron tyre, laid flat on its hub.",
+    "view": [
+      0.5,
+      0.6,
+      0.62
+    ]
+  },
+  "rungLadder": {
+    "name": "Pole ladder",
+    "use": "A nine-rung ladder with round poles that narrow to the top, laid down along X.",
+    "view": [
+      0.45,
+      0.6,
+      0.66
+    ]
+  },
+  "balanceScale": {
+    "name": "Equal-arm balance",
+    "use": "A brass balance on a wooden base. Tilt moves the beam while both pans stay level.",
+    "view": [
+      0.35,
+      0.25,
+      0.9
+    ]
+  },
+  "trestleTable": {
+    "name": "Trestle table",
+    "use": "Four loose boards on two splayed trestles, ready for a stall, a workshop or a long meal.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "clothStack": {
+    "name": "Stack of folded cloth",
+    "use": "Five folded lengths under a tied bolt. Folds face the customer.",
+    "view": [
+      0.5,
+      0.5,
+      0.71
+    ]
+  }
+}

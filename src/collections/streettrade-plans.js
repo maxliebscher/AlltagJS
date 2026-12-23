@@ -1,0 +1,96 @@
+import { X, Y, Z, O, hinge } from '../math.js'
+
+// Goods and vehicles of travelling traders. +Z faces the operator, except on
+// the wagon, whose drawbar points along +Z.
+const signs=[-1,1]
+
+export const specs = {
+  // Four-wheeled ladder wagon. roll turns the rear wheels once, load heaps hay.
+  ladderWagon: {family:'market',size:[1.856,1.457,4.07],state:{roll:0,load:0},
+    measures:{rear:.52,front:.42,axles:[-.95,.95],track:.70,floor:.72,bed:[1.0,2.9],bar:2.45,heap:.95,capacity:900}},
+  spokedWheel: {family:'market',size:[1.04,.20,1.04],measures:{radius:.52,hub:.10,rest:.10}},
+  rungLadder: {family:'market',size:[2.70,.068,.48],measures:{length:2.7,width:.40,rungs:9,pitch:.285}},
+  // Equal-arm balance. tilt .5 is level, 1 lowers the pan at +X.
+  balanceScale: {family:'market',size:[.73,.74,.212],state:{tilt:.5},
+    measures:{pivot:[0,.665,0],arm:.27,swing:.44,drop:.42,pan:.092,capacity:4}},
+  trestleTable: {family:'market',size:[1.90,.761,.80],measures:{top:.76,slab:.034,trestleX:.62,spread:.29,load:120}},
+  clothStack: {family:'market',size:[.622,.412,.42],measures:{layers:5,top:.30,bolt:.055}},
+}
+const poses = {
+  ladderWagon(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
+    const turn=state.roll*2*Math.PI,[zr,zf]=m.axles
+    rigs.rear=hinge(X,turn,O,[0,m.rear,zr])
+    rigs.front=hinge(X,turn*m.rear/m.front,O,[0,m.front,zf])
+    rigs.load=rigs.fixed
+    for (const s of signs) {
+      contact('rear.'+s,[s*m.track,0,zr],'fixed',.035)
+      contact('front.'+s,[s*m.track,0,zf],'fixed',.035)
+      box('rear.'+s,[s*m.track,m.rear,zr],[.2,2*m.rear,2*m.rear])
+      box('front.'+s,[s*m.track,m.front,zf],[.2,2*m.front,2*m.front])
+      box('side.'+s,[s*.68,1.08,0],[.34,.68,m.bed[1]])
+    }
+    anchor('drawbar','hand',[0,.50,m.bar],'fixed',Z,Y)
+    anchor('load','cargo',[0,m.floor,0],'fixed',Y,Z)
+    surface('floor',[0,m.floor,0],[m.bed[0]-.1,m.bed[1]-.1])
+    box('floor',[0,m.floor-.03,0],[m.bed[0],.06,m.bed[1]])
+    if (state.load) box('hay',[0,m.floor+m.heap*state.load/2,0],[1.3,m.heap*state.load,m.bed[1]])
+    box('travel',[0,1,0],[2.2,2,5.6],'fixed',spaces)
+    access(1,1.4)
+    result.travel=turn*m.rear
+    result.kilograms=state.load*m.capacity
+  },
+  spokedWheel(m,s,{anchor,contact,box,access}) {
+    contact('hub',O,'fixed',.04)
+    for (const s of signs) anchor('tyre.'+s,'hand',[s*m.radius,m.rest,0],'fixed',[s,0,0],Y)
+    anchor('bore','joint',[0,2*m.rest,0],'fixed',Y,Z)
+    box('wheel',[0,m.rest,0],[1.04,.08,1.04])
+    box('hub',[0,m.rest,0],[.16,2*m.rest,.16])
+    access(.6,.9)
+  },
+  rungLadder(m,s,{anchor,contact,surface,box,access}) {
+    for (const x of signs) for (const z of signs) contact('rail.'+x+'.'+z,[x*(m.length/2-.05),0,z*(m.width/2-(x>0?.03:0))],'fixed',.02)
+    for (const x of signs) anchor('carry.'+x,'hand',[x*.5,.035,.18],'fixed',X,Y)
+    anchor('foot','support',[-m.length/2,.035,0],'fixed',[-1,0,0],Y)
+    anchor('head','support',[m.length/2,.035,0],'fixed',X,Y)
+    box('ladder',[0,.035,0],[m.length,.07,m.width+.06])
+    access(.6,1.4)
+  },
+  balanceScale(m,state,{rigs,anchor,four,box,access,result}) {
+    const a=(.5-state.tilt)*m.swing,[x,y,z]=m.pivot
+    rigs.beam=hinge(Z,a,O,m.pivot)
+    four(.19,.07)
+    for (const s of signs) {
+      const end=[x+s*m.arm*Math.cos(a),y+s*m.arm*Math.sin(a),z],id=s<0?'left':'right'
+      rigs[id]=hinge(Y,0,O,end)
+      anchor('pan.'+id,'cargo',[0,-m.drop+.006,0],id,Y,Z)
+      box('pan.'+id,[0,-m.drop/2,0],[.19,m.drop,.19],id)
+    }
+    anchor('pivot','joint',m.pivot,'fixed',Z,Y)
+    box('base',[0,.02,0],[.44,.04,.20])
+    box('column',[0,.35,0],[.05,.70,.05])
+    access(.5,.8)
+    result.beamAngle=a
+  },
+  trestleTable(m,s,{anchor,four,surface,box,access}) {
+    four(m.trestleX+.05,m.spread)
+    anchor('centre','support',[0,m.top,0],'fixed',Z,Y)
+    surface('top',[0,m.top,0],[1.82,.72])
+    box('top',[0,m.top-m.slab/2,0],[1.9,m.slab,.80])
+    for (const x of signs) box('trestle.'+x,[x*m.trestleX,.36,0],[.20,.72,.70])
+    access(.7,1.8)
+  },
+  clothStack(m,s,{anchor,four,surface,box,access}) {
+    four(.24,.15)
+    anchor('bolt','hand',[0,m.top+2*m.bolt,.0],'fixed',X,Y)
+    anchor('stack','cargo',[0,m.top,0],'fixed',Y,Z)
+    box('stack',[0,m.top/2,0],[.60,m.top,.42])
+    box('bolt',[0,m.top+m.bolt,0],[.62,2*m.bolt,2*m.bolt])
+    access(.5,.7)
+  },
+}
+export function pose(plan,state,api) {
+  const describe=Object.hasOwn(poses,plan.kind)&&poses[plan.kind]
+  if (!describe) throw new RangeError('Unknown trade object '+plan.kind)
+  describe(plan.measures,state,api)
+  return api.result
+}

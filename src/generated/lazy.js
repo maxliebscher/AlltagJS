@@ -16,6 +16,7 @@ export default {
   'potting':()=>import('../collections/potting.js'),
   'preserve':()=>import('../collections/preserve.js'),
   'quay':()=>import('../collections/quay.js'),
+  'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
   'workshop':()=>import('../collections/workshop.js'),
 }

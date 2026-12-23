@@ -11,9 +11,10 @@ const collections={
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
+  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
-  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise']}
+  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -117,7 +118,7 @@ test('moving kinds reuse their buffers and stay above the ground',()=>{
 
 test('soft parts end where they would be built',()=>{
   // Reshaping through setState must agree with a model planned in that state.
-  for (const [kind,key,from,to] of [['handBellows','open',.1,.9],['ridgeTent','open',0,1]]) {
+  for (const [kind,key,from,to] of [['handBellows','open',.1,.9],['ridgeTent','open',0,1],['ladderWagon','load',.2,.8]]) {
     const read=object=>{
       const out=[]
       object.group.traverse(m=>{if (m.isMesh&&m.visible) out.push(...m.geometry.attributes.position.array)})
@@ -128,6 +129,28 @@ test('soft parts end where they would be built',()=>{
     assert.equal(moved.length,target.length)
     assert.ok(moved.every((v,i)=>Math.abs(v-target[i])<1e-5),kind+' settles on the same shape')
   }
+})
+
+test('the balance keeps its pans level and trades height between them',()=>{
+  const plan=planObject('balanceScale'),level=describeObject(plan),right=describeObject(plan,{tilt:1})
+  close(find(level,'anchors','pan.left').position[1],find(level,'anchors','pan.right').position[1])
+  assert.ok(find(right,'anchors','pan.right').position[1]<find(right,'anchors','pan.left').position[1]-.05)
+  for (const id of ['pan.left','pan.right']) assert.deepEqual(find(right,'anchors',id).direction.map(v=>Math.round(v*1e9)/1e9),[0,1,0])
+  assert.ok(find(right,'anchors','pan.right').position[1]>.04,'the low pan clears the base')
+})
+
+test('wagon wheels roll without slipping and the hay shows only when loaded',()=>{
+  const plan=planObject('ladderWagon'),m=plan.measures,a=describeObject(plan),b=describeObject(plan,{roll:.1})
+  const angle=(p,q)=>Math.acos(Math.min(1,dot(p.y,q.y)))
+  close(angle(a.rigs.rear,b.rigs.rear)*m.rear,b.travel,1e-6)
+  close(angle(a.rigs.front,b.rigs.front)*m.front,b.travel,1e-6)
+  withModel('ladderWagon',{},object=>{
+    const empty=boundsOf(object)[4]
+    object.setState({load:1})
+    assert.ok(boundsOf(object)[4]>empty+.1,'a full load rises above the ladders')
+    object.setState({load:0})
+    close(boundsOf(object)[4],empty)
+  })
 })
 
 test('the kettle rises on its chain below the lashing',()=>{
