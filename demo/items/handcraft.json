@@ -1,0 +1,65 @@
+{
+  "anvilBlock": {
+    "name": "Anvil on an oak block",
+    "use": "A horned anvil spiked to a banded oak block. Work on the face or set a tool in the hardy hole.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  },
+  "forgeHearth": {
+    "name": "Stone forge hearth",
+    "use": "A raised field-stone hearth with a charcoal bed. Join bellows at the tuyere on its left side.",
+    "view": [
+      0.45,
+      0.62,
+      0.64
+    ]
+  },
+  "handBellows": {
+    "name": "Hand bellows",
+    "use": "Two boards and a pleated leather body. Open it to draw air, close it to blow through the nozzle.",
+    "view": [
+      0.55,
+      0.5,
+      0.67
+    ]
+  },
+  "weightedLoom": {
+    "name": "Warp-weighted loom",
+    "use": "A leaning loom with fourteen clay rings holding the warp taut and cloth begun at the top beam.",
+    "view": [
+      0.5,
+      0.28,
+      0.82
+    ]
+  },
+  "hideFrame": {
+    "name": "Hide stretching frame",
+    "use": "A pole frame on two props. The hide is laced all round and faces the worker.",
+    "view": [
+      0.45,
+      0.28,
+      0.85
+    ]
+  },
+  "choppingBlock": {
+    "name": "Chopping block",
+    "use": "A sawn stump with its bark on and old axe cuts in the top. Keep the swing space clear.",
+    "view": [
+      0.55,
+      0.6,
+      0.58
+    ]
+  },
+  "clayOven": {
+    "name": "Domed clay oven",
+    "use": "A clay dome on a stone ring with an arched mouth, a stone sill and a vent at the crown.",
+    "view": [
+      0.62,
+      0.42,
+      0.66
+    ]
+  }
+}

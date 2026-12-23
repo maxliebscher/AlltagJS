@@ -2,6 +2,7 @@
 // Static garden emitters by collection slug, read by src/garden.js.
 import * as c_cutting from '../collections/cutting.js'
 import * as c_excavation from '../collections/excavation.js'
+import * as c_handcraft from '../collections/handcraft.js'
 import * as c_hardware from '../collections/hardware.js'
 import * as c_irrigation from '../collections/irrigation.js'
 import * as c_potting from '../collections/potting.js'
@@ -10,6 +11,7 @@ import * as c_workshop from '../collections/workshop.js'
 export default {
   'cutting':c_cutting,
   'excavation':c_excavation,
+  'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
   'potting':c_potting,
