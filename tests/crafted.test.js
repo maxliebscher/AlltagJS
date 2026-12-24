@@ -15,11 +15,14 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
+  concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
+  boats:['street',['riverBoat','oarPair']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','dryingRack']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll'],
+  postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
