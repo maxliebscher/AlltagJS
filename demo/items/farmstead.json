@@ -26,6 +26,24 @@
       0.45
     ]
   },
+  "plankPlough": {
+    "name": "Village plough with a plank mouldboard",
+    "use": "Straight oak plank, forged share and coulter on a two-wheeled fore-carriage, as in the 18th century.",
+    "view": [
+      -0.8,
+      0.42,
+      0.45
+    ]
+  },
+  "pegHarrow": {
+    "name": "Peg harrow",
+    "use": "Triangular frame with wooden pegs, drawn by its point.",
+    "view": [
+      0.5,
+      0.6,
+      0.62
+    ]
+  },
   "tineHarrow": {
     "name": "Tine harrow",
     "use": "Twenty forged tines in a timber frame with a drag chain. Stand leans it against a wall.",

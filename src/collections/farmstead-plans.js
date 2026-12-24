@@ -14,6 +14,12 @@ export const specs = {
   // Beam plough on a two-wheeled fore-carriage. It turns the furrow to its right, -X.
   swingPlough: {family:'garden',size:[.814,.926,2.84],state:{roll:0},
     measures:{radius:.27,track:.30,axleZ:1.08,point:[.02,.005,.56],grip:[.20,.91,-1.12],hitch:[0,.30,1.66]}},
+  // Village plough of the 18th century: straight plank for a mouldboard, all wood but share, coulter and tyres.
+  plankPlough: {family:'garden',size:[.974,.997,3.051],state:{roll:0},
+    measures:{radius:.36,track:.36,axleZ:1.16,point:[.02,.005,.60],grip:[.23,.98,-1.20],hitch:[0,.38,1.80]}},
+  // Triangular harrow with wooden pegs, drawn by its point. Lies on the pegs.
+  pegHarrow: {family:'garden',size:[1.285,.276,1.506],
+    measures:{length:1.30,width:1.22,barY:.20,pegs:6}},
   // Lies on its tines. stand 1 leans it on its rear edge with the tines outwards.
   tineHarrow: {family:'garden',size:[1.02,.247,1.488],state:{stand:0},
     measures:{bars:4,pitch:.32,rows:5,rowPitch:.225,barY:.175,length:1.10,angle:1.78,bridle:.62}},
@@ -107,6 +113,15 @@ const poses = {
     result.tipAngle=a
     result.travel=turn*m.radius
     result.kilograms=state.load*m.capacity
+  },
+  plankPlough(m,state,tools) { poses.swingPlough(m,state,tools) },
+  pegHarrow(m,state,{anchor,contact,surface,box,access}) {
+    for (const s of signs) contact('peg.'+s,[s*(m.width/2-.03),0,-m.length/2+.06],'fixed',.012)
+    contact('peg.front',[0,0,m.length/2-.10],'fixed',.012)
+    anchor('eye','mount',[0,m.barY,m.length/2+.14],'fixed',Z,Y)
+    surface('top',[0,m.barY+.035,-.3],[.6,.5],'fixed')
+    box('frame',[0,m.barY/2+.03,0],[m.width+.1,m.barY+.06,m.length+.1])
+    access(.6,1.2)
   },
   swingPlough(m,state,{rigs,anchor,contact,box,access,spaces,result}) {
     const turn=state.roll*2*Math.PI

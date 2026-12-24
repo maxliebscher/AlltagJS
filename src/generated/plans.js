@@ -3,6 +3,7 @@
 import * as c_alley from '../collections/alley-plans.js'
 import * as c_antique from '../collections/antique-plans.js'
 import * as c_bailey from '../collections/bailey-plans.js'
+import * as c_basement from '../collections/basement-plans.js'
 import * as c_boats from '../collections/boats-plans.js'
 import * as c_cabinetry from '../collections/cabinetry-plans.js'
 import * as c_cafe from '../collections/cafe-plans.js'
@@ -22,6 +23,7 @@ import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
 import * as c_luggage from '../collections/luggage-plans.js'
+import * as c_motoring from '../collections/motoring-plans.js'
 import * as c_orangery from '../collections/orangery-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
 import * as c_pastime from '../collections/pastime-plans.js'
@@ -45,6 +47,7 @@ export default {
   'alley':c_alley,
   'antique':c_antique,
   'bailey':c_bailey,
+  'basement':c_basement,
   'boats':c_boats,
   'cabinetry':c_cabinetry,
   'cafe':c_cafe,
@@ -64,6 +67,7 @@ export default {
   'irrigation':c_irrigation,
   'laundry':c_laundry,
   'luggage':c_luggage,
+  'motoring':c_motoring,
   'orangery':c_orangery,
   'packing':c_packing,
   'pastime':c_pastime,

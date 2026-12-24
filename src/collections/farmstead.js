@@ -232,6 +232,59 @@ const emitters={
     chain(w,b,'fixed','chain',()=>links(path(12,t=>{const p=between(from,to,t);return [p[0],p[1]-.035*sin(PI*t),p[2]]}),9),{link:.050,wire:.005})
     bar(w,'chain.eye',path(w.detail(14,9,6),t=>[.0,from[1]+.018+.022*cos(t*TAU),from[2]+.022*sin(t*TAU)]),.006)
   },
+  plankPlough(w,b,m) {
+    const o={wear:.6,dirt:.2},E=z=>[mix(.035,0,(z+.50)/1.98),mix(.44,.735,(z+.50)/1.98),z],Z=m.axleZ
+    rail(w,'sole',[.035,.036,-.42],[.035,.036,.40],[.060,.070],2,oak,side)
+    beam(w,'sole.iron',[.0685,.036,-.36],[.0685,.036,.42],[.040,.006],{side:Y,name:'steel',color:bright,cut:.001,rough:0,...o})
+    rail(w,'beam',E(-.50),E(1.48),[.080,.100],3,oak,{...side,cut:.014})
+    rail(w,'sheath',[.035,.06,.24],[...E(.08).slice(0,2),.08],[.045,.095],4,oak,side)
+    // A flat iron share, socketed on the sole, and a straight sawn plank that shoves the furrow over.
+    shell(w,'share','steel',bright,w.detail(8,5,3),w.detail(4,2,1),(u,v)=>[mix(.024,mix(-.17,-.06,v),u),mix(.006,.075+.02*u,v),mix(mix(.60,.40,v),mix(.16,.08,v),u)],.009,o)
+    const p0=[.000,.215,.36],p1=[-.365,.255,-.50]
+    board(w,'mouldboard',[[.004,.07,.40],[-.330,.09,-.48]],[[-.010,.35,.30],[-.400,.41,-.52]],.028,5,oak,{wear:.8,dirt:.35})
+    for (const [i,t] of [.10,.55,.93].entries()) { const c=between(p0,p1,t); bar(w,'board.strap.'+i,[[c[0]-.030,c[1]-.12,c[2]+.018],[c[0]-.019,c[1],c[2]-.006],[c[0]-.008,c[1]+.12,c[2]-.018]],[.013,.003],{normal:[-.9,0,.4]}) }
+    rail(w,'board.brace',[.035,.20,-.30],[-.245,.24,-.30],[.040,.045],6,ash)
+    const cut=[.036,.060,.70],eye=E(.60)
+    shell(w,'coulter','steel',bright,2,w.detail(8,4,2),(u,v)=>{const q=(u-.5)*mix(.030,.052,limit(v*4));return [.036-.036*limit((v-.7)*3),mix(cut[1],.86,v)+q*.14,mix(cut[2],.575,v)+q]},.013,o)
+    rail(w,'coulter.wedge',[.030,eye[1]+.11,.640],[.030,eye[1]-.075,.636],[.028,.022],6,oak,{...side,rough:0,taper:.6})
+    const left=[[.040,.05,-.32],[.056,.28,-.42],[.080,.52,-.56],[.140,.77,-.84],[m.grip[0],m.grip[1],m.grip[2]]],right=[[-.110,.20,-.18],[-.135,.36,-.32],[-.165,.56,-.52],[-.200,.79,-.85],[-m.grip[0],m.grip[1],m.grip[2]]]
+    for (const [id,line] of [['left',left],['right',right]]) w.sweep('handle.'+id,'wood',tone(w,id.length+8,ash),curve(line,w.detail(22,12,7)),t=>[mix(.026,.019,t),mix(.034,.019,t)],{n:w.detail(10,8,6),normal:X,wear:.6})
+    stave(w,'rung.0',left[2],right[2],.016,20,ash); stave(w,'rung.1',left[3],right[3],.015,21,ash); stave(w,'rung.low',[.050,.25,-.40],[-.120,.25,-.24],.015,22,ash)
+    // Fore-carriage with two spoked wheels. The beam lies on a bolster between pegged posts, held by a twisted withy.
+    w.rig='wheels'
+    for (const s of signs) wheel(w,'wheel.'+s,[s*m.track,0,0],m.radius,{width:.050,spokes:8,hub:.095,key:s+30})
+    w.rig='fixed'
+    for (const s of signs) journal(w,'wheel.'+s,[s*m.track,m.radius,Z],.095,s)
+    rail(w,'axle',[-.262,m.radius,Z],[.262,m.radius,Z],[.090,.090],34,oak)
+    const seat=E(Z)[1]-.050
+    for (const s of signs) rail(w,'post.'+s,[s*.145,m.radius,Z],[s*.145,.93,Z],[.050,.055],s+36,oak,side)
+    rail(w,'bolster',[-.200,seat-.032,Z],[.200,seat-.032,Z],[.065,.060],40,oak); rail(w,'cap',[-.185,.90,Z],[.185,.90,Z],[.045,.050],43,ash)
+    rail(w,'block',[0,m.radius+.04,Z],[0,seat-.06,Z],[.12,.06],41,oak,side)
+    rail(w,'pole',[0,m.radius+.004,Z-.12],[0,m.hitch[1],m.hitch[2]-.02],[.062,.058],42,oak,{...side,taper:.8})
+    for (const s of signs) stave(w,'pole.stay.'+s,[s*.215,m.radius+.012,Z+.05],[s*.030,m.radius+.014,Z+.44],.013,s+50,ash)
+    cord(w,'withy',path(w.detail(40,24,12),t=>{const a=t*3*TAU,c=E(Z+.075+.05*t);return [c[0]+.058*cos(a),c[1]+.068*sin(a)-.004,c[2]]}),.0085)
+    bar(w,'hitch',path(w.detail(16,10,6),t=>[0,m.hitch[1]-.030+.034*cos(t*TAU),m.hitch[2]+.034*sin(t*TAU)]),.007)
+    turned(w,'pole.band','steel',forged,[[.0260,-.016],[.0315,-.016],[.0315,.012],[0,.014]],{at:[0,m.hitch[1]-.001,m.hitch[2]-.018],axis:'z',n:w.detail(14,9,7)})
+    const from=add(E(.88),[0,-.062,0]),to=[0,m.radius+.050,Z-.055]
+    chain(w,b,'fixed','chain',()=>links(path(12,t=>{const p=between(from,to,t);return [p[0],p[1]-.030*sin(PI*t),p[2]]}),7),{link:.058,wire:.006})
+    bar(w,'chain.eye',path(w.detail(14,9,6),t=>[0,from[1]+.018+.024*cos(t*TAU),from[2]+.024*sin(t*TAU)]),.0065)
+  },
+  pegHarrow(w,b,m) {
+    const L=m.length/2,W=m.width/2,by=m.barY,front=[0,by,L+.04]
+    // Two spars meet at the draught end; rungs between them stiffen the triangle.
+    const peg=(id,x,z,k)=>{const lean=.012*(rnd(w.seed,k)-.5);w.sweep('peg.'+id,'wood',tone(w,k,ash),[[x+lean,0,z+.028],[x,by*.45,z+.012],[x,by+.075,z]],t=>t<.12?mix(.004,.012,t/.12):.0145,{n:w.detail(8,6,5),wear:.7,dirt:.35})}
+    for (const s of signs) {
+      const back=[s*W,by,-L]
+      rail(w,'spar.'+s,[back[0],by,back[2]-.05],[s*.030,by,front[2]],[.070,.070],s+3,oak,{...side,cut:.010})
+      for (let i=0;i<m.pegs;i++) { const t=(i+.55)/(m.pegs+.35),q=between(back,[s*.030,by,front[2]],t); peg(s+'.'+i,q[0],q[2],i+20*(s+2)) }
+    }
+    for (const [i,t] of [.04,.42,.72].entries()) {
+      const x=mix(W,.030,t),z=mix(-L,front[2],t); rail(w,'rung.'+i,[-x,by+.006,z],[x,by+.006,z],[.050,.050],i+12,ash,{cut:.008})
+      const n=[4,2,0][i]; for (let k=0;k<n;k++) peg('rung.'+i+'.'+k,((k+.5)/n*2-1)*x*.72,z,60+i*9+k)
+    }
+    cord(w,'lashing',path(w.detail(48,28,14),t=>[.082*cos(t*4*TAU),by+.046*sin(t*4*TAU),front[2]-.075+.055*t]),.0075)
+    bar(w,'eye',path(w.detail(16,10,6),t=>[.034*cos(t*TAU),by,L+.095+.040*sin(t*TAU)]),.0075)
+  },
   tineHarrow(w,b,m) {
     const L=m.length/2,by=m.barY,X0=1.5*m.pitch
     w.rig='frame'
