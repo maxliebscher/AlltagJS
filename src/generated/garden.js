@@ -3,6 +3,7 @@
 import * as c_camp from '../collections/camp.js'
 import * as c_cutting from '../collections/cutting.js'
 import * as c_excavation from '../collections/excavation.js'
+import * as c_farmstead from '../collections/farmstead.js'
 import * as c_handcraft from '../collections/handcraft.js'
 import * as c_hardware from '../collections/hardware.js'
 import * as c_irrigation from '../collections/irrigation.js'
@@ -13,6 +14,7 @@ export default {
   'camp':c_camp,
   'cutting':c_cutting,
   'excavation':c_excavation,
+  'farmstead':c_farmstead,
   'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
