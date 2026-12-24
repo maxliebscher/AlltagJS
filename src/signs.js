@@ -220,7 +220,7 @@ export function createGraphics({labels={},draw,canvas=()=>document.createElement
   return {
     get(plan,panel) {
       if (disposed) throw new Error('Graphics bank is disposed')
-      const key=[plan.kind,panel.id,plan.style.year,draw?plan.id:''].join('/')
+      const key=[plan.kind,panel.id,plan.style.year,draw?plan.id:'',+(panel.width/panel.height).toFixed(3)].join('/')
       if (bank.has(key)) return bank.get(key)
       const c=canvas()
       const aspect=panel.width/panel.height
