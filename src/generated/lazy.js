@@ -26,6 +26,7 @@ export default {
   'potting':()=>import('../collections/potting.js'),
   'preserve':()=>import('../collections/preserve.js'),
   'quay':()=>import('../collections/quay.js'),
+  'shopfront':()=>import('../collections/shopfront.js'),
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
   'watercraft':()=>import('../collections/watercraft.js'),
