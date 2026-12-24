@@ -309,6 +309,76 @@ const emitters={
     turned(w,'knob','brass',gilt,[[.013,.508],[.018,.514],[.009,.522],[.017,.538],[.013,.552],[0,.56]],{n:w.detail(20,12,7)})
     turned(w,'mount','brass',gilt,[[.090,0],[.100,0],[.101,.010],[.096,.020],[.092,.026]],{n:w.detail(40,24,14)})
   },
+  tripodTorchere(w,b,m) {
+    const C=m.cup,o={n:w.detail(34,20,10),wear:.06,dirt:(x,y)=>.06+.2*Math.exp(-y/.05),crisp:false}
+    for (let i=0;i<3;i++) {
+      const a=i*TAU/3,at=(r,y)=>[r*sin(a),y,r*cos(a)]
+      w.sweep('foot.'+i,'brass',gilt,curve([at(.02,.330),at(.075,.325),at(.120,.255),at(.110,.170),at(.140,.090),at(.200,.040),at(.240,.045),at(.250,.075),at(.232,.092),at(.218,.078)],w.detail(34,18,9)),t=>[.026*(1-.55*t),.018*(1-.5*t)],{n:w.detail(12,8,5),normal:[0,1,0]})
+      turned(w,'pad.'+i,'brass',gilt,[[.028,0],[.028,.006],[.018,.018],[.010,.036]],{at:at(.212,0),n:w.detail(16,10,6)})
+      if (w.lod!=='far') w.sweep('scroll.'+i,'brass',gilt,path(w.detail(22,12,6),t=>{const q=mix(.040,.008,t),f=1.2+t*TAU*1.15;return at(.085+q*cos(f),.395+q*sin(f))}),t=>.008-.004*t,{n:w.detail(8,5,4)})
+    }
+    turned(w,'boss','brass',gilt,soft(w,[[.03,.14],[.055,.175],[.030,.21],[.045,.26],[.070,.31],[.060,.35],[.034,.38],[.028,.42]]),o)
+    turned(w,'shaft','brass',gilt,soft(w,[[.026,.41],[.045,.44],[.036,.48],[.062,.56],[.070,.64],[.044,.74],[.028,.80],[.040,.83],[.028,.86],[.034,.96],[.040,1.05],[.028,1.12],[.022,1.15]]),o)
+    turned(w,'capital','brass',gilt,soft(w,[[.022,1.14],[.044,1.17],[.030,1.20],[.050,1.25],[.075,1.30],[.105,1.325]]),o)
+    turned(w,'dish','brass',gilt,[[.105,1.322],[.115,1.332],[.115,1.342],[.100,1.338],[.030,1.334],[.018,1.350],[.026,1.375],[.016,1.395],[.024,1.410],[.022,C],[.013,C]],{...o,crisp:true})
+    candle(w,'candle',[0,0],C-.012,m.candle+.012,.0125,m.wick)
+  },
+  flutedStand(w,b,m) {
+    const T=m.top
+    moulded(w,'base',black,ebony,[[0,.02],[.055,.02],[.070,.006],[.082,0],[.092,0]],[.15,.15])
+    b.box('base.line','brass',[0,.060,0],[.336,.006,.336],{color:gilt,radius:.002})
+    column(w,'column',black,ebony,[0,0],.090,T-.075,m.radius,{flutes:16})
+    moulded(w,'cap',black,ebony,[[T-.080,-.02],[T-.062,0],[T-.040,.012],[T-.026,.020],[T-.004,.020],[T,.016]],[.15,.15])
+    b.box('cap.line','brass',[0,T-.046,0],[.320,.006,.320],{color:gilt,radius:.002})
+  },
+  buttressTable(w,b,m) {
+    const Y=m.top,H=m.slab,q=m.trestle,wood='wood',tan=k=>tone(w,k,oak),stone=[0x8a4433,0x34466b,0xc0a068,0x4a6349,0xcfc6b0,0x5c2f38,0x7b8583]
+    // Sledge feet, scrolled buttresses and a waisted post at either end, joined by a heavy rail.
+    for (const s of signs) {
+      const x=s*q
+      block(w,'sledge.'+s,wood,tan(s+2),[[0,.085,.50,x],[.050,.085,.52,x],[.075,.070,.50,x],[.095,.060,.46,x]],{cut:.012,wear:.2})
+      block(w,'post.'+s,wood,tan(s+4),[[.09,.060,.115,x],[.20,.060,.100,x],[.40,.055,.080,x],[.54,.060,.105,x],[.64,.065,.22,x],[Y-H-.10,.070,.34,x]],{cut:.01,wear:.2})
+      for (const z of signs) {
+        const at=(d,y,k=0)=>[x+k,y,z*d]
+        w.sweep('buttress.'+s+'.'+z,wood,tan(s+z+9),curve([at(.10,.44),at(.17,.36),at(.24,.24),at(.34,.155),at(.43,.155),at(.465,.205),at(.430,.245),at(.395,.215)],w.detail(34,18,8)),t=>[.050,.030*(1.25-.7*t)],{n:w.detail(12,8,5),normal:[1,0,0],wear:.2})
+        w.sweep('bracket.'+s+'.'+z,wood,tan(s+z+14),curve([at(.09,.50),at(.20,.575),at(.33,.655),at(.45,.665),at(.485,.625),at(.450,.595),at(.420,.620)],w.detail(30,16,8)),t=>[.048,.026*(1.3-.7*t)],{n:w.detail(12,8,5),normal:[1,0,0],wear:.2})
+      }
+    }
+    beam(w,'rail',[-q,.30,0],[q,.30,0],[.15,.060],{side:[0,1,0],color:tan(20),key:20,cut:.012})
+    beam(w,'rail.top',[-q,Y-H-.15,0],[q,Y-H-.15,0],[.10,.070],{side:[0,1,0],color:tan(21),key:21,cut:.012})
+    if (w.lod!=='far') for (const z of signs) for (let i=0;i<7;i++) turned(w,'rosette.'+z+'.'+i,wood,tan(i+30),z>0?[[.042,.029],[.034,.042],[.018,.036],[0,.046]]:[[0,-.046],[.018,-.036],[.034,-.042],[.042,-.029]],{at:[(i-3)*.165,.30,0],axis:'z',n:w.detail(16,10,6)})
+    moulded(w,'frame',wood,tan(24),[[Y-H-.105,-.03],[Y-H-.085,0],[Y-H-.030,0],[Y-H-.018,.02],[Y-H,.035]],[1.32,.635],[0,0],{wear:.2})
+    if (w.lod==='near') for (const z of signs) for (let i=0;i<34;i++) b.box('dentil.'+z+'.'+i,wood,[-1.28+i*.0776,Y-H-.056,z*.638],[.036,.040,.012],{color:tan(i%3+40),radius:.002})
+    for (const x of signs) for (const z of signs) turned(w,'drop.'+x+'.'+z,wood,tan(26),[[0,Y-H-.20],[.022,Y-H-.185],[.034,Y-H-.155],[.018,Y-H-.130],[.038,Y-H-.105],[.038,Y-H-.090]],{at:[x*1.24,0,z*.55],n:w.detail(18,12,7)})
+    veined(w,'slab',[1.37,.685],Y-H,Y-.0014,0xb9ac93,0x6f5a49,{cut:.014})
+    if (w.lod==='far') { block(w,'field',black,0x5f4f45,[[Y-.0016,1.22,.55],[Y,1.22,.55]],{cut:.002,wear:0,dirt:0});return }
+    const flat=(id,color,x,z,hx,hz,t)=>block(w,id,black,color,[[Y-.0018,hx,hz,x,z],[Y-.0014+t,hx,hz,x,z]],{cut:Math.min(hx,hz,.09)*.35,wear:0,dirt:0})
+    const oval=(id,color,x,z,rx,rz,t,n=w.detail(36,18,8))=>w.skin(id,black,color,n,1,(u,v)=>{const a=u*TAU;return [x+rx*v*sin(a),Y-.0014+t,z+rz*v*cos(a),x+v*u,z+v,1]},{centre:true,seam:true,reverse:true,wear:0,dirt:0})
+    flat('ground',0x3b2f2c,0,0,1.27,.585,.0002)
+    // Arabesque border: opposed leaves with stones between them.
+    const leafs=(n,f)=>{ for (let i=0;i<n;i++) f(i,(i+.5)/n) }
+    for (const s of signs) {
+      leafs(16,(i,t)=>{ const x=mix(-1.22,1.22,t);oval('leaf.x.'+s+'.'+i,stone[i%2?2:4],x,s*.51,.062,.030,.0005);oval('gem.x.'+s+'.'+i,stone[[0,1,3,5][i%4]],x,s*.51,.030,.016,.0008,w.detail(18,10,6)) })
+      leafs(6,(i,t)=>{ const z=mix(-.44,.44,t);oval('leaf.z.'+s+'.'+i,stone[i%2?2:4],s*1.195,z,.030,.058,.0005);oval('gem.z.'+s+'.'+i,stone[[0,1,3,5][(i+1)%4]],s*1.195,z,.016,.028,.0008,w.detail(18,10,6)) })
+    }
+    for (const [i,[x,z]] of [[1.115,.435],[1.10,.42]].entries()) flat('inner.'+i,[stone[2],0x4d3a33][i],0,0,x,z,.0004+i*.0002)
+    // Onyx oval among parterres of jasper.
+    for (const [i,[rx,rz,k]] of [[.50,.335,4],[.485,.320,0],[.42,.265,2],[.405,.250,6],[.30,.170,4]].entries()) oval('centre.'+i,stone[k],0,0,rx,rz,.0008+i*.0002,w.detail(56,30,12))
+    for (const s of signs) for (const z of signs) for (const [i,[r,k]] of [[.145,4],[.135,s*z>0?3:5],[.075,2],[.060,1]].entries()) oval('parterre.'+s+'.'+z+'.'+i,stone[k],s*.80,z*.215,r*1.45,r,.0008+i*.0002)
+    for (const s of signs) for (const [i,[r,k]] of [[.055,4],[.045,0]].entries()) oval('eye.'+s+'.'+i,stone[k],s*1.03,0,r,r*1.6,.0008+i*.0002)
+  },
+  mountedVase(w,b,m) {
+    const ivory=0xe6d9b8,R=m.radius,n=w.detail(96,32,14),o={n:w.detail(36,20,10),wear:.05,dirt:.05}
+    turned(w,'foot','brass',gilt,[[.105,0],[.110,.012],[.100,.024],[.070,.036],[.040,.060],[.030,.080],[.050,.095],[.034,.110],[.060,.135],[.100,.160],[.104,.172],[R,.178]],o)
+    // Low relief of rounded figures all round the drum.
+    w.skin('drum','lacquer',ivory,n,w.detail(28,9,2),(u,v)=>{
+      const a=u*TAU,y=mix(.176,.362,v),k=w.lod==='far'?0:sin(9*a+1.5*sin(v*7))*sin(v*PI)*(.55+.45*sin(v*19+a*4)),r=R*(1+.09*k)
+      return [r*sin(a),y,r*cos(a),u*2,v,.72+.32*k]
+    },{seam:true,wear:.03,dirt:.05})
+    turned(w,'rim','brass',gilt,[[R,.360],[.104,.366],[.120,.380],[.120,.392],[.108,m.rim],[.100,.412],[.060,.440],[.036,.452],[.030,.468],[.046,.480],[.026,.496],[.020,.510]],o)
+    turned(w,'knob','brass',gilt,soft(w,[[.020,.508],[.034,.525],[.026,.548],[.012,.560],[.006,.572],[0,.58]]),{...o,crisp:false})
+    for (const s of signs) w.sweep('handle.'+s,'brass',gilt,curve([[s*.088,.190,0],[s*.112,.215,0],[s*.108,.275,0],[s*.114,.335,0],[s*.100,.368,0]],w.detail(18,10,5)),.006,{n:w.detail(8,6,4)})
+  },
   longStool(w,b,m) {
     const Y=m.seat,G=m.rail,hx=.60,hz=.23
     for (const x of signs) for (const z of signs) leg(w,'leg.'+x+'.'+z,[x*.54,z*.17],0,G+.004,.026,{joints:[G-.045],foot:.06})

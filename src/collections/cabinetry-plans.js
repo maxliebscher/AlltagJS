@@ -28,6 +28,14 @@ export const specs = {
     measures:{cup:.36,candle:.18,wick:.008}},
   // Porcelain jar with a domed cover.
   coveredJar: {family:'street',size:[.32,.56,.32],measures:{rim:.44,radius:.16}},
+  // Single light on a gilt tripod.
+  tripodTorchere: {family:'street',size:[.456,1.638,.397],measures:{cup:1.42,candle:.21,wick:.008}},
+  // Fluted pedestal for a vase or a candlestick.
+  flutedStand: {family:'street',size:[.34,1.02,.34],measures:{top:1.02,radius:.095}},
+  // Great table with an inlaid slab on a carved trestle of scrolled buttresses.
+  buttressTable: {family:'street',size:[2.74,.92,1.37],measures:{top:.92,slab:.05,trestle:.66}},
+  // Carved drum with a cover between metal mounts.
+  mountedVase: {family:'street',size:[.24,.58,.24],measures:{rim:.40,radius:.09}},
   // Long upholstered stool with turned feet.
   longStool: {family:'street',size:[1.20,.44,.46],measures:{seat:.44,rail:.27}},
 }
@@ -121,6 +129,35 @@ const poses = {
     anchor('knob','hand',[0,.54,0],'fixed',Y,Z)
     anchor('mouth','fill',[0,m.rim,0],'fixed',Y,Z)
     box('jar',[0,.28,0],[.32,.56,.32])
+    access(.4,.5)
+  },
+  tripodTorchere(m,s,{anchor,contact,box,access}) {
+    for (let i=0;i<3;i++) { const a=i*2*Math.PI/3; contact('foot.'+i,[.205*Math.sin(a),0,.205*Math.cos(a)],'fixed',.03) }
+    wicks(m,anchor,[['top',[0,0]]])
+    box('foot',[0,.16,0],[.45,.32,.40])
+    box('shaft',[0,.95,0],[.22,1.26,.22])
+    access(.6,.6)
+  },
+  flutedStand(m,s,{anchor,contact,surface,box,access}) {
+    feet(contact,.14,.14)
+    anchor('top','mount',[0,m.top,0],'fixed',Y,Z)
+    surface('top',[0,m.top,0],[.28,.28])
+    box('stand',[0,m.top/2,0],[.34,m.top,.34])
+    access(.5,.6)
+  },
+  buttressTable(m,s,{anchor,contact,surface,box,access}) {
+    feet(contact,m.trestle+.06,.45,.05)
+    for (const q of signs) anchor('edge.'+q,'edge',[0,m.top,q*.68],'fixed',[0,0,q],Y)
+    surface('top',[0,m.top,0],[2.68,1.31])
+    box('trestle',[0,.38,0],[1.6,.76,1.05])
+    box('top',[0,m.top-.07,0],[2.74,.14,1.37])
+    access(.8,2.4)
+  },
+  mountedVase(m,s,{anchor,contact,box,access}) {
+    for (let i=0;i<4;i++) { const a=i*Math.PI/2; contact('foot.'+i,[.09*Math.sin(a),0,.09*Math.cos(a)],'fixed',.01) }
+    anchor('knob','hand',[0,.55,0],'fixed',Y,Z)
+    anchor('mouth','fill',[0,m.rim,0],'fixed',Y,Z)
+    box('vase',[0,.29,0],[.24,.58,.24])
     access(.4,.5)
   },
   longStool(m,s,{anchor,contact,surface,box,access}) {
