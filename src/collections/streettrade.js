@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, noise } from '../skin.js'
-import { crafted, beam, block, pole, cord, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
+import { crafted, beam, block, pole, cord, lock, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
 import { cansOf } from './streettrade-plans.js'
 
 const {sin,cos,abs}=Math,brass=0xb58f4a
@@ -53,15 +53,24 @@ const emitters={
     }
     // Hay keeps one buffer and settles towards the floor as it is unloaded.
     w.rig='load'
+    const tones=[0xb3a567,0x92864c,0xc4b47c,0x9b9457,0x837a42]
     const top=(x,z)=>m.heap*(1-abs(x)**3.2)**.7*(1-abs(z)**4)**.8*(.90+.50*noise(x*.5+3,z*.5+3,5,8)+.16*noise(x*.5+3,z*.5+3,17,31))
-    w.skin('hay','cloth',0xb59a56,w.detail(44,26,14),w.detail(64,36,18),(u,v)=>{
+    w.skin('hay','cloth',0x978850,w.detail(44,26,14),w.detail(64,36,18),(u,v)=>{
       const x=2*u-1,z=1-2*v,h=top(x,z),g=noise(u+3,v+3,60,90)
       return [x*mix(.50,.78,Math.min(1,h/.7)),F+.004+h+.07*g*Math.min(1,h*4),z*(bl/2+.03),u*6,v*12,.80+.62*g+.35*noise(u+3,v+3,17,150)+.18*Math.min(1,h)]
     },{dirt:0,wear:0})
-    for (let i=0;i<w.detail(760,220,0);i++) {
+    for (let i=0;i<w.detail(500,150,0);i++) {
       const d=k=>rnd(w.seed,800+i*7+k),x=1.7*(d(0)-.5),z=1.8*(d(1)-.5),h=F+top(x,z)*.97,a=TAU*d(2),l=.06+.16*d(3)
       const X=x*mix(.50,.78,Math.min(1,top(x,z)/.7)),Z=z*(bl/2)
-      w.sweep('straw.'+i,'cloth',[0xcfb670,0x9a8045,0xdcc78a,0xb39650][i%4],[[X,h-.01,Z],[X+l*cos(a)*.6,h+.03*d(4)+.012,Z+l*sin(a)*.6],[X+l*cos(a),h+.05*(d(5)-.35),Z+l*sin(a)]],.0022,{n:3,cap:false,dirt:0,wear:0})
+      w.sweep('straw.'+i,'cloth',tones[i%5],[[X,h-.01,Z],[X+l*cos(a)*.6,h+.03*d(4)+.012,Z+l*sin(a)*.6],[X+l*cos(a),h+.05*(d(5)-.35),Z+l*sin(a)]],.0022,{n:3,cap:false,dirt:0,wear:0})
+    }
+    // Forked on in locks that overlap and hang over the rails.
+    const face=(x,z)=>{const h=top(x,z);return [x*mix(.50,.78,Math.min(1,h/.7)),F+.004+h,z*(bl/2+.03)]}
+    for (let i=0,n=w.detail(1300,720,240);i<n;i++) {
+      const d=k=>rnd(w.seed,61000+i*7+k),x=1.9*(((i*.6180340+.04*d(0))%1)-.5),z=1.92*((i+d(1))/n-.5),e=.03,p=face(x,z),a=face(x+e,z),q=face(x,z+e),A=a.map((v,k)=>v-p[k]),B=q.map((v,k)=>v-p[k])
+      const N=[B[1]*A[2]-B[2]*A[1],B[2]*A[0]-B[0]*A[2],B[0]*A[1]-B[1]*A[0]],L=Math.hypot(...N)||1,l=mix(.2,.42,d(2))*w.detail(1,1,1.4)
+      lock(w,'lock.'+i,p,N.map(v=>v/L),{name:'cloth',color:tones[i%5],length:l,width:l*mix(.08,.18,d(3)),angle:(d(4)-.5)*2.4,lift:.03+.035*d(5),root:.05,shade:mix(.7,1.16,d(5)),key:i,
+        bound:v=>{const y=Math.max(F+.004,v[1]),m=mix(.50,.86,Math.min(1,(y-F)/.75));return [Math.max(-m,Math.min(m,v[0])),y,Math.max(-bl/2-.03,Math.min(bl/2+.03,v[2]))]}})
     }
     w.rig='fixed'
     b.bindings.set('load',mesh=>{
