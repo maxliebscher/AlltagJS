@@ -3,6 +3,7 @@
 import * as c_alley from '../collections/alley-plans.js'
 import * as c_antique from '../collections/antique-plans.js'
 import * as c_bailey from '../collections/bailey-plans.js'
+import * as c_basement from '../collections/basement-plans.js'
 import * as c_boats from '../collections/boats-plans.js'
 import * as c_cabinetry from '../collections/cabinetry-plans.js'
 import * as c_cafe from '../collections/cafe-plans.js'
@@ -46,6 +47,7 @@ export default {
   'alley':c_alley,
   'antique':c_antique,
   'bailey':c_bailey,
+  'basement':c_basement,
   'boats':c_boats,
   'cabinetry':c_cabinetry,
   'cafe':c_cafe,
