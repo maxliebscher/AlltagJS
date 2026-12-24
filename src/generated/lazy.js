@@ -11,6 +11,7 @@ export default {
   'carting':()=>import('../collections/carting.js'),
   'cellar':()=>import('../collections/cellar.js'),
   'concert':()=>import('../collections/concert.js'),
+  'croft':()=>import('../collections/croft.js'),
   'cutting':()=>import('../collections/cutting.js'),
   'enamel':()=>import('../collections/enamel.js'),
   'excavation':()=>import('../collections/excavation.js'),
