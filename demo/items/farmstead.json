@@ -134,6 +134,15 @@
       0.94
     ]
   },
+  "sheafStook": {
+    "name": "Stook of corn sheaves",
+    "use": "Eight tied sheaves lean together to dry. Set stooks in rows across a stubble field.",
+    "view": [
+      0.62,
+      0.3,
+      0.72
+    ]
+  },
   "dryingRack": {
     "name": "Hay drying tripod",
     "use": "Three lashed poles with rungs hold hay off the wet ground. Load sets how high it is heaped.",

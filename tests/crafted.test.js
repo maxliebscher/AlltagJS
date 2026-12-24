@@ -12,22 +12,27 @@ const collections={
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','hewnBeam','beamStack','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
-  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
+  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
+  cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','longStool']],
+  carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
   boats:['street',['riverBoat','oarPair']],
-  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','dryingRack']],
+  alley:['street',['washLine','pushCart','fruitStall']],
+  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
 }
-const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
+const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
+  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll'],
+  turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn']}
-const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -193,6 +198,19 @@ test('a hewn beam is cut to any length and section',()=>{
   const paint=wear=>withModel('hewnBeam',{plan:{wear}},object=>object.group.children[0].geometry.attributes.color??object.group.children[0].geometry.attributes.tint)
   const spread=a=>{let s=0;for (let i=0;i<a.count;i++) s+=a.getX(i)-a.getZ(i);return s/a.count}
   assert.ok(spread(paint(0))>spread(paint(1))*1.5,'fresh timber is warmer than weathered timber')
+})
+
+test('a wash line spans any lane and keeps its hems above the ground plane',()=>{
+  for (const span of [2,4.3,9]) {
+    const plan=planObject('washLine',{measures:{span}})
+    assert.deepEqual(checkPlan(JSON.parse(JSON.stringify(plan))),plan)
+    withModel('washLine',{plan:{measures:{span}}},object=>{
+      const box=boundsOf(object)
+      close(box[3]-box[0],span,.01)
+      assert.ok(box[1]>-.003&&box[1]<.01,'lowest hem '+box[1])
+    })
+  }
+  assert.throws(()=>planObject('washLine',{measures:{span:20}}),RangeError)
 })
 
 test('gears mesh at their pitch circles and turn against each other',()=>{
