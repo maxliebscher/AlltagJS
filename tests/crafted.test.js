@@ -13,7 +13,7 @@ const collections={
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','hewnBeam','beamStack','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
-  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
+  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth','iceCart']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
   carriages:['street',['travellingCoach','postChaise','travellingGig']],
@@ -39,7 +39,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   cargoPunt:['load'],riverBarge:['mast','load'],
   handDray:['load'],drayCart:['load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
-  openCab:['roll','hood'],closedCab:['roll','open'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
+  openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -395,6 +395,16 @@ test('the closed cab opens its door forwards and shares the undercarriage',()=>{
       assert.ok(part.max[0]<m.width&&part.min[0]>-m.width,part.id+' x')
     }
   })
+})
+
+test('the ice cart rolls without slipping and its lid comes to rest beside the can',()=>{
+  const cart=planObject('iceCart'),m=cart.measures,lid=state=>describeObject(cart,{lid:state}).rigs.lid.origin
+  close(describeObject(cart,{roll:.25}).travel,Math.PI/2*m.radius)
+  assert.ok(lid(.5)[1]>lid(0)[1]+.05,'the lid clears the collar')
+  close(lid(1)[1],m.top+.040)
+  const cans=[0,1,2].map(i=>find(describeObject(cart),'anchors','can.'+i).position)
+  for (const [x,,z] of cans) assert.ok(Math.hypot(lid(1)[0]-x,lid(1)[2]-z)>2*m.can+.04,'the open lid covers no can')
+  assert.ok(lid(1)[0]+m.can<m.box[0],'the open lid stays on the board')
 })
 
 test('the automat drawer and the weighing hand follow their controls',()=>{

@@ -1,7 +1,8 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, noise } from '../skin.js'
-import { crafted, beam, pole, cord, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
+import { crafted, beam, block, pole, cord, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
+import { cansOf } from './streettrade-plans.js'
 
 const {sin,cos,abs}=Math,brass=0xb58f4a
 const dyes=[0x7d3a30,0xc9b98f,0x3f5a6b,0xb8863b,0x5f6d4c]
@@ -180,6 +181,73 @@ const emitters={
     }})
     if (w.lod==='near') for (const z of signs) for (const x of [-.98,-.5,0,.5,.98]) cord(w,'tack.'+x+'.'+z,
       path(14,t=>[x*px,top(z)+(R+.012)*cos(t*TAU),z*(pz+.045)+(R+.012)*sin(t*TAU)]),.0035,{closed:true,n:5})
+  },
+  iceCart(w,b,m) {
+    const [hx,hz]=m.box,[y0,y1]=[m.floor,m.top],oakTone=tone(w,1,oak),paint=tone(w,3,[0xd9cfb2,0xb9c6bf,0xd2b98c]),line=tone(w,5,[0x7d3a30,0x35543f,0x3f5a6b])
+    w.rig='wheels'
+    for (const s of signs) wheel(w,'wheel.'+s,[s*m.track,0,0],m.radius,{spokes:12,key:7+s,width:.05,hub:.085,color:line})
+    w.rig='fixed'
+    beam(w,'axle',[-m.track+.07,m.radius,0],[m.track-.07,m.radius,0],[.05,.05],{name:'steel',color:iron,cut:.006,rough:0})
+    // Leaf springs between the axle and two long sills that run out into the handles.
+    for (const s of signs) {
+      const x=s*(hx-.05)
+      for (let i=0;i<3;i++) {const l=.36-.09*i,y=m.radius+.035+.012*i;w.sweep('leaf.'+i+'.'+s,'steel',iron,path(w.detail(12,8,4),t=>{const z=mix(-l,l,t);return [x,y+(z*z)*.55,z]}),[.022,.005],{normal:[1,0,0],n:w.detail(6,4,4)})}
+      for (const z of signs) beam(w,'shackle.'+s+'.'+z,[x,m.radius+.10,z*.36],[x,y0-.05,z*.36],[.026,.010],{name:'steel',color:iron,cut:.002,rough:0,side:[1,0,0]})
+      beam(w,'sill.'+s,[x,y0-.03,-hz],[x,y0-.03,hz],[.05,.06],{side:[1,0,0],color:oakTone,key:20+s})
+      w.sweep('handle.'+s,'wood',oakTone,path(w.detail(12,8,4),t=>[x,y0-.03+.26*t*t*(3-2*t),-hz-.42*t]),t=>.021-.002*t,{n:w.detail(10,7,5)})
+      // Props with a brace; they carry the cart while it stands.
+      const f=[s*(hx-.10),0,-hz+.16]
+      beam(w,'prop.'+s,[f[0],0,f[2]-.04],[f[0],y0-.05,f[2]],[.045,.04],{side:[1,0,0],color:oakTone,key:30+s})
+      beam(w,'brace.'+s,[f[0],.20,f[2]-.02],[f[0],y0-.05,f[2]+.24],[.022,.022],{side:[1,0,0],color:oakTone,key:33+s})
+    }
+    pole(w,'grip',[-hx+.02,y0+.23,-hz-.42],[hx-.02,y0+.23,-hz-.42],.017,{color:oakTone,bow:0,key:40})
+    beam(w,'prop.rail',[-hx+.10,.20,-hz+.14],[hx-.10,.20,-hz+.14],[.03,.03],{color:oakTone,key:41})
+    // Panelled body, a little wider at the top.
+    const k=y=>1+.05*(y-y0)/(y1-y0),half=(y,axis)=>axis==='x'?hx*k(y):hz+hx*(k(y)-1)
+    block(w,'body','paint',paint,[[y0,hx,hz],[y1,half(y1,'x'),half(y1,'z')]],{cut:.006,wear:.16})
+    for (const s of signs) for (const axis of ['x','z']) {
+      const along=axis==='x'?'z':'x',put=(q,y,o)=>{const a=half(y,axis)+o,c=q*(half(y,along)+(Math.abs(q)===1?.004:0));return axis==='x'?[s*a,y,c]:[c,y,s*a]}
+      const normal=axis==='x'?[1,0,0]:[0,0,1],rail=(id,y,h)=>beam(w,'rail.'+id+'.'+axis+s,put(-1,y,.006),put(1,y,.006),[h,.022],{side:[0,1,0],name:'paint',color:line,rough:0,cut:.003,key:50})
+      rail('low',y0+.035,.07);rail('high',y1-.05,.06)
+      const bays=axis==='x'?m.bays:1
+      for (let i=0;i<=bays;i++) {
+        const q=mix(-1,1,i/bays)*.965
+        beam(w,'stile.'+axis+s+'.'+i,put(q,y0+.06,.006),put(q,y1-.07,.006),[.058,.022],{side:axis==='x'?[0,0,1]:[1,0,0],name:'paint',color:line,rough:0,cut:.003,key:60+i})
+      }
+      if (w.lod!=='far') for (let i=0;i<bays;i++) {
+        const e=.05/half(y1,along)+.035/bays,a=mix(-1,1,i/bays)*.965+e,c=mix(-1,1,(i+1)/bays)*.965-e,yb=y0+.10,yt=y1-.11
+        w.sweep('bead.'+axis+s+'.'+i,'paint',line,[[a,yb],[c,yb],[c,yt],[a,yt],[a,yb]].map(([q,y])=>put(q,y,.001)),[.006,.006],{normal,n:w.detail(6,4,4),dirt:0})
+      }
+    }
+    // Zinc-lined top board with a moulded edge and a scalloped cloth under it.
+    const X=half(y1,'x')+.035,Z=half(y1,'z')+.035
+    block(w,'top','wood',oakTone,[[y1,X-.012,Z-.012],[y1+.010,X,Z],[y1+.030,X,Z],[y1+.036,X-.006,Z-.006]],{cut:.012})
+    block(w,'tray','zinc',0xb7bcbb,[[y1+.036,X-.03,Z-.03],[y1+.040,X-.032,Z-.032]],{cut:.010})
+    for (const s of signs) for (const axis of ['x','z']) {
+      const L=axis==='x'?Z:X,D=axis==='x'?X:Z,n=Math.round(L/.075)
+      sheet(w,'valance.'+axis+s,linen,n*w.detail(8,4,2),w.detail(4,2,1),(u,v)=>{
+        const q=mix(-L,L,u),drop=.075+.028*abs(sin(u*n*Math.PI)),o=D+.003+.006*sin(u*n*TAU)*v,y=y1+.030-drop*v
+        return axis==='x'?[s*o,y,q]:[q,y,s*o]
+      },{size:[2*L,.1],light:(u,v)=>.92+.08*sin(u*n*TAU)*v})
+    }
+    // Ice cans sunk in the box, their domed lids on top. The first lid slides aside.
+    cansOf(m).forEach(([x,z],i)=>{
+      const y=y1+.040,R=m.can
+      turned(w,'collar.'+i,'steel',0xc9c9c2,[[R+.030,0],[R+.030,.012],[R+.008,.026],[R,.026],[R,-.0005]],{at:[x,y,z],n:w.detail(36,22,12)})
+      turned(w,'ice.'+i,'cloth',[0xf0dfae,0xe6b5ae,0x8a5a3c][i%3],[[R-.004,.004],[R*.6,.014],[R*.25,.010],[0,.016]],{at:[x,y,z],n:w.detail(28,18,10),wear:0,dirt:0,crisp:false})
+      w.rig=i?'fixed':'lid'
+      const at=i?[x,y+.026,z]:[0,0,0]
+      turned(w,'lid.'+i,'brass',brass,[[0,.0],[R+.014,.0],[R+.016,.012],[R+.006,.022],...path(w.detail(7,4,2),t=>{const a=t*1.38;return [(R-.004)*cos(a),.022+.085*sin(a)]}),[.012,.108],[.010,.122],[.022,.134],[.020,.148],[0,.154]],{at,n:w.detail(40,24,12),dirt:.05})
+      w.rig='fixed'
+    })
+    // Stack of wafers in a glass jar, a water tin with the scoop.
+    const [jx,jz]=m.jar,jy=y1+.040
+    turned(w,'jar','window',0xdfe6e4,[[0,.001],[.058,.001],[.062,.010],[.062,.150],[.054,.166]],{at:[jx,jy,jz],n:w.detail(28,18,10),wear:0})
+    turned(w,'jar.lid','brass',brass,[[.056,.164],[.058,.176],[.030,.186],[.010,.190],[.012,.204],[0,.208]],{at:[jx,jy,jz],n:w.detail(28,18,10)})
+    if (w.lod!=='far') for (let i=0;i<7;i++) turned(w,'wafer.'+i,'paper',0xd9b27a,[[0,0],[.046,0],[.046,.006],[0,.006]],{at:[jx+.004*sin(i*2.3),jy+.004+i*.017,jz+.004*cos(i*1.7)],n:w.detail(16,10,6),wear:0,dirt:0})
+    const [cx,cz]=m.tin
+    turned(w,'tin','zinc',0xb7bcbb,[[0,0],[.050,0],[.055,.004],[.060,.105],[.064,.108],[.062,.112],[.056,.108],[.051,.012],[0,.012]],{at:[cx,jy,cz],n:w.detail(26,16,10)})
+    w.sweep('scoop','steel',0xc9c9c2,[[cx-.02,jy+.015,cz],[cx+.05,jy+.14,cz],[cx+.10,jy+.225,cz+.01]],[.007,.004],{n:w.detail(6,4,4)})
   },
 }
 export function emit(b,plan) {

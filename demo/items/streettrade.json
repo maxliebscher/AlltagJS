@@ -61,5 +61,10 @@
       0.22,
       -0.78
     ]
+  },
+  "iceCart": {
+    "name": "Ice seller's cart",
+    "use": "A panelled push cart with three sunken cans under brass lids. Wafers wait in the jar.",
+    "view": [0.8, 0.42, 0.5]
   }
 }

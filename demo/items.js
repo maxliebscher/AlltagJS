@@ -258,6 +258,7 @@ export default {
   "trestleTable": {"name":"Trestle table","use":"Four loose boards on two splayed trestles, ready for a stall, a workshop or a long meal.","view":[0.62,0.42,0.66]},
   "clothStack": {"name":"Stack of folded cloth","use":"Five folded lengths under a tied bolt. Folds face the customer.","view":[0.5,0.5,0.71]},
   "linenBooth": {"name":"Linen market booth","use":"A linen sheet over a lashed pole frame. Set a trestle table or barrels underneath; its high side faces the customer.","view":[0.6,0.22,-0.78]},
+  "iceCart": {"name":"Ice seller's cart","use":"A panelled push cart with three sunken cans under brass lids. Wafers wait in the jar.","view":[0.8,0.42,0.5]},
   "handTrowel": {"name":"Hand trowel","use":"Pressed steel blade on a cranked tang and turned ash grip for planting and lifting small plants. Lies on its blade back and grip belly, no controls.","view":[0.6,0.55,0.58]},
   "pottingScoop": {"name":"Potting scoop","use":"Deep galvanised 0.35 L scoop with a wired edge and riveted socket for moving compost into pots. Fill it at the bowl anchor, no controls.","view":[-0.55,0.6,0.58]},
   "transplantingSpade": {"name":"Transplanting spade","use":"Narrow long-bladed spade with folded treads, strapped socket and cross grip for lifting rooted plants. Laid down on blade and grip, no controls.","view":[0.7,0.5,-0.5]},

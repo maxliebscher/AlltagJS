@@ -258,6 +258,7 @@ export interface CollectionSpecs {
   trestleTable: ['market', {}, {top: number, slab: number, trestleX: number, spread: number, load: number}]
   clothStack: ['market', {}, {layers: number, top: number, bolt: number}]
   linenBooth: ['market', {}, {post: [number, number], front: number, back: number, rail: number, sag: number, hem: number}]
+  iceCart: ['market', {roll: number, lid: number}, {radius: number, track: number, floor: number, top: number, box: [number, number], bays: number, can: number, row: [number, number, number], jar: [number, number], tin: [number, number]}]
   handTrowel: ['garden', {}, {grip: [number, number], gripZ: number, head: [number, number, number], headZ: number, dish: number}]
   pottingScoop: ['garden', {}, {grip: [number, number], gripZ: number, head: [number, number, number], headZ: number, dish: number, capacity: number}]
   transplantingSpade: ['garden', {}, {blade: [number, number], edgeZ: number, shaftRadius: number, tee: [number, number], teeZ: number}]
