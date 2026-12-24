@@ -1,6 +1,6 @@
 import { signs } from '../geometry.js'
-import { add, sub, mul, unit, point, X, Y } from '../math.js'
-import { TAU, mix, rnd, path, curve, limit } from '../skin.js'
+import { add, sub, mul, cross, unit, point, X, Y } from '../math.js'
+import { TAU, mix, rnd, noise, path, curve, limit } from '../skin.js'
 import { crafted, beam, pole, cord, block, stone, log, turned, wheel, tone, wobble, pine, iron } from '../craft.js'
 import { plank, shell, nails, shingles, chain, links, heap, reshape, weathered, oak, ash, elm, straw } from './farmstead-parts.js'
 import { harrowFrame } from './farmstead-plans.js'
@@ -583,6 +583,34 @@ const emitters={
       w.skin('flight.'+i,'cloth',0x14100c,hole.length-1,1,(_,t,k)=>{const [x,y]=t?hole[k]:[mix(cx+.026,cx-.026,k/(hole.length-1)),B+.001];return [x,y,cz+R*.985+.006,x,y,1]},{wear:0,dirt:0,reverse:false})
       w.sweep('flight.edge.'+i,'cloth',c,hole.map(([x,y])=>[x,y,cz+R*.985+.004]),.006,{n:w.detail(7,5,3)})
       board(w,'landing.'+i,[[cx-.05,B+.005,cz+R+.055],[cx+.05,B+.005,cz+R+.055]],[[cx-.06,B+.005,cz+R-.012],[cx+.06,B+.005,cz+R-.012]],.010,i+74,oak,{cut:.002,rough:0})
+    }
+  },
+  // Cut corn set up to dry: tied sheaves lean together in pairs, ears upwards.
+  sheafStook(w,b,m) {
+    const n=m.sheaves/2,N=w.detail(72,30,12),V=w.detail(12,8,5),L=Math.hypot(m.foot,m.ridge)
+    for (const s of signs) for (let i=0;i<n;i++) {
+      const k=i*2+(s>0?1:0),r=q=>rnd(w.seed,900+k*37+q),foot=[(i-(n-1)/2)*m.pitch+.03*(r(0)-.5),0,s*m.foot]
+      const d=unit([.10*(r(1)-.5)-foot[0]*.10,m.ridge,-s*(m.foot-.035)]),x=unit(cross(d,[0,0,1])),z=cross(x,d),id='sheaf.'+i+'.'+s,c=tone(w,k+600,[0xb89c56,0xa98d4b,0xc4a964])
+      const T=m.band/m.ridge,R=t=>t<T?mix(m.butt,m.tie,Math.sin(t/T*PI/2)**1.6):mix(m.tie,m.ears,limit((t-T)/(1-T))**1.2)
+      const at=(a,t,q)=>{const p=add(foot,mul(d,L*t));return [p[0]+q*(cos(a)*x[0]+sin(a)*z[0]),Math.max(0,p[1]+q*(cos(a)*x[1]+sin(a)*z[1])),p[2]+q*(cos(a)*x[2]+sin(a)*z[2])]}
+      // The butt stands flat on the stubble. Streaks follow the straws.
+      w.skin(id,'paper',c,N,V,(u,v,h)=>{
+        const a=u*TAU,q=rnd(w.seed,k*97+h%N),g=q-.5+.5*noise(u,v*.12+k*.1,12,3,61+k),t=v*.98
+        return [...at(a,t,R(t)*(1+.13*g)),u,v,.62+.75*q+.30*noise(u,v,24,5,17+k)-.22*(1-limit(abs(t-T)*14))]
+      },{seam:true,wear:0,dirt:.05})
+      w.skin(id+'.top','paper',0x7d6636,N,1,(u,q)=>{const p=at(u*TAU,.98,R(.98)*q);return [p[0],p[1]+.03*(1-q),p[2],q,u,.62]},{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+      cord(w,id+'.band',path(w.detail(28,16,10),t=>at(t*TAU,T,m.tie+.008)),.011,{color:0x9c7f42,closed:true,n:w.detail(6,5,3)})
+      // Ears nod outwards on short stalks above the bundle.
+      for (let j=0;j<w.detail(104,42,16);j++) {
+        const e=o=>rnd(w.seed,2600+k*1301+j*7+o),rim=j<12,a=rim?TAU*j/12:TAU*e(0),q=m.ears*(rim?1:Math.sqrt(.06+.9*e(1))),up=rim?.08:.02+.08*e(2),out=rim?.12:.03+.07*e(3)
+        // The outer dozen is the same in every level, so the outline holds.
+        const p0=at(a,.95,q*.93),p1=add(at(a,1,q+out*.3),mul(d,up)),p2=add(at(a,1,q+out),mul(d,up+.05)),p3=add(at(a,1,q+out*1.5),mul(d,up+.03-(rim?0:.03*e(4))))
+        w.sweep(id+'.ear.'+j,'paper',straw[j%4],w.lod==='near'?curve([p0,p1,p2,p3],6):[p0,p1,p2,p3],t=>(t<.5?.0017:.0017+.0058*sin(PI*limit((t-.5)/.5)**.7))*w.detail(1,1.4,2.2),{n:w.detail(4,3,3),cap:false,wear:0,dirt:0})
+      }
+      if (w.lod==='near') for (let j=0;j<128;j++) {
+        const e=o=>rnd(w.seed,9100+k*911+j*5+o),a=TAU*e(0),t=.005+.62*e(1),l=.1+.24*e(5),loose=e(4)**5
+        w.sweep(id+'.straw.'+j,'paper',straw[(j+1)%4],[0,.35,.7,1].map(f=>at(a+.16*(e(2)-.5)*f,t+l*f,R(t+l*f)*(1.02+.03*e(3))+.06*loose*f)),.0021,{n:3,cap:false,wear:0,dirt:0})
+      }
     }
   },
   dryingRack(w,b,m) {

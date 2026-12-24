@@ -42,6 +42,7 @@ export const specs = {
     measures:{floor:.52,half:[.60,.40],eave:1.25,ridge:1.58,hole:[-.24,.55,.26],travel:.25,foot:[-.24,0,1.17]}},
   beeSkeps: {family:'garden',size:[2.135,1.583,.972],measures:{bench:.46,pitch:.56,skeps:3,radius:.20,height:.37}},
   // Pole tripod. load heaps hay from the lowest rungs to the apex.
+  sheafStook: {family:'garden',size:[1.69,1.418,1.098],measures:{sheaves:8,pitch:.36,foot:.40,ridge:1.18,band:.62,butt:.15,tie:.095,ears:.19}},
   dryingRack: {family:'garden',size:[1.885,2.431,1.987],state:{load:.9},measures:{foot:1.05,apex:2.12,rung:.52,radius:1.0,top:2.24,capacity:90}},
 }
 
@@ -306,6 +307,16 @@ const poses = {
     box('roof',[0,1.42,.03],[2.14,.36,1.02])
     box('flight',[0,.9,1.1],[2,1.4,1.4],'fixed',spaces)
     access(.9,1.9)
+  },
+  sheafStook(m,state,{anchor,contact,box,access}) {
+    const n=m.sheaves/2
+    for (const s of signs) for (let i=0;i<n;i++) {
+      const x=(i-(n-1)/2)*m.pitch
+      contact('sheaf.'+i+'.'+s,[x,0,s*m.foot],'fixed',m.butt*.7)
+      anchor('band.'+i+'.'+s,'hand',[x,m.band,s*(m.foot*(1-m.band/m.ridge)+m.tie)],'fixed',[0,0,s],Y)
+    }
+    box('stook',[0,.62,0],[n*m.pitch+.1,1.24,2*(m.foot+m.butt)])
+    access(.7,1.4)
   },
   dryingRack(m,state,{rigs,anchor,contact,box,access,result}) {
     rigs.hay=rigs.fixed
