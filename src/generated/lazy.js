@@ -41,6 +41,7 @@ export default {
   'tillage':()=>import('../collections/tillage.js'),
   'toilette':()=>import('../collections/toilette.js'),
   'traffic':()=>import('../collections/traffic.js'),
+  'tramway':()=>import('../collections/tramway.js'),
   'travel':()=>import('../collections/travel.js'),
   'watercraft':()=>import('../collections/watercraft.js'),
   'workshop':()=>import('../collections/workshop.js'),
