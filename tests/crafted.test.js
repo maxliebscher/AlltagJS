@@ -15,10 +15,13 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
+  concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
+  boats:['street',['riverBoat','oarPair']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll']}
+  postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
