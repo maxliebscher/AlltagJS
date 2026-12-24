@@ -11,6 +11,7 @@ export interface CollectionSpecs {
   curvedStool: ['market', {}, {seat: number, width: number, depth: number}]
   marbleBench: ['market', {}, {seat: number, slab: number, supportX: number}]
   riverBoat: ['street', {}, {length: number, beam: number, side: number, draught: number, thwart: number, capacity: number}]
+  sweepOar: ['street', {}, {inboard: number, pivot: number, blade: [number, number]}]
   oarPair: ['street', {}, {length: number, blade: [number, number]}]
   spiralChair: ['street', {}, {seat: number, width: number, depth: number, back: number}]
   marquetryCupboard: ['street', {open: number}, {body: [number, number], door: [number, number], hinge: [number, number], shelves: [number, number, number]}]

@@ -11,6 +11,7 @@ export default {
   "curvedStool": {"name":"Curved folding stool","use":"Crossed bronze legs with a sagging leather seat between two rails.","view":[0.55,0.4,0.75]},
   "marbleBench": {"name":"Marble bench","use":"A moulded slab on two scrolled supports, seating three.","view":[0.5,0.35,0.8]},
   "riverBoat": {"name":"Clinker river boat","use":"A tarred working boat with a flat floor, three thwarts and a coiled painter. Float it at its waterline anchor.","view":[0.5,0.45,0.75]},
+  "sweepOar": {"name":"Oar","use":"A single oar with a leather at the thole. Set its pivot on the pins and swing it with the rower.","view":[0.5,0.4,0.77]},
   "oarPair": {"name":"Oars and boat hook","use":"Two sweep oars and a hook laid on oak billets, ready beside a boat.","view":[0.35,0.5,0.8]},
   "spiralChair": {"name":"Spiral-turned chair","use":"A low chair in black wood with twisted legs, a carved back and a caned seat.","view":[0.45,0.3,0.84]},
   "marquetryCupboard": {"name":"Marquetry cupboard","use":"Two tall doors with metal scrolls on a red ground open onto four shelves.","view":[0.4,0.12,0.91]},
