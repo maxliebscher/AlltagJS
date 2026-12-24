@@ -15,6 +15,8 @@ export const specs = {
     measures:{pivot:[0,.665,0],arm:.27,swing:.44,drop:.42,pan:.092,capacity:4}},
   trestleTable: {family:'market',size:[1.90,.761,.80],measures:{top:.76,slab:.034,trestleX:.62,spread:.29,load:120}},
   clothStack: {family:'market',size:[.622,.412,.42],measures:{layers:5,top:.30,bolt:.055}},
+  // Linen roof on a lashed pole frame. The high side at -Z faces the customer.
+  linenBooth: {family:'market',size:[2.70,2.192,1.832],measures:{post:[1.22,.78],front:2.15,back:1.86,rail:.028,sag:.10,hem:.30}},
 }
 const poses = {
   ladderWagon(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
@@ -86,6 +88,19 @@ const poses = {
     box('stack',[0,m.top/2,0],[.60,m.top,.42])
     box('bolt',[0,m.top+m.bolt,0],[.62,2*m.bolt,2*m.bolt])
     access(.5,.7)
+  },
+  linenBooth(m,s,{anchor,contact,surface,box,access}) {
+    const [px,pz]=m.post
+    for (const x of signs) for (const z of signs) {
+      const h=z<0?m.front:m.back
+      contact('post.'+x+'.'+z,[x*px,0,z*pz],'fixed',.035)
+      box('post.'+x+'.'+z,[x*px,h/2,z*pz],[.09,h,.09])
+    }
+    for (const x of signs) anchor('hang.'+x,'mount',[x*.6,m.front-m.rail,-pz],'fixed',[0,-1,0],Z)
+    anchor('counter','support',[0,0,0],'fixed',Y,Z)
+    surface('floor',[0,0,0],[2*px-.2,2*pz-.2])
+    box('roof',[0,m.front-.12,0],[2.7,.36,1.94])
+    access(1,2.4)
   },
 }
 export function pose(plan,state,api) {

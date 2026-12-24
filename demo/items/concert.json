@@ -1,0 +1,65 @@
+{
+  "musicStand": {
+    "name": "Orchestra music stand",
+    "use": "A walnut desk with an open part on a cast foot. Tilt runs from nearly level to upright.",
+    "view": [
+      0.7,
+      0.35,
+      0.65
+    ]
+  },
+  "conductorStand": {
+    "name": "Conductor's stand",
+    "use": "A carpeted step with a brass rail on three sides and a reading desk.",
+    "view": [
+      0.6,
+      0.45,
+      0.7
+    ]
+  },
+  "kettleDrum": {
+    "name": "Kettle drum",
+    "use": "A copper bowl with a calf head, six tuning handles and an iron tripod.",
+    "view": [
+      0.4,
+      0.35,
+      0.85
+    ]
+  },
+  "doubleBass": {
+    "name": "Double bass",
+    "use": "A four-string bass leaning back on a floor stand.",
+    "view": [
+      0.5,
+      0.15,
+      0.86
+    ]
+  },
+  "cello": {
+    "name": "Cello",
+    "use": "A cello leaning back on a floor stand.",
+    "view": [
+      0.5,
+      0.15,
+      0.86
+    ]
+  },
+  "concertHarp": {
+    "name": "Concert harp",
+    "use": "A pedal harp with a gilded fluted column, a curved neck and 46 strings.",
+    "view": [
+      -0.75,
+      0.2,
+      0.6
+    ]
+  },
+  "grandPiano": {
+    "name": "Grand piano",
+    "use": "A black grand with 88 keys. The lid opens on its bass side above plate and strings.",
+    "view": [
+      0.7,
+      0.4,
+      0.65
+    ]
+  }
+}
