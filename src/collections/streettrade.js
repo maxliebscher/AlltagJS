@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, noise } from '../skin.js'
-import { crafted, beam, pole, cord, turned, wheel, tone, oak, pine, iron, wobble } from '../craft.js'
+import { crafted, beam, pole, cord, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
 
 const {sin,cos,abs}=Math,brass=0xb58f4a
 const dyes=[0x7d3a30,0xc9b98f,0x3f5a6b,0xb8863b,0x5f6d4c]
@@ -148,6 +148,38 @@ const emitters={
     // Loose tail of the bolt and two ties.
     w.sweep('tail','cloth',0x8a4b3a,[[0,y+r+.02,r*.86],[0,y+.045,r+.012],[0,y+.012,r+.030],[0,y+.004,r+.075]],[X-.002,.0016],{n:w.detail(14,10,6),normal:[1,0,0]})
     for (const s of signs) cord(w,'tie.'+s,path(w.detail(36,20,12),t=>[s*.19,y+r-.003+(r+.0025)*cos(t*TAU),(r+.0025)*sin(t*TAU)]),.003,{color:c,closed:true,n:w.detail(6,5,3)})
+  },
+  linenBooth(w,b,m) {
+    const [px,pz]=m.post,{front:F,back:B,rail:R}=m,top=z=>z<0?F:B
+    for (const x of signs) {
+      for (const z of signs) pole(w,'post.'+x+'.'+z,[x*px,0,z*pz],[x*px,top(z)+.04,z*pz],[.036,.030],{color:tone(w,x+z*2+4,pine),key:x+z*2+4,bow:.002})
+      // Side rails, a low tie and one brace keep the frame square on paving.
+      pole(w,'rail.side.'+x,[x*(px-.055),F-.075,-pz-.045],[x*(px-.055),B-.075,pz+.045],R*.9,{color:tone(w,x+11,pine),key:x+11,bow:.001})
+      pole(w,'tie.'+x,[x*(px-.055),.16,-pz-.08],[x*(px-.055),.16,pz+.08],.022,{color:tone(w,x+14,oak),key:x+14,bow:.002})
+      pole(w,'brace.'+x,[x*(px-.03),1.55,-pz+.05],[x*(px-.44),F-.02,-pz+.05],.019,{color:tone(w,x+17,oak),key:x+17,bow:.001})
+      if (w.lod!=='far') for (const z of signs) for (const [k,y] of [[0,top(z)-.03],[1,.16]]) cord(w,'lash.'+k+'.'+x+'.'+z,
+        path(w.detail(60,30,16),t=>[x*(px-.02)+.062*cos(t*TAU*4),y-.035+.06*t,z*pz+.050*sin(t*TAU*4)]),.006,{n:w.detail(6,5,3)})
+    }
+    for (const z of signs) pole(w,'rail.'+(z<0?'front':'back'),[-px-.10,top(z),z*(pz+.045)],[px+.10,top(z),z*(pz+.045)],R,{color:tone(w,z+21,pine),key:z+21,bow:.001})
+    pole(w,'tie.back',[-px-.06,.21,pz-.045],[px+.06,.21,pz-.045],.022,{color:tone(w,24,oak),key:24,bow:.002})
+    // One sheet runs from the back hem over both rails to the front hem. It
+    // sags between them and falls in soft folds where it hangs free.
+    const e=pz+.045+R+.006,X=px+.13,over=t=>Math.max(0,sin(Math.PI*t))
+    const at=(u,v)=>{
+      const x=2*u-1,k=.5+.5*cos(x*17+wobble(w.seed,41,u,2)*2)
+      if (v<.14||v>.80) {
+        const s=v<.14?1:-1,d=v<.14?1-v/.14:(v-.80)/.20,H=(s>0?m.hem*.7:m.hem)*(.94+.06*wobble(w.seed,44+s,u,3)),h=top(s)
+        return [x*X,h+R*.8-H*d,s*(e+d*(.012+.045*k))]
+      }
+      const t=(v-.14)/.66,h=mix(B,F,t)
+      return [x*(X-.05*over(t)),h+R+.006-m.sag*over(t)*(.80+.20*cos(x*Math.PI))+.010*over(t)*wobble(w.seed,47,u,3),mix(e,-e,t)]
+    }
+    sheet(w,'roof',linen,w.detail(72,36,18),w.detail(44,24,14),at,{size:[2*X,2.5],light:(u,v)=>{
+      const seam=Math.min(abs(u-1/3),abs(u-2/3))
+      return (seam<.006?.80:.97)+.05*wobble(w.seed,50,v,3)+((v<.14||v>.80)?.10*cos((2*u-1)*17)-.02:0)
+    }})
+    if (w.lod==='near') for (const z of signs) for (const x of [-.98,-.5,0,.5,.98]) cord(w,'tack.'+x+'.'+z,
+      path(14,t=>[x*px,top(z)+(R+.012)*cos(t*TAU),z*(pz+.045)+(R+.012)*sin(t*TAU)]),.0035,{closed:true,n:5})
   },
 }
 export function emit(b,plan) {
