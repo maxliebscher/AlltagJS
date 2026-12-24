@@ -15,10 +15,21 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  luggage:['street',['suitcase','gladstoneBag','hatBox','steamerRug','clothBundle','rolledUmbrella','walkingStick']],
+  pastime:['market',['boundBook','openBook','bookPile','foldedNewspaper','openNewspaper','letterSet','playingCards','chessBoard','violin','violinCase','teddyBear','spinningTop']],
+  toilette:['market',['spectacles','pocketWatch','brushSet','shavingSet','tobaccoPipe','bowlerHat','ladiesHat','lacedBoots','slippers','foldedBlanket','foldedTowels']],
+  seafaring:['street',['corkJacket','ringBuoy','handLantern','binoculars','sextant','chartSet','speakingTrumpet','boatswainsCall','signalFlag','deckMop','holystone','tackleBlock','heavingLine']],
+  stokehold:['garden',['stokerShovel','sliceBar','fireRake','coalBarrow','oilCan','cottonWaste','openSpanner','teaCan','logBoard']],
+  service:['market',['typewriter','telegraphKey','headphones','messagePad','deskBell','roomKey','clocheTray','sodaSiphon','decanter','flowerVase','teaService']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll']}
+  postClock:['time'],luggageTrolley:['roll'],
+  suitcase:['lid'],gladstoneBag:['handle'],hatBox:['lid'],openBook:['turn'],playingCards:['fan'],violinCase:['lid'],
+  spinningTop:['spin'],spectacles:['fold'],pocketWatch:['lid','time'],shavingSet:['razor'],handLantern:['bail'],binoculars:['focus'],
+  sextant:['arm'],chartSet:['spread'],holystone:['handle'],tackleBlock:['turn'],coalBarrow:['tip','load'],oilCan:['press'],
+  teaCan:['lid','bail'],logBoard:['sheet'],typewriter:['key','carriage'],telegraphKey:['press'],deskBell:['press'],clocheTray:['lift'],
+  sodaSiphon:['press'],decanter:['stopper'],teaService:['lid']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])

@@ -1,0 +1,65 @@
+{
+  "suitcase": {
+    "name": "Leather suitcase",
+    "use": "Stands on its broad side with straps and corner caps. Lift the lid on its rear hinges to pack it.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "gladstoneBag": {
+    "name": "Gladstone bag",
+    "use": "A hide bag on a brass frame with a clasp. The grip stands up to be carried or lies on the flank.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "hatBox": {
+    "name": "Hat box",
+    "use": "A round pasteboard box with a cord. The lid lifts clear and tips so that a hat can go in.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "steamerRug": {
+    "name": "Steamer rug in straps",
+    "use": "A plaid travelling rug rolled between two leather straps. Carry it by the grip.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "clothBundle": {
+    "name": "Cloth bundle",
+    "use": "Belongings tied into one checked cloth. Hold it by the knot.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "rolledUmbrella": {
+    "name": "Rolled umbrella",
+    "use": "Laid down with the crook at one end. Hang it by the crook or lean it on its tip.",
+    "view": [
+      0.25,
+      0.6,
+      0.76
+    ]
+  },
+  "walkingStick": {
+    "name": "Walking stick",
+    "use": "A dark stick with a metal knob and ferrule. Lay it down or lean it on its tip.",
+    "view": [
+      0.25,
+      0.6,
+      0.76
+    ]
+  }
+}

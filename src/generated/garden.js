@@ -7,6 +7,7 @@ import * as c_handcraft from '../collections/handcraft.js'
 import * as c_hardware from '../collections/hardware.js'
 import * as c_irrigation from '../collections/irrigation.js'
 import * as c_potting from '../collections/potting.js'
+import * as c_stokehold from '../collections/stokehold.js'
 import * as c_tillage from '../collections/tillage.js'
 import * as c_workshop from '../collections/workshop.js'
 export default {
@@ -17,6 +18,7 @@ export default {
   'hardware':c_hardware,
   'irrigation':c_irrigation,
   'potting':c_potting,
+  'stokehold':c_stokehold,
   'tillage':c_tillage,
   'workshop':c_workshop,
 }

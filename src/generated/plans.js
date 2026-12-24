@@ -11,14 +11,20 @@ import * as c_handcraft from '../collections/handcraft-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
+import * as c_luggage from '../collections/luggage-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
+import * as c_pastime from '../collections/pastime-plans.js'
 import * as c_platform from '../collections/platform-plans.js'
 import * as c_pottery from '../collections/pottery-plans.js'
 import * as c_potting from '../collections/potting-plans.js'
 import * as c_preserve from '../collections/preserve-plans.js'
 import * as c_quay from '../collections/quay-plans.js'
+import * as c_seafaring from '../collections/seafaring-plans.js'
+import * as c_service from '../collections/service-plans.js'
+import * as c_stokehold from '../collections/stokehold-plans.js'
 import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
+import * as c_toilette from '../collections/toilette-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
   'cafe':c_cafe,
@@ -32,13 +38,19 @@ export default {
   'hardware':c_hardware,
   'irrigation':c_irrigation,
   'laundry':c_laundry,
+  'luggage':c_luggage,
   'packing':c_packing,
+  'pastime':c_pastime,
   'platform':c_platform,
   'pottery':c_pottery,
   'potting':c_potting,
   'preserve':c_preserve,
   'quay':c_quay,
+  'seafaring':c_seafaring,
+  'service':c_service,
+  'stokehold':c_stokehold,
   'streettrade':c_streettrade,
   'tillage':c_tillage,
+  'toilette':c_toilette,
   'workshop':c_workshop,
 }

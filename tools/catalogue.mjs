@@ -34,6 +34,7 @@ const headings={
   enamel:'Enamelware',cellar:'Cellar and harvest',workshop:'Measuring and woodworking',
   preserve:'Preserving and storing food',laundry:'Laundry and ironing',potting:'Pots and propagation',
   irrigation:'Watering and spraying',carrying:'Carrying and transport',cookware:'Cookware',
+  luggage:'Travelling luggage',pastime:'Reading, games and music',toilette:'Clothing, linen and toilet',seafaring:'Boat, bridge and deck gear',stokehold:'Boiler and engine room gear',service:'Office, table and pantry',
   packing:'Sacks, bales and packing',yardcare:'Yard care',waterworks:'Water supply',cafe:'Café terrace',
   joinery:'Joinery',maintenance:'Maintenance and repair',roadwork:'Roadwork',streettrade:'Street trade',
   cyclekit:'Cycle kit',storage:'Storage',cleaning:'Cleaning',orchard:'Orchard',fieldmeal:'Meals in the field',
