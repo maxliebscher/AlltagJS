@@ -87,10 +87,12 @@ const emitters={
   },
   handDray(w,b,m) {
     const [x0,x1]=m.bed,F=m.floor,W=m.width/2,R=m.radius
+    w.rig='wheels'
     for (const s of signs) {
       cartWheel(w,'wheel.'+s,[0,R,s*m.track],R,{out:s,spokes:12,nave:.095,tip:.028,key:s*9+20})
       linch(w,'wheel.'+s,[0,R,s*m.track],s,.095)
     }
+    w.rig='fixed'
     plank(w,'axle',[0,R,-m.track+.09],[0,R,m.track-.09],[.085,.075],{side:[1,0,0],color:tone(w,3,oak)})
     // The shafts are the side timbers of the bed and curve up to the hands.
     const line=x=>[x,F-.055+.30*smooth(x1-.05,m.grip+.2,x),mix(W-.035,.30,smooth(x1-.2,m.grip,x))]
@@ -102,10 +104,12 @@ const emitters={
     }
     const rung=(id,x,d=0,k=.02)=>{const p=line(x);plank(w,id,[x,p[1]+d,-p[2]-k],[x,p[1]+d,p[2]+k],[.042,.034],{side:[1,0,0],color:tone(w,x*10+11,oak)})}
     rung('bar.grip',m.grip-.24);if (!far(w)) {rung('bar.mid',m.prop);rung('bar.rear',x0+.05);rung('bar.front',x1-.05)}
-    // Prop leg pinned under the shafts.
+    // Prop leg pinned under the shafts. Hitched, it swings up below the bed.
+    w.rig='prop'
     for (const s of far(w)?[0]:signs) plank(w,'prop.'+s,[m.prop+.01,.012,s*.05],[m.prop,line(m.prop)[1]-.01,s*(s?.24:0)],[.045,.036],{side:[1,0,0],color:tone(w,s+14,oak)})
     if (!far(w)) plank(w,'prop.foot',[m.prop+.01,.022,-.12],[m.prop+.01,.022,.12],[.060,.044],{side:[1,0,0],color:tone(w,17,oak)})
     else plank(w,'prop.foot',[m.prop,0,0],[m.prop,.04,0],[.05,.05],{side:[1,0,0],color:tone(w,17,oak),ends:false})
+    w.rig='fixed'
     const n=w.detail(7,3,1)
     for (let i=0;i<n;i++) {const p=mix(x0,x1,i/n)+.002,q=mix(x0,x1,(i+1)/n)-.002;plank(w,'floor.'+i,[(p+q)/2,F-.010,-W],[(p+q)/2,F-.010,W],[q-p,.020],{side:[1,0,0],color:tone(w,i+20,elm),wear:.35})}
     for (const s of signs) {

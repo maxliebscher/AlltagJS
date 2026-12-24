@@ -36,6 +36,7 @@ import * as c_stokehold from '../collections/stokehold-plans.js'
 import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
 import * as c_toilette from '../collections/toilette-plans.js'
+import * as c_traffic from '../collections/traffic-plans.js'
 import * as c_travel from '../collections/travel-plans.js'
 import * as c_watercraft from '../collections/watercraft-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
@@ -76,6 +77,7 @@ export default {
   'streettrade':c_streettrade,
   'tillage':c_tillage,
   'toilette':c_toilette,
+  'traffic':c_traffic,
   'travel':c_travel,
   'watercraft':c_watercraft,
   'workshop':c_workshop,

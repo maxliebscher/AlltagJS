@@ -37,6 +37,7 @@ export default {
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
   'toilette':()=>import('../collections/toilette.js'),
+  'traffic':()=>import('../collections/traffic.js'),
   'travel':()=>import('../collections/travel.js'),
   'watercraft':()=>import('../collections/watercraft.js'),
   'workshop':()=>import('../collections/workshop.js'),

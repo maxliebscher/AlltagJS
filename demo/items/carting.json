@@ -11,7 +11,7 @@
   },
   "handDray": {
     "name": "Two-wheeled handcart",
-    "use": "A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks.",
+    "use": "A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks. Hitched folds the prop away and roll turns the wheels.",
     "view": [0.62, 0.34, 0.7]
   },
   "drayCart": {
