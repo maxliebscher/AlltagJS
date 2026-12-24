@@ -135,6 +135,8 @@ export default {
   "woodenBarrow": {"name":"Plank wheelbarrow","use":"A board-sided barrow with a spoked, iron-tyred wheel. Lift tilts it about the axle, roll turns the wheel.","view":[0.6,0.5,0.62]},
   "dungCart": {"name":"Tip cart","use":"A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set. Hitched folds the prop away for the road.","view":[0.72,0.4,0.57]},
   "swingPlough": {"name":"Wheeled beam plough","use":"A wooden beam with share, mouldboard and coulter rides on a two-wheeled fore-carriage.","view":[-0.8,0.42,0.45]},
+  "plankPlough": {"name":"Village plough with a plank mouldboard","use":"Straight oak plank, forged share and coulter on a two-wheeled fore-carriage, as in the 18th century.","view":[-0.8,0.42,0.45]},
+  "pegHarrow": {"name":"Peg harrow","use":"Triangular frame with wooden pegs, drawn by its point.","view":[0.5,0.6,0.62]},
   "tineHarrow": {"name":"Tine harrow","use":"Twenty forged tines in a timber frame with a drag chain. Stand leans it against a wall.","view":[0.45,0.6,0.66]},
   "dungFork": {"name":"Dung fork","use":"Four forged tines on an ash handle. Stand leans it against a wall.","view":[0.65,0.62,0.45]},
   "hayRake": {"name":"Wooden hay rake","use":"A wide head with wooden teeth on a split-bow handle. Stand leans it against a wall.","view":[0.65,0.55,-0.52]},
