@@ -273,6 +273,7 @@ export default {
   "lawnAerator": {"name":"Hollow-tine lawn aerator","use":"Tread bar with four hollow coring tines and a two-handed steel handle, stepped into turf to pull plugs. Laid flat, no controls.","view":[0.55,0.62,-0.56]},
   "gardenRoller": {"name":"Garden roller","use":"Lift the tubular handle to pushing height. The drum rolls away beneath a fixed scraper.","view":[0.66,0.4,0.64]},
   "openCab": {"name":"Open horse cab","use":"A light four-wheeled cab for two with a raised box for the coachman. The leather hood opens like a fan.","view":[0.72,0.3,0.63]},
+  "closedCab": {"name":"Closed horse cab","use":"A panelled cab for two with a glazed door on either side. One horse goes between the shafts.","view":[0.72,0.25,0.65]},
   "suitcase": {"name":"Leather suitcase","use":"A strapped case with stitched corners, brass locks and the labels of past journeys.","view":[0.45,0.35,0.82]},
   "hatBox": {"name":"Hat box","use":"A round box for one large hat. The strap over the lid ends in a soft handle.","view":[0.45,0.45,0.77]},
   "gladstoneBag": {"name":"Gladstone bag","use":"Soft leather sides close under a stiff brass jaw. Two handles meet above the lock.","view":[0.5,0.35,0.79]},

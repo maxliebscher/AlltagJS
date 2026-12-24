@@ -23,22 +23,71 @@ function pouch(w,id,name,color,rows,{e=.32,n=w.detail(44,28,18),...o}={}) {
   }
 }
 
+const steels=w=>(id,points,r,o={})=>w.sweep(id,'steel',iron,points,r,{n:w.detail(8,6,4),...o})
+/** Wheels, axles, springs, mudguards and steps shared by the four-wheeled cabs. */
+function undercarriage(w,b,m,trim) {
+  const [zr,zf]=m.axles,steel=steels(w)
+  for (const [rig,R,z] of [['rear',m.rear,zr],['front',m.front,zf]]) {
+    w.rig=rig
+    for (const s of signs) wheel(w,rig+'.wheel.'+s,[s*m.track,0,0],R,{width:.045,spokes:rig==='rear'?14:12,key:R*100+s,hub:.10,color:trim})
+    w.rig='fixed'
+    b.rod(rig+'.axle','steel',[-m.track+.06,R,z],[m.track-.06,R,z],.021,{color:iron})
+    // Pairs of leaf springs, open towards each other.
+    for (const s of signs) for (const q of signs) for (let i=0;i<w.detail(3,2,1);i++) {
+      const l=.34-i*.07,h=.085,y0=R+.115
+      steel(rig+'.spring.'+s+'.'+q+'.'+i,path(w.detail(10,6,3),t=>{const x=2*t-1;return [s*.43,y0+q*(h*(1-x*x*(l/.34)**2)-.012*i),z+x*l]}),[.024,.005],{normal:[1,0,0]})
+    }
+  }
+  steel('perch',curve([[0,.60,zr],[0,.44,-.35],[0,.40,.1],[0,.47,.50],[0,.58,zf]],w.detail(18,10,5)),[.026,.030])
+  for (const s of signs) {
+    // Mudguard over the rear wheel and a step before the entrance.
+    w.sweep('guard.'+s,'cloth',black,curve([[s*m.track,.74,-1.345],[s*m.track,.92,-1.23],[s*m.track,1.06,-1.04],[s*m.track,1.12,-.78],[s*m.track,1.05,-.50],[s*m.track,.80,-.27],[s*m.track,.50,-.12],[s*m.track,.40,.02],[s*m.track,.40,.20]],w.detail(30,18,9)),[.085,.007],{normal:[1,0,0],n:w.detail(8,6,4)})
+    steel('guard.stay.'+s,[[s*.48,.88,-.80],[s*.60,1.08,-.80],[s*m.track,1.118,-.80]],.009)
+    block(w,'step.'+s,'steel',iron,[[m.step[1]-.014,.075,.12,s*(m.step[0]-.01),m.step[2]],[m.step[1],.075,.12,s*(m.step[0]-.01),m.step[2]]],{cut:.012})
+    steel('step.bar.'+s,[[s*.42,.45,.06],[s*.56,.40,.06],[s*.66,m.step[1]-.01,.06]],.010)
+  }
+}
+/** Coachman's seat with lamps and footboard, and the shafts for one horse. */
+function coachBox(w,b,m,paint) {
+  const zf=m.axles[1],steel=steels(w)
+  // Coachman's box on irons with a sloping footboard.
+  block(w,'box.boot','paint',paint,[[.56,.36,.24,0,.76],[.60,.40,.27,0,.76],[m.box-.115,.40,.25,0,.74]],{cut:.03,wear:.12})
+  block(w,'box.seat','cloth',black,[[m.box-.112,.42,.23,0,.73],[m.box-.03,.44,.25,0,.73],[m.box-.006,.42,.23,0,.73],[m.box,.36,.17,0,.73]],{cut:.03,wear:.3})
+  steel('box.rail',curve([[-.42,m.box-.06,.90],[-.43,m.box+.10,.62],[-.40,m.box+.15,.49],[0,m.box+.16,.47],[.40,m.box+.15,.49],[.43,m.box+.10,.62],[.42,m.box-.06,.90]],w.detail(26,14,8)),.011)
+  beam(w,'footboard',[0,.655,1.00],[0,.70,1.26],[.78,.024],{side:[1,0,0],color:tone(w,24,oak),key:24,cut:.004})
+  w.skin('dashboard','cloth',black,2,w.detail(8,5,3),(u,v)=>[mix(-.39,.39,u)*(1-.08*v*v),mix(.70,1.02,v),1.26+.11*v**1.5,u*2.8,v*1.2,1])
+  steel('dashboard.rim',[[-.39,.70,1.262],[-.385,.86,1.30],[-.36,1.02,1.37],[.36,1.02,1.37],[.385,.86,1.30],[.39,.70,1.262]],.010)
+  for (const s of signs) {
+    steel('foot.iron.'+s,curve([[s*.34,.60,.84],[s*.35,.60,1.06],[s*.36,.68,1.28]],6),[.018,.010])
+    // Carriage lamps with bevelled panes.
+    const lx=s*.50,lz=.62,ly=.98
+    steel('lamp.arm.'+s,[[s*.39,.93,.66],[lx,.93,lz],[lx,.97,lz]],.009)
+    block(w,'lamp.'+s,'paint',black,[[ly-.02,.045,.045,lx,lz],[ly,.056,.056,lx,lz],[ly+.015,.056,.056,lx,lz]],{cut:.004})
+    block(w,'lamp.pane.'+s,'window',0xe8dcb0,[[ly+.015,.047,.047,lx,lz],[ly+.145,.052,.052,lx,lz]],{cut:.004,wear:0,dirt:.1})
+    for (const p of signs) for (const q of signs) b.rod('lamp.post.'+s+'.'+p+'.'+q,'brass',[lx+p*.049,ly+.01,lz+q*.049],[lx+p*.054,ly+.15,lz+q*.054],.006,{color:brass,n:w.detail(8,6,4)})
+    block(w,'lamp.roof.'+s,'paint',black,[[ly+.145,.062,.062,lx,lz],[ly+.16,.062,.062,lx,lz],[ly+.20,.026,.026,lx,lz],[ly+.235,.022,.022,lx,lz],[ly+.24,.032,.032,lx,lz],[ly+.25,.032,.032,lx,lz]],{cut:.004})
+  }
+  // Shafts are hung on the front axle and rise to the level of a saddle.
+  b.rod('splinter','wood',[-.46,.60,1.20],[.46,.60,1.20],.028,{color:tone(w,30,oak)})
+  for (const s of signs) {
+    steel('hound.'+s,[[s*.30,m.front+.03,zf],[s*.34,.50,1.04],[s*.36,.60,1.20]],[.022,.014])
+    w.sweep('shaft.'+s,'wood',tone(w,31,cane),curve([[s*.38,.60,1.18],[s*.39,.70,1.55],[s*.37,.94,2.05],[s*.33,1.06,2.60],[s*.27,1.10,m.shaft]],w.detail(26,14,7)),t=>mix(.027,.019,t),{n:w.detail(10,7,5)})
+    steel('tug.'+s,path(w.detail(10,6,4),t=>[s*(.347+.034*cos(TAU*t)),1.045+.034*sin(TAU*t),2.45]),.006)
+    turned(w,'tip.'+s,'brass',brass,[[0,-.05],[.022,-.045],[.024,-.01],[.012,.006],[0,.008]],{at:[s*.27,1.10,m.shaft],axis:'z',n:w.detail(14,10,6)})
+  }
+}
+/** Buttoned seat for two against the rear wall. */
+function cushions(w,m,cloth,{back=-1.075,half=.445}={}) {
+  // Buttoned cushions, one below and one behind.
+  const button=(u,v,a,c)=>w.lod==='near'?.013*abs(sin(u*Math.PI*a))**.5*abs(sin(v*Math.PI*c))**.5:0
+  w.skin('seat','cloth',cloth,w.detail(56,20,10),w.detail(28,12,6),(u,v)=>{const x=mix(-half,half,u),e=Math.min(1,Math.min(u,1-u)*14,Math.min(v,1-v)*9)**.5;return [x,m.seat-.085+.072*e+button(u,v,7,3),mix(-.42,-.96,v),x/.28,v*1.9,.82+.18*e]},{dirt:0})
+  w.skin('seat.back','cloth',cloth,w.detail(56,20,10),w.detail(28,12,6),(u,v)=>{const x=mix(-half,half,u),e=Math.min(1,Math.min(u,1-u)*14,Math.min(v,1-v)*9)**.5;return [x,mix(m.seat-.03,1.10,v),back-.05*v+.085*e+button(u,v,7,2),x/.28,v*1.2,.82+.18*e]},{dirt:0})
+}
+
 const emitters={
   openCab(w,b,m) {
-    const [zr,zf]=m.axles,paint=tone(w,3,[0x2b3a33,0x3a2126,0x27303f]),trim=tone(w,5,[0x6f1f1c,0x7a5a22,0x35543f]),cloth=tone(w,7,[0x5a4a33,0x4a2a2a,0x3d4436])
-    const steel=(id,points,r,o={})=>w.sweep(id,'steel',iron,points,r,{n:w.detail(8,6,4),...o})
-    for (const [rig,R,z] of [['rear',m.rear,zr],['front',m.front,zf]]) {
-      w.rig=rig
-      for (const s of signs) wheel(w,rig+'.wheel.'+s,[s*m.track,0,0],R,{width:.045,spokes:rig==='rear'?14:12,key:R*100+s,hub:.10,color:trim})
-      w.rig='fixed'
-      b.rod(rig+'.axle','steel',[-m.track+.06,R,z],[m.track-.06,R,z],.021,{color:iron})
-      // Pairs of leaf springs, open towards each other.
-      for (const s of signs) for (const q of signs) for (let i=0;i<w.detail(3,2,1);i++) {
-        const l=.34-i*.07,h=.085,y0=R+.115
-        steel(rig+'.spring.'+s+'.'+q+'.'+i,path(w.detail(10,6,3),t=>{const x=2*t-1;return [s*.43,y0+q*(h*(1-x*x*(l/.34)**2)-.012*i),z+x*l]}),[.024,.005],{normal:[1,0,0]})
-      }
-    }
-    steel('perch',curve([[0,.60,zr],[0,.44,-.35],[0,.40,.1],[0,.47,.50],[0,.58,zf]],w.detail(18,10,5)),[.026,.030])
+    const paint=tone(w,3,[0x2b3a33,0x3a2126,0x27303f]),trim=tone(w,5,[0x6f1f1c,0x7a5a22,0x35543f]),cloth=tone(w,7,[0x5a4a33,0x4a2a2a,0x3d4436])
+    undercarriage(w,b,m,trim)
     // Tub: a deep shell with a low entrance on either side.
     const X=.50,top=z=>mix(mix(1.05,.60,smooth(-.62,-.16,z)),.98,smooth(.12,.42,z))
     const low=z=>.40+.24*smooth(-.18,-.62,z)*0+.24*(1-smooth(-.66,-.26,z))+.10*smooth(.24,.46,z)
@@ -50,11 +99,6 @@ const emitters={
       const rim=path(nz,t=>{const z=mix(z0,z1,t);return [s*(X-.015)*(1-.05*smooth(-.6,-1.1,z)),top(z),z]})
       w.sweep('rim.'+s,'paint',trim,rim,[.022,.012],{normal:[1,0,0],n:w.detail(8,6,4)})
       w.sweep('line.'+s,'paint',trim,path(nz,t=>{const z=mix(z0+.03,z1-.03,t);return [s*(wide(z,.18)+.001),mix(low(z),top(z),.18),z]}),[.004,.007],{normal:[1,0,0],n:4,wear:0,dirt:0})
-      // Mudguard over the rear wheel and a step before the entrance.
-      w.sweep('guard.'+s,'cloth',black,curve([[s*m.track,.74,-1.345],[s*m.track,.92,-1.23],[s*m.track,1.06,-1.04],[s*m.track,1.12,-.78],[s*m.track,1.05,-.50],[s*m.track,.80,-.27],[s*m.track,.50,-.12],[s*m.track,.40,.02],[s*m.track,.40,.20]],w.detail(30,18,9)),[.085,.007],{normal:[1,0,0],n:w.detail(8,6,4)})
-      steel('guard.stay.'+s,[[s*.48,.88,-.80],[s*.60,1.08,-.80],[s*m.track,1.118,-.80]],.009)
-      block(w,'step.'+s,'steel',iron,[[m.step[1]-.014,.075,.12,s*(m.step[0]-.01),m.step[2]],[m.step[1],.075,.12,s*(m.step[0]-.01),m.step[2]]],{cut:.012})
-      steel('step.bar.'+s,[[s*.42,.45,.06],[s*.56,.40,.06],[s*.66,m.step[1]-.01,.06]],.010)
     }
     for (const [id,z,c,o] of [['back',z0,paint,0],['dash',z1,black,0]]) w.skin(id,'paint',c,w.detail(12,8,4),2,(u,v)=>{const y=mix(low(z),top(z),v),x=mix(-1,1,u)*wide(z,v);return [x,y,z+(id==='dash'?.05*v:-.03*v)*(1-o),x/.28,y/.28,1]},{reverse:id==='back'})
     w.skin('back.lining','cloth',cloth,w.detail(12,8,4),2,(u,v)=>{const y=mix(low(z0),top(z0),v),x=mix(-1,1,u)*(wide(z0,v)-.01);return [x,y,z0+.012-.03*v,x/.28,y/.28,.8]})
@@ -62,35 +106,8 @@ const emitters={
     w.skin('belly','paint',black,2,nz,(u,v)=>{const z=mix(z0,z1,v);return [mix(-1,1,u)*wide(z,0),low(z),z,u*3,z/.28,.8]},{reverse:true})
     b.box('floor','wood',[0,m.floor-.012,.02],[.86,.024,.46],{color:tone(w,20,oak)})
     b.box('seat.riser','cloth',[0,(.66+m.floor)/2,-.46],[.88,.68-m.floor+.02,.024],{color:cloth})
-    // Buttoned cushions, one below and one behind.
-    const button=(u,v,a,c)=>w.lod==='near'?.013*abs(sin(u*Math.PI*a))**.5*abs(sin(v*Math.PI*c))**.5:0
-    w.skin('seat','cloth',cloth,w.detail(56,20,10),w.detail(28,12,6),(u,v)=>{const x=mix(-.445,.445,u),e=Math.min(1,Math.min(u,1-u)*14,Math.min(v,1-v)*9)**.5;return [x,m.seat-.085+.072*e+button(u,v,7,3),mix(-.42,-.96,v),x/.28,v*1.9,.82+.18*e]},{dirt:0})
-    w.skin('seat.back','cloth',cloth,w.detail(56,20,10),w.detail(28,12,6),(u,v)=>{const x=mix(-.445,.445,u),e=Math.min(1,Math.min(u,1-u)*14,Math.min(v,1-v)*9)**.5;return [x,mix(m.seat-.03,1.10,v),-1.075-.05*v+.085*e+button(u,v,7,2),x/.28,v*1.2,.82+.18*e]},{dirt:0})
-    // Coachman's box on irons with a sloping footboard.
-    block(w,'box.boot','paint',paint,[[.56,.36,.24,0,.76],[.60,.40,.27,0,.76],[m.box-.115,.40,.25,0,.74]],{cut:.03,wear:.12})
-    block(w,'box.seat','cloth',black,[[m.box-.112,.42,.23,0,.73],[m.box-.03,.44,.25,0,.73],[m.box-.006,.42,.23,0,.73],[m.box,.36,.17,0,.73]],{cut:.03,wear:.3})
-    steel('box.rail',curve([[-.42,m.box-.06,.90],[-.43,m.box+.10,.62],[-.40,m.box+.15,.49],[0,m.box+.16,.47],[.40,m.box+.15,.49],[.43,m.box+.10,.62],[.42,m.box-.06,.90]],w.detail(26,14,8)),.011)
-    beam(w,'footboard',[0,.655,1.00],[0,.70,1.26],[.78,.024],{side:[1,0,0],color:tone(w,24,oak),key:24,cut:.004})
-    w.skin('dashboard','cloth',black,2,w.detail(8,5,3),(u,v)=>[mix(-.39,.39,u)*(1-.08*v*v),mix(.70,1.02,v),1.26+.11*v**1.5,u*2.8,v*1.2,1])
-    steel('dashboard.rim',[[-.39,.70,1.262],[-.385,.86,1.30],[-.36,1.02,1.37],[.36,1.02,1.37],[.385,.86,1.30],[.39,.70,1.262]],.010)
-    for (const s of signs) {
-      steel('foot.iron.'+s,curve([[s*.34,.60,.84],[s*.35,.60,1.06],[s*.36,.68,1.28]],6),[.018,.010])
-      // Carriage lamps with bevelled panes.
-      const lx=s*.50,lz=.62,ly=.98
-      steel('lamp.arm.'+s,[[s*.39,.93,.66],[lx,.93,lz],[lx,.97,lz]],.009)
-      block(w,'lamp.'+s,'paint',black,[[ly-.02,.045,.045,lx,lz],[ly,.056,.056,lx,lz],[ly+.015,.056,.056,lx,lz]],{cut:.004})
-      block(w,'lamp.pane.'+s,'window',0xe8dcb0,[[ly+.015,.047,.047,lx,lz],[ly+.145,.052,.052,lx,lz]],{cut:.004,wear:0,dirt:.1})
-      for (const p of signs) for (const q of signs) b.rod('lamp.post.'+s+'.'+p+'.'+q,'brass',[lx+p*.049,ly+.01,lz+q*.049],[lx+p*.054,ly+.15,lz+q*.054],.006,{color:brass,n:w.detail(8,6,4)})
-      block(w,'lamp.roof.'+s,'paint',black,[[ly+.145,.062,.062,lx,lz],[ly+.16,.062,.062,lx,lz],[ly+.20,.026,.026,lx,lz],[ly+.235,.022,.022,lx,lz],[ly+.24,.032,.032,lx,lz],[ly+.25,.032,.032,lx,lz]],{cut:.004})
-    }
-    // Shafts are hung on the front axle and rise to the level of a saddle.
-    b.rod('splinter','wood',[-.46,.60,1.20],[.46,.60,1.20],.028,{color:tone(w,30,oak)})
-    for (const s of signs) {
-      steel('hound.'+s,[[s*.30,m.front+.03,zf],[s*.34,.50,1.04],[s*.36,.60,1.20]],[.022,.014])
-      w.sweep('shaft.'+s,'wood',tone(w,31,cane),curve([[s*.38,.60,1.18],[s*.39,.70,1.55],[s*.37,.94,2.05],[s*.33,1.06,2.60],[s*.27,1.10,m.shaft]],w.detail(26,14,7)),t=>mix(.027,.019,t),{n:w.detail(10,7,5)})
-      steel('tug.'+s,path(w.detail(10,6,4),t=>[s*(.347+.034*cos(TAU*t)),1.045+.034*sin(TAU*t),2.45]),.006)
-      turned(w,'tip.'+s,'brass',brass,[[0,-.05],[.022,-.045],[.024,-.01],[.012,.006],[0,.008]],{at:[s*.27,1.10,m.shaft],axis:'z',n:w.detail(14,10,6)})
-    }
+    cushions(w,m,cloth)
+    coachBox(w,b,m,paint)
     // Hood: every shell turns about the same axle, so they nest when folded.
     const [f0,f1]=m.fold,nx=w.detail(40,24,14)
     for (let i=0;i<4;i++) {
@@ -110,6 +127,87 @@ const emitters={
       if (!i) for (const s of signs) turned(w,'hood.boss.'+s,'brass',brass,[[0,-.012],[.030,-.012],[.030,.006],[.016,.014],[0,.016]].map(([p,q])=>[p,q]),{at:[s*(H+.006),0,0],axis:'x',n:w.detail(20,14,8),reverse:false})
     }
     w.rig='fixed'
+  },
+  closedCab(w,b,m) {
+    const paint=tone(w,3,[0x1d2422,0x2a1a1d,0x1b2130]),trim=tone(w,5,[0x6f1f1c,0x7a5a22,0x35543f]),cloth=tone(w,7,[0x5a4a33,0x4a2a2a,0x3d4436])
+    undercarriage(w,b,m,trim)
+    const [z0,z1]=m.body,[d0,d1]=m.door,X=m.width,B=m.belt,T=m.roof,F=m.floor,r=.13
+    const low=z=>.40+.24*(1-smooth(z0+.02,d0+.02,z))+.34*smooth(d1-.02,z1,z)
+    // Half width: tucked in below the belt, a little narrower at the roof, round at the rear corners.
+    const wide=(z,y)=>{
+      const t=Math.min(1,Math.max(0,(y-.40)/(B-.40))),c=Math.max(0,z0+r-z)
+      return X-.07*(1-t)**2-.03*Math.max(0,y-B)/(T-B)-r+Math.sqrt(Math.max(0,r*r-c*c))
+    }
+    const wall=(id,za,zb,ya,yb,s,{at=[0,0,0],name='paint',color=paint,inset=0,n=Math.max(1,Math.round((zb-za)*w.detail(22,12,6))),flip=false}={})=>
+      w.skin(id,name,color,n,w.detail(6,3,2),(u,v)=>{
+        const z=mix(za,zb,za<z0+r?u**1.7:u),y=mix(typeof ya==='function'?ya(z):ya,yb,v)
+        return [s*(wide(z,y)-inset)-at[0],y-at[1],z-at[2],z/.28,y/.28,name==='cloth'?.8:1]
+      },{reverse:(s>0)!==flip,wear:.10,dirt:name==='cloth'?0:undefined})
+    const line=(id,points,q=[.007,.004],color=trim)=>w.sweep(id,'paint',color,points,q,{normal:[0,1,0],n:w.detail(6,4,4),wear:.05,dirt:0})
+    for (const s of signs) {
+      wall('rear.'+s,z0,d0,low,T,s)
+      wall('front.'+s,d1,z1,low,T,s)
+      wall('head.'+s,d0,d1,T-.075,T,s)
+      for (const [id,a,c,y] of [['rear',z0+.03,d0,low],['front',d1,z1-.02,low],['head',d0,d1,T-.075]]) wall('lining.'+id+'.'+s,a,c,y,T-.01,s,{name:'cloth',color:cloth,inset:.028,flip:true})
+      w.sweep('head.stop.'+s,'paint',black,[d0-.01,d1+.01].map(z=>[s*(wide(z,T-.09)-.036),T-.09,z]),[.016,.032],{normal:[1,0,0],n:w.detail(6,4,4)})
+      line('belt.rear.'+s,path(w.detail(16,10,5),t=>{const z=mix(z0,d0,t**2);return [s*(wide(z,B)+.002),B,z]}))
+      line('belt.front.'+s,path(3,t=>{const z=mix(d1,z1,t);return [s*(wide(z,B)+.002),B,z]}))
+      line('sill.'+s,path(w.detail(28,16,8),t=>{const z=mix(z0+.02,z1,t),y=low(z)+.03;return [s*(wide(z,y)+.001),y,z]}),[.012,.006])
+      // The door turns on its front post; the far one stays shut.
+      const open=s>0,at=open?[X,F,d1]:[0,0,0],o={at},p=(z,y,k=0)=>[s*(wide(z,y)+k)-at[0],y-at[1],z-at[2]],id='door.'+s
+      w.rig=open?'door':'fixed'
+      const a=d0+.006,c=d1-.006,g=B+.05,h=T-.085,ya=z=>low(z)+.006
+      wall(id+'.panel',a,c,ya,g,s,o)
+      wall(id+'.back',a,c,ya,g,s,{...o,name:'cloth',color:cloth,inset:.030,flip:true})
+      wall(id+'.top',a,c,h-.05,h,s,o)
+      for (const [k,u0,u1] of [['lock',a,a+.05],['hinge',c-.05,c]]) wall(id+'.stile.'+k,u0,u1,g,h,s,o)
+      for (const [k,q,y0,y1] of [['in.lock',a,F+.02,h],['in.hinge',c,F+.02,h]]) w.sweep(id+'.'+k,'paint',black,[p(q,y0,-.015),p(q,y1,-.015)],[.016,.012],{normal:[1,0,0],n:w.detail(6,4,4)})
+      w.skin(id+'.glass','window',0xaebcbb,1,1,(u,v)=>{const z=mix(a+.045,c-.045,u),y=mix(g-.01,h-.045,v);return [...p(z,y,-.014),u,v,1]},{reverse:open,wear:0,dirt:.1})
+      // Mouldings round the panel and the pane, handle and strap.
+      const ring=(k,z2,z3,y2,y3,q,color)=>w.sweep(id+'.'+k,'paint',color,[p(z2,y2,.002),p(z3,y2,.002),p(z3,y3,.002),p(z2,y3,.002),p(z2,y2,.002)],q,{normal:[1,0,0],n:w.detail(6,4,4),wear:.05,dirt:0})
+      ring('frame',a+.045,c-.045,g,h-.05,[.008,.010],black)
+      ring('field',a+.05,c-.05,.60,B-.05,[.003,.005],trim)
+      line(id+'.belt',[p(a,B,.002),p((a+c)/2,B,.002),p(c,B,.002)])
+      w.sweep(id+'.handle','brass',brass,[p(a+.045,B-.075,.004),p(a+.045,B-.075,.034),p(a+.085,B-.075,.036),p(a+.145,B-.075,.034)],[.008,.006],{n:w.detail(8,6,4)})
+      for (const y of [.66,B-.14]) w.sweep(id+'.hinge.'+y,'steel',iron,[p(c,y-.03,.008),p(c,y+.03,.008)],.010,{n:w.detail(8,6,4)})
+      w.rig='fixed'
+    }
+    line('belt.back',[-1,0,1].map(k=>[k*(wide(z0,B)+.01),B,z0-.002]))
+    // Rear wall with a small round light, front wall with a wide pane behind the box.
+    const flat=y=>wide(z0,y),nb=w.detail(10,6,3)
+    w.skin('back','paint',paint,nb,w.detail(6,3,2),(u,v)=>{const y=mix(low(z0),T,v);return [mix(-1,1,u)*flat(y),y,z0,u*3,y/.28,1]},{reverse:true,wear:.1})
+    w.skin('back.lining','cloth',cloth,nb,2,(u,v)=>{const y=mix(low(z0),T-.01,v);return [mix(-1,1,u)*(wide(z0+.028,y)-.02),y,z0+.028,u*3,y/.28,.8]},{dirt:0})
+    turned(w,'back.light','window',0x9fb0b0,[[.12,-.004],[0,-.004]].map(([q,z])=>[q,z]),{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0})
+    turned(w,'back.ring','paint',trim,[[.112,-.012],[.132,-.012],[.132,.002]],{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0,dirt:0,reverse:true})
+    const wx=.35,wy=[B+.05,T-.12],full=y=>wide(z1,y)
+    for (const [side,z,name,color,flip] of [['out',z1,'paint',paint,false],['in',z1-.026,'cloth',cloth,true]]) {
+      const plate=(id,f)=>w.skin('front.'+side+'.'+id,name,color,w.detail(6,4,2),2,(u,v)=>{const [x,y]=f(u,v);return [x,y,z,x/.28,y/.28,name==='cloth'?.8:1]},{reverse:flip,wear:.1,dirt:0})
+      plate('low',(u,v)=>{const y=mix(low(z1),wy[0],v);return [mix(-1,1,u)*full(y),y]})
+      plate('high',(u,v)=>{const y=mix(wy[1],T,v);return [mix(-1,1,u)*full(y),y]})
+      for (const s of signs) plate('post.'+s,(u,v)=>{const y=mix(wy[0],wy[1],v),e=full(y);return [s>0?mix(wx,e,u):mix(-e,-wx,u),y]})
+    }
+    w.skin('front.glass','window',0xaebcbb,1,1,(u,v)=>[mix(-wx,wx,u),mix(wy[0],wy[1],v),z1-.013,u,v,1],{wear:0,dirt:.1})
+    w.sweep('front.frame','paint',black,[[-wx,wy[0],z1],[wx,wy[0],z1],[wx,wy[1],z1],[-wx,wy[1],z1],[-wx,wy[0],z1]],[.010,.010],{normal:[0,0,1],n:w.detail(6,4,4)})
+    beam(w,'front.bar',[0,wy[0],z1-.01],[0,wy[1],z1-.01],[.018,.022],{side:[1,0,0],name:'paint',color:black,rough:0,cut:.003})
+    // Leather roof with a gutter moulding all round.
+    const over=.030,edge=u=>{
+      // Clockwise plan of the body from the front left corner round the rear.
+      const k=Math.min(u*4,3.99999),f=k%1,q=[mix(z1,z0+r,f),0,mix(z0+r,z1,f)]
+      if (k<1) return [-(wide(q[0],T)+over),q[0]+(f===0?over:0)]
+      if (k<3) {const a=(k-1)/2*Math.PI,c=wide(z1,T)-r;return [-(c*cos(a)+(r+over)*Math.sign(cos(a))*abs(cos(a))**.35),z0+r-(r+over)*sin(a)**.35]}
+      return [wide(q[2],T)+over,q[2]+(k>=3.999?over:0)]
+    }
+    const nr=w.detail(64,40,24),ze=(z0+z1)/2
+    w.skin('roof','cloth',black,nr,w.detail(8,5,3),(u,v)=>{const [x,z]=edge(u);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z,v),x*v/.28,z*v/.28,1]},{centre:true,reverse:true,wear:.15})
+    w.skin('roof.front','cloth',black,w.detail(16,10,6),w.detail(8,5,3),(u,v)=>{const x=mix(-1,1,u)*(wide(z1,T)+over);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z1+over,v),x*v/.28,v,1]},{centre:true,wear:.15})
+    w.sweep('gutter','paint',black,path(nr,t=>{const [x,z]=edge(Math.min(t,.9999));return [x,T+.004,z]}),[.012,.016],{n:w.detail(8,6,4)})
+    w.sweep('gutter.front','paint',black,[[-(wide(z1,T)+over),T+.004,z1+over],[wide(z1,T)+over,T+.004,z1+over]],[.012,.016],{n:w.detail(8,6,4)})
+    w.skin('ceiling','cloth',cloth,2,2,(u,v)=>[mix(-1,1,u)*(X-.06),T-.012,mix(z0+.04,z1-.02,v),u*3,v*5,.8],{dirt:0})
+    w.skin('belly','paint',black,2,w.detail(30,18,9),(u,v)=>{const z=mix(z0,z1,v),y=low(z);return [mix(-1,1,u)*wide(z,y),y,z,u*3,z/.28,.8]},{reverse:true})
+    b.box('floor','wood',[0,F-.012,-.12],[.84,.024,.62],{color:tone(w,20,oak)})
+    b.box('seat.riser','cloth',[0,(.70+F)/2,-.46],[.86,.70-F,.024],{color:cloth})
+    cushions(w,m,cloth,{back:-1.02,half:.425})
+    coachBox(w,b,m,paint)
   },
   suitcase(w,b,m) {
     const [L,H,B]=m.body,skin=tone(w,1,hide),d=B/2,n=w.detail(44,28,18)

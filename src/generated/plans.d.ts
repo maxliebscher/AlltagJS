@@ -273,6 +273,7 @@ export interface CollectionSpecs {
   lawnAerator: ['garden', {}, {tine: [number, number, number], tinePitch: number, tipZ: number, bar: [number, number, number], barZ: number, handle: [number, number], gripRadius: number, handleZ: number}]
   gardenRoller: ['garden', {roll: number, handle: number}, {radius: number, width: number, axle: [number, number, number], arm: number, gripRadius: number, gripZ: number, lift: number, mass: number}]
   openCab: ['street', {roll: number, hood: number}, {rear: number, front: number, axles: [number, number], track: number, seat: number, box: number, floor: number, hinge: [number, number, number], bow: number, fold: [number, number], spread: number, shaft: number, step: [number, number, number]}]
+  closedCab: ['street', {roll: number, open: number}, {rear: number, front: number, axles: [number, number], track: number, seat: number, box: number, floor: number, body: [number, number], door: [number, number], width: number, belt: number, roof: number, shaft: number, step: [number, number, number]}]
   suitcase: ['street', {}, {body: [number, number, number], handle: number}]
   hatBox: ['street', {}, {radius: number, lid: number, handle: number}]
   gladstoneBag: ['street', {}, {frame: number, handle: number}]
