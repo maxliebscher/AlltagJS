@@ -12,6 +12,7 @@ export interface CollectionSpecs {
   marbleBench: ['market', {}, {seat: number, slab: number, supportX: number}]
   fieldGun: ['garden', {}, {wheel: number, track: number, trunnion: [number, number], barrel: [number, number], lift: number, bore: number, trail: number}]
   shotPile: ['garden', {}, {rows: number, radius: number, half: number, rim: number}]
+  gabion: ['garden', {}, {radius: number, height: number, stake: number, stakes: number}]
   budgeBarrel: ['garden', {}, {radius: number, height: number, neck: number}]
   fireBasket: ['garden', {}, {foot: number, post: number, rim: number, radius: number}]
   mountingBlock: ['garden', {}, {steps: number, rise: number, going: number, depth: number}]

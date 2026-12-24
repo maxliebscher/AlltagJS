@@ -68,6 +68,23 @@ const emitters={
       b.ball('shot.'+j+'.'+i+'.'+k,'clay',[(i-c)*p,base+r+j*r*sqrt(2),(k-c)*p],r,{color:f<.3?0x4d4038:f<.65?0x3b3a39:0x474341,n:w.detail(14,9,6)})
     }
   },
+  gabion(w,b,m) {
+    const {radius:R,height:H,stakes:N}=m,rods=[0x7d6446,0x6b543a,0x8c7353,0x5f4b35]
+    for (let i=0;i<N;i++) { const a=i/N*TAU,h=i%3?m.stake-.02-.09*rnd(w.seed,i):m.stake;pole(w,'stake.'+i,[R*cos(a),0,R*sin(a)],[R*cos(a),h,R*sin(a)],[.017,.013],{color:tone(w,i,rods),key:i,bow:0,n:w.detail(7,5,4),steps:1}) }
+    // Rods pass before one stake and behind the next, the row above the other way round.
+    if (w.lod==='far') {
+      w.skin('weave','wood',rods[0],N*2,10,(u,v,i,j)=>{const a=u*TAU,r=R+(j%2?.020:.004);return [r*cos(a),.01+v*(H-.02),-r*sin(a),u*9,v*4,(j%2?.95:.45)+.12*rnd(w.seed,i%(N*2)+j*31)]},{seam:true,wear:0,dirt:.15})
+      for (const y of [.05,H-.06]) w.sweep('hoop.'+y,'wood',rods[1],path(N*2,(t)=>[(R+.022)*cos(t*TAU),y,(R+.022)*sin(t*TAU)]),.011,{closed:true,n:4,wear:0})
+    } else {
+      const rows=w.detail(36,20,1),p=(H-.03)/rows
+      for (let j=0;j<rows;j++) {
+        const k=rnd(w.seed,j+60),y=.02+j*p
+        w.sweep('rod.'+j,'wood',tone(w,j+20,rods),path(N*w.detail(4,2,2),t=>{const a=t*TAU,q=R+w.detail(.022,.012,.012)*cos(a*N/2+j*PI);return [q*cos(a),y+.004*sin(a*3+k*9),q*sin(a)]}),p*mix(.50,.60,k),{closed:true,n:w.detail(6,4,4),wear:0,dirt:.1})
+      }
+      w.skin('fill.side','earth',0x4a3b29,N,1,(u,v)=>[(R-.03)*cos(u*TAU),v*(H-.02),-(R-.03)*sin(u*TAU),u*9,v*3,.5],{seam:true,wear:0,dirt:0})
+    }
+    w.skin('fill','earth',0x6a563b,w.detail(24,16,10),w.detail(6,4,2),(u,v)=>{const r=(R-.015)*v,n=rnd(w.seed,Math.round(u%1*8)+Math.round(v*4)*11);return [r*cos(u*TAU),H-.04+.055*(1-v*v)+.02*n*v*(1-v)*4,-r*sin(u*TAU),r*cos(u*TAU)/.28,r*sin(u*TAU)/.28,.75+.4*n]},{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+  },
   budgeBarrel(w,b,m) {
     const R=m.radius,H=m.height
     const bulge=y=>{const t=(y-H/2)/(H/2);return R*(1-.17*t*t)},N=w.detail(20,14,12)
@@ -92,7 +109,7 @@ const emitters={
     for (const [k,t] of [.32,.66,.97].entries()) hoop(w,'hoop.'+k,[0,prof(t)[1],0],prof(t)[0]+.006,.008)
     // Charred billets stand in the ash, the longest set the full height.
     for (let i=0,N=w.detail(9,7,5);i<N;i++) { const a=i/N*TAU+rnd(w.seed,i),q=R*(.30+.35*(i%2)),h=i?T-.02+.06*rnd(w.seed,i+9):T+.068;pole(w,'billet.'+i,[q*.6*cos(a),P+.07,q*.6*sin(a)],[q*cos(a+.5),h,q*sin(a+.5)],[.030,.024],{color:i%3?char[i%3]:bark[0],key:i+40,steps:w.detail(4,3,1),bow:.01}) }
-    w.skin('ash','earth',0x3a3632,w.detail(18,12,8),2,(u,v)=>[R*.86*v*cos(u*TAU),P+.12+.03*(1-v),-R*.86*v*sin(u*TAU),u,v,.8],{seam:true,centre:true,wear:0,dirt:0})
+    w.skin('ash','earth',0x3a3632,w.detail(18,12,8),2,(u,v)=>[R*.86*v*cos(u*TAU),P+.12+.03*(1-v),-R*.86*v*sin(u*TAU),u,v,.8],{seam:true,centre:true,reverse:true,wear:0,dirt:0})
   },
   mountingBlock(w,b,m) {
     const X0=m.steps*m.going/2,D=m.depth

@@ -7,6 +7,8 @@ export const specs = {
   fieldGun: {family:'garden',size:[1.62,1.32,3.978],measures:{wheel:.66,track:.67,trunnion:[.99,.10],barrel:[-1.02,1.42],lift:.045,bore:.046,trail:-2.36}},
   // Iron shot stacked four by four in a timber tray.
   shotPile: {family:'garden',size:[.622,.365,.621],measures:{rows:4,radius:.052,half:.31,rim:.10}},
+  // Bottomless wicker basket filled with earth, the breastwork of a battery.
+  gabion: {family:'garden',size:[.914,1.2,.914],measures:{radius:.42,height:1.06,stake:1.2,stakes:12}},
   // Powder barrel with a drawn leather neck instead of an upper head.
   budgeBarrel: {family:'garden',size:[.452,.69,.452],measures:{radius:.215,height:.50,neck:.69}},
   // Iron basket for a watch fire on a post with a crossed foot.
@@ -39,6 +41,13 @@ const poses = {
     anchor('top','cargo',[0,m.rim*.4+m.radius*(2+3*Math.SQRT2),0],'fixed',Y,Z)
     box('pile',[0,.15,0],[2*m.half,.30,2*m.half])
     access(.7,.8)
+  },
+  gabion(m,s,{anchor,contact,box,access,result}) {
+    for (let i=0;i<4;i++) { const a=i*Math.PI/2;contact('rim.'+i,[m.radius*Math.cos(a),0,m.radius*Math.sin(a)],'fixed',.03) }
+    anchor('top','fill',[0,m.height,0],'fixed',Y,Z)
+    box('basket',[0,m.height/2,0],[2*m.radius,m.height,2*m.radius])
+    access(.8,.95)
+    result.kilograms=900
   },
   budgeBarrel(m,s,{anchor,contact,box,access}) {
     for (let i=0;i<4;i++) { const a=i*Math.PI/2;contact('rim.'+i,[m.radius*.8*Math.cos(a),0,m.radius*.8*Math.sin(a)],'fixed',.012) }
