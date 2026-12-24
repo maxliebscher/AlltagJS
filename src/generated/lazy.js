@@ -21,6 +21,7 @@ export default {
   'hardware':()=>import('../collections/hardware.js'),
   'irrigation':()=>import('../collections/irrigation.js'),
   'laundry':()=>import('../collections/laundry.js'),
+  'orangery':()=>import('../collections/orangery.js'),
   'packing':()=>import('../collections/packing.js'),
   'platform':()=>import('../collections/platform.js'),
   'pottery':()=>import('../collections/pottery.js'),

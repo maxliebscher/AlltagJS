@@ -117,9 +117,10 @@ export function links(points,count) {
 
 /**
  * Loose hay or dung over a closed surface f(u,v). Uneven tufts shade the mass
- * and single stalks break up its outline.
+ * and single stalks break up its outline. Hay also carries wisps: flat locks
+ * that hang down the slope, overlap and show at any distance.
  */
-export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='cloth',rough=.05,length=[.06,.16],calm=()=>1,bound=p=>p,...o}={}) {
+export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='cloth',rough=.05,length=[.06,.16],calm=()=>1,bound=p=>p,wisps=0,wisp=[.24,.44],...o}={}) {
   const e=.004,normal=(u,v)=>{
     const n=cross(sub(f((u+e)%1,v),f((u-e+1)%1,v)),sub(f(u,Math.min(1,v+e)),f(u,Math.max(0,v-e)))),l=Math.hypot(...n)
     return l>1e-12?mul(n,1/l):[0,1,0]
@@ -129,6 +130,17 @@ export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='clo
     const g=lumps(u%1,v)*calm(u,v),p=bound(add(f(u,v),mul(normal(u%1,v),rough*g)))
     return [...p,u*7,v*9,.80+.75*g+.42*noise(u%1,v,130,37,17)]
   },{seam:true,poles:true,dirt:0,wear:0,...o})
+  for (let i=0;i<wisps;i++) {
+    // Even cover: golden steps round the heap, jittered heights.
+    const d=k=>rnd(w.seed,52000+i*7+k),u=(i*.6180340+.03*d(0))%1,v=mix(.05,.91,(i+d(1))/wisps),n=normal(u,v),p=add(f(u,v),mul(n,rough*lumps(u,v)*calm(u,v)))
+    const t=unit(cross(n,Math.abs(n[1])<.95?[0,1,0]:[Math.cos(i),0,Math.sin(i)])),down=cross(n,t),k=down[1]>0?-1:1,a=(d(2)-.5)*1.5
+    const go=add(mul(down,k*Math.cos(a)),mul(t,Math.sin(a))),side=cross(n,go),l=mix(...wisp,d(3)),W=l*mix(.07,.17,d(4)),shade=mix(.74,1.16,d(5)),lift=rough*(.25+.55*d(6))
+    w.skin(id+'.wisp.'+i,name,tones[i%tones.length],2,3,(x,y)=>{
+      const h=-rough*.35+lift*Math.sin(Math.PI*Math.min(1,y*.9+.08))+rough*.18*(1-(2*x-1)**2),r=(x-.5)*W*(.35+1.5*y*(1-y)+.3*(1-y))
+      const q=add(add(p,mul(go,l*(y-.35))),add(mul(side,r),mul(n,h)))
+      return [...bound([q[0],q[1]-.12*l*y*y,q[2]]),x+i,y*3,shade*mix(.72,1.08,y)*(.86+.28*((x*2)%2))]
+    },{dirt:0,wear:0,...o})
+  }
   for (let i=0;i<stalks;i++) {
     const d=k=>rnd(w.seed,1800+i*7+k),u=d(0),v=mix(.06,.94,d(1)),n=normal(u,v),p=f(u,v)
     const t=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0])),s=cross(n,t),a=TAU*d(2),l=mix(...length,d(3)**2)

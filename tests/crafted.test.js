@@ -27,6 +27,7 @@ const collections={
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
+  orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
@@ -37,9 +38,9 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   cargoPunt:['load'],riverBarge:['mast','load'],
-  handDray:['load'],drayCart:['load'],draughtHarness:['hitch'],
+  handDray:['load'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
-  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
+  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -272,6 +273,19 @@ test('wagon wheels roll without slipping and the hay shows only when loaded',()=
     object.setState({load:0})
     close(boundsOf(object)[4],empty)
   })
+})
+
+test('dray wheels roll forward without slipping and close their loop',()=>{
+  const plan=planObject('drayCart'),m=plan.measures,a=describeObject(plan),b=describeObject(plan,{roll:.1})
+  const angle=(p,q)=>Math.acos(Math.min(1,dot(p.y,q.y)))
+  close(angle(a.rigs.rear,b.rigs.rear)*m.rear,b.travel,1e-6)
+  close(angle(a.rigs.front,b.rigs.front)*m.front,b.travel,1e-6)
+  assert.ok(b.rigs.rear.y[0]>0&&b.rigs.front.y[0]>0,'the top of each wheel moves towards the pole')
+  close(Math.round(m.rear/m.front*10),m.rear/m.front*10,1e-9)
+  const right=describeObject(plan,{turn:1}),eye=find(right,'anchors','pole').position,axle=m.axles[1]
+  assert.ok(eye[2]>1&&find(a,'anchors','pole').position[2]===0,'turn 1 points the pole to the right')
+  close(Math.hypot(eye[0]-axle,eye[2]),m.pole-.12-axle,1e-9)
+  for (const s of [-1,1]) assert.ok(find(right,'contacts','front.'+s).position[0]!==axle,'the front wheels swing with it')
 })
 
 test('the kettle rises on its chain below the lashing',()=>{

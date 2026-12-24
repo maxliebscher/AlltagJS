@@ -188,6 +188,8 @@ export default {
   "carpetBeater": {"name":"Carpet beater","use":"Swung by its wrapped grip to beat dust from rugs hung over a rail while the woven cane head flexes.","view":[1,1.6,1.2]},
   "clothBrush": {"name":"Clothes brush","use":"Stroked along dried coats and trousers to lift lint, held by its waisted beech back.","view":[1.2,1.1,1.5]},
   "washBoiler": {"name":"Wash boiler","use":"Wood-fired copper for boiling whites. The firing door swings open for stoking and the lid lifts back.","view":[1.4,1.1,1.6]},
+  "treeTub": {"name":"Hooped tree tub","use":"A coopered tub for a small citrus or laurel tree. Two men lift it by poles through the iron rings.","view":[0.45,0.5,0.74]},
+  "rainBarrel": {"name":"Rain barrel","use":"An open cask on two bearers below a downpipe. Fill raises the water, a wooden spigot serves the can.","view":[0.4,0.45,0.8]},
   "potatoSack": {"name":"Open potato sack","use":"Jute sack with the mouth rolled down into a collar. Lift it by the collar and take potatoes from the heap.","view":[0.7,0.75,1]},
   "coalSack": {"name":"Torn coal sack","use":"Heavy two-ply paper sack ripped down the front. Coal fills it to the tear and some lumps lie on the ground.","view":[0.6,0.55,1]},
   "refuseSack": {"name":"Tied refuse sack","use":"Slack black 70 L sack gathered at the neck and tied with sisal. Carry it by the neck above the knot.","view":[0.8,0.5,1]},
