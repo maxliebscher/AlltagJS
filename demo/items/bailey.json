@@ -1,0 +1,11 @@
+{
+  "fieldGun": {"name": "Field gun on its carriage", "use": "A bronze piece on two spoked wheels. The trail rests on the ground, a wedge under the breech sets the aim.", "view": [0.8, 0.35, 0.5]},
+  "shotPile": {"name": "Pile of iron shot", "use": "Thirty balls stacked in a timber tray beside a gun.", "view": [0.6, 0.5, 0.65]},
+  "gabion": {"name": "Gabion", "use": "A wicker basket without a bottom, set on a bank and filled with earth.", "view": [0.5, 0.35, 0.79]},
+  "budgeBarrel": {"name": "Powder barrel", "use": "A small cask in ash hoops with a leather neck drawn shut by a cord.", "view": [0.5, 0.4, 0.78]},
+  "fireBasket": {"name": "Watch fire basket", "use": "An iron basket on a post for a yard or a gate. Put a flame at its anchor.", "view": [0.4, 0.15, 0.9]},
+  "mountingBlock": {"name": "Mounting block", "use": "Three hollowed stone steps beside a door or a stable.", "view": [-0.6, 0.45, 0.66]},
+  "stoneSledge": {"name": "Sledge with dressed stone", "use": "A low oak sled for moving ashlar across a building site.", "view": [0.7, 0.45, 0.56]},
+  "masonBanker": {"name": "Mason's banker", "use": "A heavy bench with a stone half dressed, mallet, chisels and chips.", "view": [0.55, 0.45, 0.7]},
+  "hitchingRail": {"name": "Hitching rail", "use": "A pole between two posts with iron rings and a halter rope.", "view": [0.45, 0.3, 0.84]}
+}

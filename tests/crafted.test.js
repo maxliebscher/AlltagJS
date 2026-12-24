@@ -33,6 +33,7 @@ const collections={
   boats:['street',['riverBoat','sweepOar','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
+  bailey:['garden',['fieldGun','shotPile','gabion','budgeBarrel','fireBasket','mountingBlock','stoneSledge','masonBanker','hitchingRail']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
