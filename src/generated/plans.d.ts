@@ -184,7 +184,7 @@ export interface CollectionSpecs {
   quayBollard: ['street', {}, {deck: number, pin: number, tie: number, throat: number, waist: [number, number]}]
   hempCoil: ['street', {}, {cordRadius: number, radius: number}]
   belayedLine: ['street', {}, {cordRadius: number, post: number, coil: number, turnY: [number, number]}]
-  signBoard: ['street', {}, {width: number, height: number, crest: number}]
+  signBoard: ['street', {}, {width: number, height: number, crest: number, arch: number}]
   enamelSign: ['street', {}, {width: number, height: number}]
   noticeCase: ['street', {door: number}, {width: number, height: number, depth: number}]
   bellPull: ['street', {pull: number}, {pitch: number, travel: number}]

@@ -5,8 +5,8 @@ import { X, Y, Z, O, hinge, compose, unit, sub, clamp } from '../math.js'
 const signs=[-1,1]
 
 export const specs = {
-  // Painted board with a moulded frame and a low crest. Lettering is a panel.
-  signBoard: {family:'street',size:[1,1.45,.04],measures:{width:1,height:1.45,crest:.10,
+  // Painted board with a moulded frame. arch turns the low swept crest into a full pointed arch. Lettering is a panel.
+  signBoard: {family:'street',size:[1,1.45,.04],measures:{width:1,height:1.45,crest:.10,arch:0,
     panels:[{id:'lettering',at:[0,.68,.0365],width:.89,height:1.25,yaw:0}]}},
   enamelSign: {family:'street',size:[.60,.40,.021],measures:{width:.60,height:.40,
     panels:[{id:'enamel',at:[0,.20,.0168],width:.54,height:.34,yaw:0}]}},
@@ -25,7 +25,7 @@ export const specs = {
 }
 /** Measures a caller may set through planObject(kind,{measures}), with their limits. */
 export const adjust={
-  signBoard:{width:[.3,3],height:[.3,3],crest:[0,.4]},
+  signBoard:{width:[.3,3],height:[.3,3],crest:[0,1.2],arch:[0,1]},
   enamelSign:{width:[.12,1.6],height:[.08,1.2]},
   noticeCase:{width:[.4,1.4],height:[.4,1.6]},
   cartonPyramid:{rows:[2,12]},
@@ -33,6 +33,7 @@ export const adjust={
 export function fit(plan) {
   const m=plan.measures,[panel]=m.panels??[]
   if (plan.kind==='signBoard') {
+    if (m.crest>m.height*.8) throw new RangeError('The crest leaves no board')
     plan.size=[m.width,m.height,.04]
     Object.assign(panel,{at:[0,(m.height-m.crest)/2,.0365],width:m.width-.11,height:m.height-m.crest-.10})
   } else if (plan.kind==='enamelSign') {
@@ -131,8 +132,9 @@ export function pose(plan,state,api) {
   describe(plan.measures,state,api)
   return api.result
 }
-/** Height of a board's outline at u = -1 … 1: straight shoulders, then a swept crest. */
+/** Height of a board's outline at u = -1 … 1: straight shoulders with a swept crest, blending into a pointed arch. */
 export const crestAt=(m,u)=>{
-  const t=clamp((.72-Math.abs(u))/.72)
-  return m.height-m.crest+m.crest*t*t*(3-2*t)
+  const k=Math.abs(u),t=clamp((.72-k)/.72),bow=.45
+  const swept=t*t*(3-2*t),arch=Math.sqrt(Math.max(0,(1+bow)**2-(k+bow)**2)/(1+2*bow))
+  return m.height-m.crest+m.crest*(swept+(arch-swept)*m.arch)
 }

@@ -15,8 +15,11 @@ test('boards, plates, cases and pyramids take their own size within limits',()=>
   near(planObject('cartonPyramid',{measures:{rows:4}}).size[1],.32)
   assert.throws(()=>planObject('cartonPyramid',{measures:{rows:2.5}}),/whole rows/)
   assert.throws(()=>planObject('signBoard',{measures:{width:9}}),RangeError)
-  const m={height:1,crest:.2}
+  const m={height:1,crest:.2,arch:0}
   near(crestAt(m,0),1); near(crestAt(m,1),.8); near(crestAt(m,-.3),crestAt(m,.3))
+  const a={...m,arch:1}
+  near(crestAt(a,0),1); near(crestAt(a,1),.8); assert.ok(crestAt(a,.6)>crestAt(m,.6)+.05,'the arch is fuller than the crest')
+  assert.throws(()=>planObject('signBoard',{measures:{height:.5,crest:.45}}),/no board/)
 })
 
 test('lettering is drawn only through a graphics provider',()=>{

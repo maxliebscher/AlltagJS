@@ -13,16 +13,16 @@ const ring=([x,y,z],r,n)=>path(n,t=>[x,y+r*cos(TAU*t),z+r*sin(TAU*t)])
 const emitters={
   signBoard(w,b,m) {
     const paint=paintOf(w.plan),X=m.width/2-.022,n=m.crest?w.detail(40,20,8):1
-    const top=u=>crestAt(m,u)-.022
+    const top=u=>crestAt(m,u)-.022,across=t=>mix(2*t-1,sin((t-.5)*PI),m.arch) // closer steps where an arch springs
     for (const [id,z,reverse] of [['face',.034,false],['back',.010,true]]) w.skin(id,'paint',paint,n,w.detail(8,4,1),(u,v)=>{
-      const x=mix(-X,X,u),y=mix(.022,top(2*u-1),v)
+      const c=across(u),x=c*X,y=mix(.022,top(c),v)
       return [x,y,z,x/.28,y/.28,.97+.03*sin(x*31+y*7)]
     },{reverse,wear:(x,y)=>.12+.5*Math.exp(-Math.max(0,y)/.05)})
     // Neighbours beside each corner keep the full width of the moulding up to the turn.
     const k=.02,low=.022,rise=top(1)
-    const outline=[[-X+k,low],[X-k,low],[X,low],[X,low+k],[X,rise-k],...path(n,t=>[mix(X,-X,t),top(1-2*t)]),[-X,rise-k],[-X,low+k],[-X,low],[-X+k,low]].map(([x,y])=>[x,y,.026])
+    const outline=[[-X+k,low],[X-k,low],[X,low],[X,low+k],[X,rise-k],...path(n,t=>[-X*across(t),top(across(t))]),[-X,rise-k],[-X,low+k],[-X,low],[-X+k,low]].map(([x,y])=>[x,y,.026])
     w.sweep('frame','paint',0x3a2a1f,outline,[.014,.022],{normal:[0,0,1],closed:true,n:w.detail(12,8,4),wear:.35})
-    if (w.lod!=='far') w.sweep('line','brass',0xc79a45,[[-X+.03,.042,.0345],[X-.03,.042,.0345],...path(n,t=>[mix(X-.03,-X+.03,t),top(1-2*t)-.03,.0345]),[-X+.03,.042,.0345]],[.0035,.0012],{normal:[1,0,0],closed:true,n:4})
+    if (w.lod!=='far') w.sweep('line','brass',0xc79a45,[[-X+.03,.042,.0345],[X-.03,.042,.0345],...path(n,t=>[-across(t)*(X-.03),top(across(t))-.03,.0345]),[-X+.03,.042,.0345]],[.0035,.0012],{normal:[1,0,0],closed:true,n:4})
     for (const s of signs) beam(w,'batten.'+s,[s*X*.6,.03,.005],[s*X*.6,m.height-m.crest-.03,.005],[.05,.010],{side:[1,0,0],color:tone(w,s+4,oak),rough:0})
   },
   enamelSign(w,b,m) {
