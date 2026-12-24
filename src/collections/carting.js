@@ -121,12 +121,16 @@ const emitters={
   drayCart(w,b,m) {
     const F=m.floor,[x0,x1]=m.bed,W=m.width/2,[rear,front]=m.axles,[tr,tf]=m.track,[sx,sy]=m.splinter
     for (const [id,x,R,t,n] of [['rear',rear,m.rear,tr,12],['front',front,m.front,tf,10]]) {
+      // The wheels are built around their axle, which the rig carries to its place.
+      w.rig=id
       for (const s of signs) {
-        cartWheel(w,id+'.wheel.'+s,[x,R,s*t],R,{out:s,spokes:n,width:.075,nave:.10,tip:.028,dish:id==='rear'?.03:0,key:s*9+R*100})
-        linch(w,id+'.wheel.'+s,[x,R,s*t],s,.10)
+        cartWheel(w,id+'.wheel.'+s,[0,0,s*t],R,{out:s,spokes:n,width:.075,nave:.10,tip:.028,dish:id==='rear'?.03:0,key:s*9+R*100})
+        linch(w,id+'.wheel.'+s,[0,0,s*t],s,.10)
       }
+      w.rig=id==='front'?'steer':'fixed'
       plank(w,id+'.axle',[x,R,-t+.08],[x,R,t-.08],[.11,.10],{side:[1,0,0],color:tone(w,R*50,oak),ends:false})
     }
+    w.rig='fixed'
     // Rear blocks under the sills; the front axle turns on a plate below the bed.
     const low=F-.15
     for (const s of signs) {
@@ -137,7 +141,9 @@ const emitters={
     plank(w,'bolster',[front,low-.032,-.52],[front,low-.032,.52],[.13,.066],{side:[1,0,0],color:tone(w,14,oak)})
     turned(w,'king','steel',iron,[[.05,m.front+.04],[.05,low-.06]],{at:[front,0,0],n:w.detail(12,7,4)})
     if (!far(w)) turned(w,'plate','steel',iron,[[.05,low-.082],[.21,low-.082],[.21,low-.063],[.05,low-.063]],{at:[front,0,0],n:w.detail(20,10,5)})
-    // Pole with its futchells and the splinter bar the swingletrees hook on.
+    // Pole with its futchells and the splinter bar the swingletrees hook on. They
+    // swing with the front axle.
+    w.rig='steer'
     const p0=[front-.25,m.front+.075,0],along=x=>[x,mix(p0[1],.90,(x-p0[0])/(m.pole-p0[0]))-.03*sin(PI*(x-p0[0])/(m.pole-p0[0])),0]
     w.sweep('pole','wood',tone(w,17,oak),path(w.detail(10,5,3),t=>along(mix(p0[0],m.pole,t))),t=>mix(.052,.030,t),{n:w.detail(10,6,4),wear:.25})
     if (!far(w)) for (const s of signs) plank(w,'futchell.'+s,[front-.12,m.front+.085,s*.22],[sx-.03,sy-.015,s*.12],[.055,.065],{color:tone(w,s+19,oak)})
@@ -150,6 +156,7 @@ const emitters={
       turned(w,'pole.cap','steel',iron,[[.034,-.10],[.036,.006],[0,.006]],{at:[m.pole,.90,0],axis:'x',n:w.detail(10,6,4)})
       ring(w,'pole.ring',[m.pole-.05,.855,0],.035,.007,[[1,0,0],[0,1,0]])
     }
+    w.rig='fixed'
     const n=w.detail(6,3,1)
     for (let i=0;i<n;i++) {
       const c=((i+.5)/n*2-1)*(W-.006)
