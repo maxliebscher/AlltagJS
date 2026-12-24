@@ -14,7 +14,7 @@ const collections={
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
-  cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','longStool']],
+  cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
   carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
