@@ -3,6 +3,8 @@ import { X, Y, Z, O, hinge } from '../math.js'
 // Goods and vehicles of travelling traders. +Z faces the operator, except on
 // the wagon, whose drawbar points along +Z.
 const signs=[-1,1]
+/** Places of the three ice cans: sideways offset, first place and spacing along the cart. */
+export const cansOf=({row:[x,z,step]})=>[0,1,2].map(i=>[i%2?x:-x,z-i*step])
 
 export const specs = {
   // Four-wheeled ladder wagon. roll turns the rear wheels once, load heaps hay.
@@ -17,6 +19,10 @@ export const specs = {
   clothStack: {family:'market',size:[.622,.412,.42],measures:{layers:5,top:.30,bolt:.055}},
   // Linen roof on a lashed pole frame. The high side at -Z faces the customer.
   linenBooth: {family:'market',size:[2.70,2.192,1.832],measures:{post:[1.22,.78],front:2.15,back:1.86,rail:.028,sag:.10,hem:.30}},
+  // Ice seller's cart on two wheels, standing on its props with the handles at -Z.
+  // roll turns the wheels once, lid slides the first lid aside.
+  iceCart: {family:'market',size:[1.20,1.37,2.14],state:{roll:0,lid:0},
+    measures:{radius:.46,track:.515,floor:.64,top:1.10,box:[.36,.82],bays:3,can:.115,row:[.06,.52,.35],jar:[.17,-.48],tin:[-.17,-.56]}},
 }
 const poses = {
   ladderWagon(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
@@ -101,6 +107,27 @@ const poses = {
     surface('floor',[0,0,0],[2*px-.2,2*pz-.2])
     box('roof',[0,m.front-.12,0],[2.7,.36,1.94])
     access(1,2.4)
+  },
+  iceCart(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
+    const turn=state.roll*2*Math.PI,[hx,hz]=m.box,board=m.top+.040,cans=cansOf(m),[x,z]=cans[0]
+    rigs.wheels=hinge(X,turn,O,[0,m.radius,0])
+    // Up over the collar first, then down onto the board beside the can.
+    const u=state.lid,lift=.026*(1-u)+.10*Math.sin(Math.PI*u)
+    rigs.lid=hinge(Y,0,O,[x+.30*u,board+lift,z+.10*u])
+    for (const s of signs) {
+      contact('wheel.'+s,[s*m.track,0,0],'fixed',.03)
+      contact('prop.'+s,[s*(hx-.10),0,-hz+.12],'fixed',.02)
+      box('wheel.'+s,[s*m.track,m.radius,0],[.18,2*m.radius,2*m.radius])
+      anchor('grip.'+s,'hand',[s*(hx-.12),m.floor+.23,-hz-.42],'fixed',[0,0,-1],Y)
+    }
+    anchor('lid','hand',[0,.14,0],'lid',Y,Z)
+    cans.forEach(([a,c],i)=>anchor('can.'+i,'fill',[a,board+.02,c],'fixed',Y,Z))
+    surface('board',[0,board,0],[2*hx,2*hz])
+    box('body',[0,(m.floor+m.top)/2,0],[2*hx+.12,m.top-m.floor+.08,2*hz+.12])
+    box('handles',[0,m.floor+.10,-hz-.21],[2*hx,.30,.46])
+    box('travel',[0,1,0],[1.8,2,3.4],'fixed',spaces)
+    access(1,1.2)
+    result.travel=turn*m.radius
   },
 }
 export function pose(plan,state,api) {
