@@ -1,6 +1,6 @@
 import { X, Y, Z, O, hinge, compose } from '../math.js'
 
-// Horse-drawn carriages about 1820. They travel along +Z on axles along X.
+// Horse-drawn carriages about 1820 and a berlin of about 1750. They travel along +Z on axles along X.
 const signs=[-1,1],TAU=2*Math.PI
 
 export const specs = {
@@ -11,6 +11,9 @@ export const specs = {
   // clear of the body. open swings one door.
   travellingCoach: {family:'street',size:[1.764,2.509,5.95],state:{roll:0,turn:.5,open:0},
     measures:{lock:.22,axles:[-1.25,1.25],radii:[.70,.50],track:.74,floor:.80,belt:1.32,roof:2.22,half:.96,width:.59,door:.31,box:[0,1.80,1.52],bar:[1.98,.66],pole:4.0}},
+  // Older four-seat coach. Its body lies on two leather straps between two perches, without steel springs.
+  berlinCoach: {family:'street',size:[1.764,2.353,6.023],state:{roll:0,turn:.5,open:0},
+    measures:{lock:.22,axles:[-1.32,1.32],radii:[.70,.50],track:.74,floor:.80,belt:1.36,roof:2.20,half:.92,width:.60,door:.31,box:[0,1.62,1.46],bar:[2.05,.62],pole:4.0,strap:.31,perch:.45}},
   // Closed two-seat carriage without a driver's box. The driver rides a horse.
   postChaise: {family:'street',size:[1.764,2.187,4.95],state:{roll:0,turn:.5,open:0},
     measures:{lock:.22,axles:[-.95,.95],radii:[.70,.50],track:.74,floor:.78,belt:1.26,roof:2.10,half:.66,width:.55,door:.29,bar:[1.52,.62],pole:3.3}},
@@ -59,6 +62,17 @@ const poses = {
     anchor('footman','seat',[0,1.62,-1.36],'fixed',Z,Y)
     for (const s of signs) anchor('lamp.'+s,'mount',[s*.715,1.62,.86],'fixed',Z,Y)
     box('box',[0,1.5,1.5],[1.0,1.1,.8]);box('rumble',[0,1.5,-1.36],[.95,1.1,.5])
+  },
+  berlinCoach(m,state,api) {
+    const {anchor,box}=api
+    closed(m,state,api)
+    for (const s of signs) {
+      anchor('seat.rear.'+s,'seat',[s*.27,1.20,-.54],'fixed',Z,Y)
+      anchor('seat.front.'+s,'seat',[s*.27,1.20,.54],'fixed',[0,0,-1],Y)
+      anchor('footman.'+s,'stand',[s*.24,.985,-1.40],'fixed',Z,Y)
+    }
+    anchor('driver','seat',m.box,'fixed',Z,Y)
+    box('box',[0,1.3,1.55],[1.0,.8,.8]);box('rear',[0,1.1,-1.40],[.95,.5,.4])
   },
   postChaise(m,state,api) {
     closed(m,state,api)

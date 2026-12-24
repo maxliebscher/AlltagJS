@@ -151,5 +151,32 @@
       0.25,
       0.8
     ]
+  },
+  "scarecrow": {
+    "name": "Scarecrow",
+    "use": "Old clothes stuffed with straw on a stake, with a worn straw hat and outstretched arms.",
+    "view": [
+      0.35,
+      0.25,
+      0.9
+    ]
+  },
+  "archerScarecrow": {
+    "name": "Scarecrow with bow",
+    "use": "A stuffed figure that draws a bow against the birds. It aims along +X.",
+    "view": [
+      0.3,
+      0.25,
+      0.95
+    ]
+  },
+  "ragLine": {
+    "name": "Line with rags",
+    "use": "A cord with fluttering rags over three stakes keeps birds off a seedbed. Set several end to end.",
+    "view": [
+      0.45,
+      0.35,
+      0.82
+    ]
   }
 }

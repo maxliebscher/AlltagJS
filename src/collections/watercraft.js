@@ -92,7 +92,8 @@ const emitters={
       bar(w,'breasthook',[[[x-.02,y-.012,0],[0,0,z-.01],[0,.016,0]],[[2.42,y+.03,0],[0,0,.03],[0,.016,0]]],{color:0x6a5136})
     }
     for (const s of signs) {
-      const [u,v]=[h.station(-.05,1),1],[x,y,z]=h.at(u,v)
+      // The rower on the middle thwart looks aft, so the pins stand aft of it.
+      const [u,v]=[h.station(m.seats[1]-.36,1),1],[x,y,z]=h.at(u,v)
       if (w.lod!=='far') {
         stick(w,'rowlock.pad.'+s,[x-.15,y+.034,s*(z-.01)],[x+.15,y+.034,s*(z-.01)],[0,0,.024],[0,.013,0],{color:0x6a5136})
         for (const q of signs) b.rod('thole.'+s+'.'+q,'wood',[x+q*.055,y+.02,s*(z-.01)],[x+q*.055,y+.15,s*(z-.01)],.011,{color:oak[0],n:w.detail(8,5,4)})

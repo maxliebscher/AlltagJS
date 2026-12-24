@@ -1,7 +1,7 @@
 import { signs } from '../geometry.js'
 import { add, sub, mul, cross, unit, point, X, Y } from '../math.js'
 import { TAU, mix, rnd, noise, path, curve, limit } from '../skin.js'
-import { crafted, beam, pole, cord, block, stone, log, turned, wheel, tone, wobble, pine, iron } from '../craft.js'
+import { crafted, beam, pole, cord, sheet, block, stone, log, turned, wheel, tone, wobble, pine, iron } from '../craft.js'
 import { plank, shell, nails, shingles, chain, links, heap, reshape, weathered, oak, ash, elm, straw } from './farmstead-parts.js'
 import { harrowFrame } from './farmstead-plans.js'
 
@@ -21,6 +21,60 @@ function oblong(hx,hz,r,u) {
   const [x,z]=[[hx,-f*hz],[-f*hx,-hz],[-hx,f*hz],[f*hx,hz]][k],c=[Math.max(-hx+r,Math.min(hx-r,x)),Math.max(-hz+r,Math.min(hz-r,z))]
   const d=Math.hypot(x-c[0],z-c[1])
   return d>r?[c[0]+(x-c[0])*r/d,c[1]+(z-c[1])*r/d]:[x,z]
+}
+
+/** Loose straw that sticks out of a seam at p along d. */
+function tuft(w,id,p,d,n,spread,length) { // The outer nine are the same in every level, so the outline holds.
+  const u=unit(cross(d,abs(d[1])<.8?Y:X)),v=cross(d,u)
+  for (let j=0;j<n;j++) {
+    const e=q=>rnd(w.seed,5200+j*11+q+id.length*97),rim=j<9,a=rim?TAU*j/9:TAU*e(0),q=rim?1:.72*Math.sqrt(e(1)),l=length*(rim?1:.5+.45*e(2)),out=add(mul(u,cos(a)*q),mul(v,sin(a)*q))
+    const at=t=>add(add(add(p,mul(out,spread*(.45+1.1*t))),mul(d,l*(t*1.25-.25))),[0,-.22*l*t*t*e(3),0])
+    w.sweep(id+'.'+j,'paper',straw[j%4],[0,.5,1].map(at),.0024*w.detail(1,1.5,2.6),{n:3,cap:false,wear:0,dirt:0})
+  }
+}
+
+/** Clothes stuffed with straw on a stake with a cross bar. A bow turns the figure into an archer. */
+function dummy(w,b,m) {
+  const {shoulder:sh,neck,hem,head,reach,bow}=m,many=w.detail(34,18,9),wool=tone(w,3,[0x7b5a3c,0x6d6a58,0x85714e]),patch=[0x5d6a74,0x8f4a36,0xa99468]
+  stave(w,'stake',[0,0,0],[0,head,0],[m.pole,.021],1,ash,{bow:.010})
+  if (!bow) stave(w,'arms',[-reach-.04,sh,-.012],[reach+.04,sh+.012,-.012],[.017,.015],2,ash,{bow:.008})
+  // Tunic, girt with cord. It hangs in folds below the waist.
+  const body=curve([[0,neck,0],[0,sh+.035,0],[0,1.28,.008],[0,1.10,.006],[0,.98,0],[0,.86,-.004],[0,hem,.004]],w.detail(26,14,7)),R=(t)=>{
+    const y=mix(neck,hem,t),k=y>sh?mix(.055,.185,limit((neck-y)/(neck-sh))):y>1.04?mix(.178,.200,limit((sh-y)/.3)):mix(.150,.225,limit((1.04-y)/.28))
+    return [k*.70,k]
+  }
+  w.sweep('tunic','cloth',wool,body,(t,i)=>R(limit((neck-body[i][1])/(neck-hem))),{n:w.detail(28,16,9),normal:[0,0,1],flute:0,
+    light:(t,a)=>.86+.16*sin(a*TAU*7+2*sin(t*5))*limit(t*2-.7)+.10*noise(a,t,9,6,w.seed+3)})
+  cord(w,'girdle',path(w.detail(30,18,10),t=>{const [z,x]=R((neck-1.045)/(neck-hem));return [(x+.006)*cos(t*TAU),1.045+.008*sin(t*TAU*2),(z+.006)*sin(t*TAU)]}),.007,{closed:true})
+  tuft(w,'straw.hem',[0,hem+.03,0],[0,-1,0],many*3,.15,.20)
+  const sleeve=(id,points,k)=>{
+    const line=curve(points,16),d=unit(sub(line.at(-1),line.at(-2)))
+    w.sweep('sleeve.'+id,'cloth',wool,line,(t,i)=>mix(.080,.058,t)*(1+.09*wobble(w.seed,k,t,3)),{n:w.detail(16,12,8),normal:Y,light:(t,a)=>.90+.12*sin(t*26+3*sin(a*TAU))})
+    cord(w,'cuff.'+id,path(w.detail(18,12,7),t=>{const u=unit(cross(d,abs(d[1])<.8?Y:X)),v=cross(d,u),c=add(line.at(-1),mul(d,-.035));return add(c,add(mul(u,.056*cos(t*TAU)),mul(v,.056*sin(t*TAU))))}),.005,{closed:true})
+    tuft(w,'hand.'+id,line.at(-1),d,many,.036,.13)
+  }
+  if (!bow) for (const s of signs) sleeve(s,[[s*.10,sh-.005,0],[s*.30,sh+.004,0],[s*.55,sh-.006,0],[s*reach,sh+.002,0]],s+21)
+  else {
+    sleeve('bow',[[.10,sh,0],[.30,sh+.012,.012],[.50,sh+.008,.03],[reach-.13,sh+.02,.05]],22)
+    sleeve('string',[[-.10,sh-.005,0],[-.27,sh+.01,-.005],[-.40,sh+.02,.05],[-.28,sh+.035,.12],[-.10,sh+.02,.15]],23)
+    const c=[reach-.04,sh+.02,.07],H=bow/2,draw=[.05,sh+.02,.17]
+    const limb=path(w.detail(26,16,9),t=>{const u=2*t-1;return [c[0]-.17*u*u,c[1]+u*H,c[2]+.012*u*u]})
+    w.sweep('bow','wood',tone(w,7,[0x8a6338,0x7a5631]),limb,t=>{const k=mix(.0145,.0065,abs(2*t-1)**1.3);return [k*1.15,k]},{n:w.detail(10,7,5),normal:X})
+    cord(w,'string',[limb[0],draw,limb.at(-1)],.002)
+    stave(w,'arrow',draw,[reach+.07,sh+.024,.066],.0042,9,ash,{bow:.001})
+  }
+  for (const [i,[x,y,W,H]] of [[-.085,1.27,.10,.11],[.09,1.16,.09,.08],[.05,.86,.11,.10]].entries()) sheet(w,'patch.'+i,patch[i],w.detail(6,4,2),w.detail(6,4,2),(u,v)=>{
+    const q=x+(u-.5)*W,h=y+(.5-v)*H,[rz,rx]=R((neck-h)/(neck-hem));return [q,h,rz*Math.sqrt(Math.max(0,1-(q/rx)**2))+.014]
+  },{size:[W,H]})
+  // Head: a sack tied at the neck, below a worn straw hat.
+  const face=[[neck-.02,.045],[neck+.012,.040],[neck+.05,.082],[head-.035,.104],[head+.02,.108],[head+.075,.090],[head+.115,.045],[head+.125,.006]]
+  w.sweep('head','cloth',tone(w,5,[0xe2d5b4,0xd8c8a2]),face.map(q=>[0,q[0],.012]),(t,i)=>[face[i][1]*1.04,face[i][1]],{n:w.detail(22,14,8),normal:[0,0,1],light:(t,a)=>.92+.12*noise(a,t,8,5,w.seed+9)})
+  cord(w,'tie',path(w.detail(16,10,6),t=>[.045*cos(t*TAU),neck+.012,.012+.045*sin(t*TAU)]),.006,{closed:true})
+  if (w.lod!=='far') for (const s of signs) b.ball('eye.'+s,'cloth',[s*.036,head+.018,.120],.0085,{n:8,color:0x2b241d,rig:w.rig})
+  const brim=t=>t<.45?[mix(.004,.100,Math.sqrt(t/.45)),mix(.205,.085,(t/.45)**2.2)]:[mix(.104,.185,(t-.45)/.55),.085-.028*((t-.45)/.55)]
+  for (const reverse of [false,true]) w.skin(reverse?'hat.under':'hat','paper',0xc2a55c,w.detail(40,22,12),w.detail(14,9,5),(u,t)=>{
+    const a=u*TAU,[r,y]=brim(t),sagging=limit((t-.45)/.55)*(.020*sin(a*2+1)+.012*sin(a*5));return [r*cos(a),head+y+sagging-(reverse?.003:0)-.05*r*cos(a+.6),.008+r*sin(a),u*9,t*3,.82+.22*sin(t*70)*.5+.1*rnd(w.seed,Math.floor(u*40))]
+  },{seam:true,reverse:!reverse,wear:0,dirt:.1})
 }
 
 const emitters={
@@ -589,6 +643,21 @@ const emitters={
     }
   },
   // Cut corn set up to dry: tied sheaves lean together in pairs, ears upwards.
+  scarecrow(w,b,m) { dummy(w,b,m) },
+  archerScarecrow(w,b,m) { dummy(w,b,m) },
+  ragLine(w,b,m) {
+    const S=m.span/2,top=m.height-.05,y=x=>{const u=abs(x)/S;return top-m.sag*4*u*(1-u)}
+    for (const s of [-1,0,1]) stave(w,'stake.'+(s+1),[s*S,0,0],[s*S+.012*s,m.height+.05*rnd(w.seed,s+4),.01*s],[.017,.013],s+3,ash,{bow:.012})
+    cord(w,'cord',path(w.detail(48,24,12),t=>{const x=mix(-S,S,t);return [x,y(x),.016]}),.0035)
+    for (const s of [-1,0,1]) cord(w,'knot.'+(s+1),path(w.detail(14,9,6),t=>[s*(S+.012)+.019*cos(t*TAU),top+.006*sin(t*TAU*2),.019*sin(t*TAU)]),.0035,{closed:true})
+    for (let i=0;i<m.rags;i++) {
+      const e=q=>rnd(w.seed,700+i*13+q),x=mix(-S,S,(i+.5+.4*(e(0)-.5))/m.rags),W=.05+.05*e(1),H=.16+.16*e(2),turn=1.1*(e(3)-.5)
+      for (const reverse of [false,true]) sheet(w,'rag.'+i+(reverse?'.back':''),[0xb9ab8c,0x8c6a4c,0x6b7681,0x9a4a38,0xa89a77][Math.floor(5*e(4))],w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
+        const q=(u-.5)*W*(.45+.75*v),z=.016+.02*v*sin(u*5+i)+.03*v*(e(5)-.5)
+        return [x+q*cos(turn),y(x)+.004-H*v*(1+.14*wobble(w.seed,i*7,u,2)*v),z+q*sin(turn)+(reverse?-.0008:.0008)]
+      },{size:[W,H],reverse})
+    }
+  },
   sheafStook(w,b,m) {
     const n=m.sheaves/2,N=w.detail(72,30,12),V=w.detail(12,8,5),L=Math.hypot(m.foot,m.ridge)
     for (const s of signs) for (let i=0;i<n;i++) {
