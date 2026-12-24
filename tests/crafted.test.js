@@ -16,7 +16,7 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth','iceCart']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
-  carriages:['street',['travellingCoach','postChaise','travellingGig']],
+  carriages:['street',['travellingCoach','berlinCoach','postChaise','travellingGig']],
   traffic:['street',['cityCar','parcelVan','townBus']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   luggage:['street',['steamerRug','clothBundle','rolledUmbrella','walkingStick']],
@@ -38,7 +38,7 @@ const collections={
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
-  travellingCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
+  travellingCoach:['roll','turn','open'],berlinCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
   turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],

@@ -4,7 +4,7 @@ import { crafted, block, turned, tone, oak, iron } from '../craft.js'
 import { beam, coachBody, underCarriage, coachWheel, carriageLamp, hide, brassTone, tan } from './carriages-parts.js'
 
 const {sin,PI}=Math
-const gold=0xc79b4c,claret=0x3e1218,green=0x16281f,yellow=0xc8901c,red=0x6f1a14,drab=0xa8987a
+const gold=0xc79b4c,claret=0x3e1218,bottle=0x2d4335,ochre=0x86622f,green=0x16281f,yellow=0xc8901c,red=0x6f1a14,drab=0xa8987a
 
 /** Strapped leather case, long side along X. */
 function trunk(w,b,id,[x,y,z],[hx,h,hz],color=hide) {
@@ -63,6 +63,30 @@ const emitters={
     trunk(w,b,'imperial.rear',[0,m.roof+.072,-.36],[.47,.21,.33]);trunk(w,b,'imperial.front',[0,m.roof+.072,.36],[.47,.17,.31],0x2b1d15)
     w.sweep('roof.rail','steel',iron,path(w.detail(40,24,12),t=>{const a=t*TAU,q=v=>Math.sign(v)*Math.abs(v)**.35;return [.535*q(Math.cos(a)),m.roof+.10,.80*q(sin(a))]}),.009,{n:w.detail(7,5,4),closed:true})
     for (const s of signs) carriageLamp(w,b,'lamp.'+s,[s*.715,1.62,.86],s,s*.59)
+  },
+  berlinCoach(w,b,m) {
+    const [R]=m.radii,[za,zb]=m.axles,o={name:'lacquer',color:ochre,rough:0,wear:.14,dirt:.3}
+    underCarriage(w,b,m,{paint:ochre,line:claret,rim:ochre})
+    coachBody(w,b,m,{paint:bottle,upper:bottle,top:hide,line:gold,lining:drab,seats:[[-.56,1],[.56,-1]]})
+    // Turned knobs on the corners of the leather roof.
+    for (const x of signs) for (const z of signs) turned(w,'knob.'+x+'.'+z,'brass',brassTone,[[.026,0],[.030,.008],[.012,.022],[.012,.034],[.030,.056],[.034,.078],[.022,.100],[.008,.112],[0,.128]],{at:[x*(m.width-.07),m.roof+.025,z*(m.half-.07)],n:w.detail(18,11,6)})
+    // The driver sits on a board between four posts over the fore-carriage.
+    const [,seat,zs]=m.box
+    for (const s of signs) {
+      w.sweep('box.post.'+s,'lacquer',ochre,curve([[s*.40,R+.12,zb+.02],[s*.41,1.06,zb+.10],[s*.42,1.30,zb+.02],[s*.42,seat-.10,zs-.10]],w.detail(16,8,4)),t=>[mix(.030,.022,t),mix(.040,.028,t)],{n:w.detail(10,7,4),normal:[1,0,0],wear:.12})
+      w.sweep('box.front.'+s,'lacquer',ochre,curve([[s*.40,R+.12,zb+.04],[s*.41,1.02,zb+.30],[s*.42,1.28,zs+.22],[s*.42,seat-.10,zs+.14]],w.detail(16,8,4)),t=>[mix(.028,.020,t),mix(.036,.026,t)],{n:w.detail(10,7,4),normal:[1,0,0],wear:.12})
+      w.sweep('foot.iron.'+s,'steel',iron,curve([[s*.40,1.00,zb+.27],[s*.40,1.02,1.80],[s*.40,1.16,2.02]],w.detail(12,6,3)),.014,{n:w.detail(9,6,4)})
+    }
+    beam(w,'box.bar',[-.42,1.02,zb+.29],[.42,1.02,zb+.29],[.045,.050],o)
+    beam(w,'footboard',[0,1.03,1.68],[0,1.23,2.06],[.84,.028],{side:[1,0,0],color:tone(w,5,oak),rough:0,cut:.006})
+    beam(w,'seat.board',[-.46,seat-.095,zs],[.46,seat-.095,zs],[.040,.40],{...o,side:[0,1,0]})
+    block(w,'seat.cushion','cloth',claret,[[seat-.075,.43,.18,0,zs],[seat-.05,.45,.20,0,zs],[seat-.015,.45,.20,0,zs],[seat,.42,.17,0,zs]],{cut:.03,wear:.2})
+    // A platform for footmen behind, with two loops to hold on to.
+    for (const s of signs) {
+      beam(w,'platform.bearer.'+s,[s*.30,.915,za+.05],[s*.30,.915,-1.62],[.05,.06],o)
+      w.sweep('hold.'+s,'cloth',tan,curve([[s*.30,1.66,-m.half-.012],[s*.29,1.46,-m.half-.05],[s*.24,1.42,-m.half-.055],[s*.19,1.46,-m.half-.05],[s*.18,1.66,-m.half-.012]],w.detail(16,9,5)),[.004,.016],{n:w.detail(7,5,4),normal:[0,0,1]})
+    }
+    for (let j=0;j<3;j++) beam(w,'platform.'+j,[-.42,.965,-1.60+j*.125],[.42,.965,-1.60+j*.125],[.030,.115],{side:[0,1,0],color:tone(w,j+8,oak),key:j+8,rough:0})
   },
   postChaise(w,b,m) {
     const [R]=m.radii,[za,zb]=m.axles

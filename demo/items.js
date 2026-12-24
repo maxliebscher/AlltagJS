@@ -50,6 +50,7 @@ export default {
   "poleRack": {"name":"Pole and stave rack","use":"A notched rail with eight places for poles, long tools or staves. Five staves stand ready.","view":[0.5,0.3,0.81]},
   "flagPole": {"name":"Pennant on a pole","use":"A striped pennant on a freestanding pole with a braced cross foot. Change its paint to recolour it.","view":[0.35,0.18,0.92]},
   "travellingCoach": {"name":"Travelling coach","use":"Four seats inside, a box for the driver and a bench behind. Roll the wheels, swing the pole or open the door.","view":[0.72,0.28,0.63]},
+  "berlinCoach": {"name":"Berlin","use":"A four-seat coach of about 1750. Its body lies on two leather straps between two perches. Footmen stand behind.","view":[0.72,0.26,0.64]},
   "postChaise": {"name":"Post chaise","use":"A yellow two-seater for hire. The driver rides one of the horses, so it has no box.","view":[0.72,0.26,0.64]},
   "travellingGig": {"name":"Gig","use":"A light two-wheeler for two with bent shafts. Its prop holds it level. Hitched swings it up for the road.","view":[0.7,0.3,0.65]},
   "canvasBooth": {"name":"Linen market booth","use":"A booth of rough poles under pitched linen. Goods lie on planks across two trestles.","view":[0.5,0.22,0.84]},

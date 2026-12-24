@@ -50,6 +50,7 @@ export interface CollectionSpecs {
   poleRack: ['garden', {}, {width: number, rail: number, slots: number, pitch: number, sill: number}]
   flagPole: ['garden', {}, {height: number, cloth: [number, number], top: number, foot: number}]
   travellingCoach: ['street', {roll: number, turn: number, open: number}, {lock: number, axles: [number, number], radii: [number, number], track: number, floor: number, belt: number, roof: number, half: number, width: number, door: number, box: [number, number, number], bar: [number, number], pole: number}]
+  berlinCoach: ['street', {roll: number, turn: number, open: number}, {lock: number, axles: [number, number], radii: [number, number], track: number, floor: number, belt: number, roof: number, half: number, width: number, door: number, box: [number, number, number], bar: [number, number], pole: number, strap: number, perch: number}]
   postChaise: ['street', {roll: number, turn: number, open: number}, {lock: number, axles: [number, number], radii: [number, number], track: number, floor: number, belt: number, roof: number, half: number, width: number, door: number, bar: [number, number], pole: number}]
   travellingGig: ['street', {roll: number, hitched: number}, {radius: number, track: number, seat: number, shaft: [number, number], tip: number}]
   canvasBooth: ['market', {}, {counter: number, posts: [number, number], front: number, back: number, trestle: number}]
