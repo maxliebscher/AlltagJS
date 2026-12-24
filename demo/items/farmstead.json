@@ -1,0 +1,155 @@
+{
+  "woodenBarrow": {
+    "name": "Plank wheelbarrow",
+    "use": "A board-sided barrow with a spoked, iron-tyred wheel. Lift tilts it about the axle, roll turns the wheel.",
+    "view": [
+      0.6,
+      0.5,
+      0.62
+    ]
+  },
+  "dungCart": {
+    "name": "Tip cart",
+    "use": "A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set.",
+    "view": [
+      0.72,
+      0.4,
+      0.57
+    ]
+  },
+  "swingPlough": {
+    "name": "Wheeled beam plough",
+    "use": "A wooden beam with share, mouldboard and coulter rides on a two-wheeled fore-carriage.",
+    "view": [
+      -0.8,
+      0.42,
+      0.45
+    ]
+  },
+  "tineHarrow": {
+    "name": "Tine harrow",
+    "use": "Twenty forged tines in a timber frame with a drag chain. Stand leans it against a wall.",
+    "view": [
+      0.45,
+      0.6,
+      0.66
+    ]
+  },
+  "dungFork": {
+    "name": "Dung fork",
+    "use": "Four forged tines on an ash handle. Stand leans it against a wall.",
+    "view": [
+      0.65,
+      0.62,
+      0.45
+    ]
+  },
+  "hayRake": {
+    "name": "Wooden hay rake",
+    "use": "A wide head with wooden teeth on a split-bow handle. Stand leans it against a wall.",
+    "view": [
+      0.65,
+      0.55,
+      -0.52
+    ]
+  },
+  "scythe": {
+    "name": "Scythe",
+    "use": "A hammered blade on a curved snath with two grips. Hang turns it up onto a wall hook.",
+    "view": [
+      0.35,
+      0.8,
+      0.48
+    ]
+  },
+  "flail": {
+    "name": "Threshing flail",
+    "use": "A short club on a long staff, joined by two leather loops. Swing raises the stroke.",
+    "view": [
+      0.75,
+      0.5,
+      0.43
+    ]
+  },
+  "sawBuck": {
+    "name": "Sawbuck with frame saw",
+    "use": "Two crossed frames hold a log. Cut draws the saw through it stroke by stroke.",
+    "view": [
+      0.7,
+      0.4,
+      0.6
+    ]
+  },
+  "grindstone": {
+    "name": "Crank grindstone",
+    "use": "A sandstone wheel runs in a timber water trough. Turn follows the iron crank.",
+    "view": [
+      0.72,
+      0.5,
+      0.48
+    ]
+  },
+  "waterTrough": {
+    "name": "Log water trough",
+    "use": "A trough hollowed from one trunk on two bearers. Fill sets the water level.",
+    "view": [
+      0.5,
+      0.6,
+      0.62
+    ]
+  },
+  "drawWell": {
+    "name": "Draw well",
+    "use": "A field-stone well head with a shingled roof. Wind turns the crank and raises the bucket on its rope.",
+    "view": [
+      0.55,
+      0.25,
+      0.8
+    ]
+  },
+  "hayRack": {
+    "name": "Hay feeding rack",
+    "use": "A free-standing rack with sloped rungs on both sides. Fill sets the hay.",
+    "view": [
+      0.55,
+      0.38,
+      0.74
+    ]
+  },
+  "chickenCoop": {
+    "name": "Hen house",
+    "use": "A plank house on posts with a keeper's door and a cleated ladder. The pop-hole board slides up.",
+    "view": [
+      0.5,
+      0.3,
+      0.81
+    ]
+  },
+  "beeSkeps": {
+    "name": "Bee skeps",
+    "use": "Three coiled straw skeps stand on a bench under a boarded lean-to roof.",
+    "view": [
+      0.3,
+      0.16,
+      0.94
+    ]
+  },
+  "sheafStook": {
+    "name": "Stook of corn sheaves",
+    "use": "Eight tied sheaves lean together to dry. Set stooks in rows across a stubble field.",
+    "view": [
+      0.62,
+      0.3,
+      0.72
+    ]
+  },
+  "dryingRack": {
+    "name": "Hay drying tripod",
+    "use": "Three lashed poles with rungs hold hay off the wet ground. Load sets how high it is heaped.",
+    "view": [
+      0.55,
+      0.25,
+      0.8
+    ]
+  }
+}

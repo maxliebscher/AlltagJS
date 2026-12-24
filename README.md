@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4"><strong>Watch with sound · 9 seconds</strong></a> ·
   <a href="docs/catalog.md">41 core objects</a> ·
-  <a href="docs/collections.md">230 objects in 22 collections</a> ·
+  <a href="docs/collections.md">266 objects in 27 collections</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
   <a href="#placing-a-set">Placement</a> ·
@@ -24,7 +24,7 @@ A half-full watering can stands beside the tap. The hose still lies on the wet s
 
 Open the [Hanghof](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&slope=4&stage=work&view=walk) and pick the barrow. Drag its tray to lift the handles, roll the wheel and leave a print. Choose **Break** to see it loaded with soil. In [the market gateway](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1981&view=scale&time=3.42), slide the ruler back to see the scale settle under a bowl of fruit. Try [drawing water](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1993&view=pump&slope=4&time=2.74) at the cast-iron pump to fill a pail. At [the bus stop](https://maxliebscher.github.io/AlltagJS/?site=stop&seed=1981&view=rack&time=1.6), guide a second bicycle past the first.
 
-Explore all **271 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
+Explore all **307 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
 
 ## Gallery
 
