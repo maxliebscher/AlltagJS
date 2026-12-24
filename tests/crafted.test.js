@@ -18,6 +18,7 @@ const collections={
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
   boats:['street',['riverBoat','oarPair']],
+  alley:['street',['washLine','pushCart','fruitStall']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
@@ -186,6 +187,19 @@ test('a hewn beam is cut to any length and section',()=>{
   const paint=wear=>withModel('hewnBeam',{plan:{wear}},object=>object.group.children[0].geometry.attributes.color??object.group.children[0].geometry.attributes.tint)
   const spread=a=>{let s=0;for (let i=0;i<a.count;i++) s+=a.getX(i)-a.getZ(i);return s/a.count}
   assert.ok(spread(paint(0))>spread(paint(1))*1.5,'fresh timber is warmer than weathered timber')
+})
+
+test('a wash line spans any lane and keeps its hems above the ground plane',()=>{
+  for (const span of [2,4.3,9]) {
+    const plan=planObject('washLine',{measures:{span}})
+    assert.deepEqual(checkPlan(JSON.parse(JSON.stringify(plan))),plan)
+    withModel('washLine',{plan:{measures:{span}}},object=>{
+      const box=boundsOf(object)
+      close(box[3]-box[0],span,.01)
+      assert.ok(box[1]>-.003&&box[1]<.01,'lowest hem '+box[1])
+    })
+  }
+  assert.throws(()=>planObject('washLine',{measures:{span:20}}),RangeError)
 })
 
 test('gears mesh at their pitch circles and turn against each other',()=>{
