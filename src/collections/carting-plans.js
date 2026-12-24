@@ -1,4 +1,4 @@
-import { X, Y, Z, O, hinge } from '../math.js'
+import { X, Y, Z, O, hinge, compose } from '../math.js'
 
 // Market and goods traffic by hand and horse, northern Europe, 1650 to 1880:
 // timber, iron tyres, linen and leather. Everything faces +X, port lies at -Z.
@@ -59,9 +59,12 @@ export const specs = {
   barrowWood: {family:'market',size:[1.75,.73,.69],measures:{radius:.23,axle:.66,grip:[-.86,.55],load:90}},
   handDray: {family:'market',size:[2.69,1.04,1.31],state:{load:0,roll:0,hitched:0},
     measures:{radius:.52,track:.53,floor:.66,bed:[-.72,.72],width:.76,grip:1.94,prop:.98,capacity:350}},
-  // Long low dray. The seed loads either casks or sacks.
-  drayCart: {family:'market',size:[6.92,1.42,1.86],state:{load:0},
-    measures:{rear:.42,front:.33,axles:[-1.18,1.34],track:[.80,.46],floor:.74,bed:[-1.95,1.95],width:1.28,pole:4.95,
+  // Long low dray. The seed loads either casks or sacks. roll is one turn of the
+  // rear wheels towards +X. The front wheels turn 1.5 times with ten spokes, so
+  // the loop from 1 back to 0 stays seamless. turn swings the front axle and the
+  // pole from left to right, .5 is straight.
+  drayCart: {family:'market',size:[6.92,1.42,1.86],state:{roll:0,turn:.5,load:0},
+    measures:{rear:.42,front:.28,lock:.45,axles:[-1.18,1.34],track:[.80,.46],floor:.74,bed:[-1.95,1.95],width:1.28,pole:4.95,
       splinter:[2.02,.62],spread:.60,capacity:2200}},
   // Harness of one horse without the horse. hitch 0 drops the traces behind it.
   draughtHarness: {family:'market',size:[...light],state:{hitch:0},
@@ -124,23 +127,30 @@ const poses = {
     if (s.load) box('load',[0,m.floor+.24*s.load+.02,0],[1.3,.48*s.load+.04,m.width-.06])
     access(.9,2)
   },
-  drayCart(m,s,{rigs,anchor,contact,box,surface,access,spaces}) {
+  drayCart(m,s,{rigs,anchor,contact,box,surface,access,spaces,result}) {
     rigs.load=rigs.fixed
-    for (const [id,R,x,t] of [['rear',m.rear,m.axles[0],m.track[0]],['front',m.front,m.axles[1],m.track[1]]]) for (const z of signs) {
-      contact(id+'.'+z,[x,0,z*t],'fixed',.04)
-      box(id+'.'+z,[x,R,z*t],[2*R,2*R,.26])
+    const travel=s.roll*2*PI*m.rear
+    rigs.steer=hinge(Y,(.5-s.turn)*2*m.lock,[m.axles[1],0,0])
+    for (const [id,R,x,t] of [['rear',m.rear,m.axles[0],m.track[0]],['front',m.front,m.axles[1],m.track[1]]]) {
+      const on=id==='front'?'steer':'fixed',roll=hinge(Z,-travel/R,O,[x,R,0])
+      rigs[id]=id==='front'?compose(rigs.steer,roll):roll
+      for (const z of signs) {
+        contact(id+'.'+z,[x,0,z*t],on,.04)
+        box(id+'.'+z,[x,R,z*t],[2*R,2*R,.26],on)
+      }
     }
+    result.travel=travel
     const [sx,sy]=m.splinter
     // One swingletree of the harness hooks on at each of these eyes.
-    for (const z of signs) anchor('hitch.'+z,'joint',[sx+.06,sy,z*m.spread],'fixed',X,Y)
-    anchor('pole','hand',[m.pole-.12,.88,0],'fixed',X,Y)
+    for (const z of signs) anchor('hitch.'+z,'joint',[sx+.06,sy,z*m.spread],'steer',X,Y)
+    anchor('pole','hand',[m.pole-.12,.88,0],'steer',X,Y)
     anchor('load','cargo',[0,m.floor,0],'fixed',Y,Z)
     surface('floor',[0,m.floor,0],[m.bed[1]-m.bed[0]-.1,m.width-.16])
     box('bed',[0,m.floor-.06,0],[3.9,.16,m.width+.06])
     for (const z of signs) box('stakes.'+z,[0,m.floor+.34,z*(m.width/2-.01)],[3.7,.68,.10])
-    box('pole',[(sx+m.pole)/2,.75,0],[m.pole-sx,.30,.16])
+    box('pole',[(sx+m.pole)/2,.75,0],[m.pole-sx,.30,.16],'steer')
     if (s.load) box('load',[-.05,m.floor+.44*s.load+.02,0],[3.6,.88*s.load+.04,m.width-.16])
-    box('team',[3.9,1.1,0],[2.6,2.2,2],'fixed',spaces)
+    box('team',[3.9,1.1,0],[2.6,2.2,2],'steer',spaces)
     access(.9,4)
   },
   draughtHarness(m,s,{rigs,anchor,contact,box,access,spaces,result}) {

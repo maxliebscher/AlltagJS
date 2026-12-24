@@ -26,6 +26,8 @@ const collections={
   boats:['street',['riverBoat','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
+  orangery:['garden',['treeTub','rainBarrel']],
+  travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
   travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll','hitched'],
@@ -35,8 +37,9 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   woodenBarrow:['lift','roll'],dungCart:['tip','load','roll','hitched'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   cargoPunt:['load'],riverBarge:['mast','load'],
-  handDray:['load','roll','hitched'],drayCart:['load'],draughtHarness:['hitch'],
-  noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn']}
+  handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
+  noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
+  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -271,6 +274,19 @@ test('wagon wheels roll without slipping and the hay shows only when loaded',()=
   })
 })
 
+test('dray wheels roll forward without slipping and close their loop',()=>{
+  const plan=planObject('drayCart'),m=plan.measures,a=describeObject(plan),b=describeObject(plan,{roll:.1})
+  const angle=(p,q)=>Math.acos(Math.min(1,dot(p.y,q.y)))
+  close(angle(a.rigs.rear,b.rigs.rear)*m.rear,b.travel,1e-6)
+  close(angle(a.rigs.front,b.rigs.front)*m.front,b.travel,1e-6)
+  assert.ok(b.rigs.rear.y[0]>0&&b.rigs.front.y[0]>0,'the top of each wheel moves towards the pole')
+  close(Math.round(m.rear/m.front*10),m.rear/m.front*10,1e-9)
+  const right=describeObject(plan,{turn:1}),eye=find(right,'anchors','pole').position,axle=m.axles[1]
+  assert.ok(eye[2]>1&&find(a,'anchors','pole').position[2]===0,'turn 1 points the pole to the right')
+  close(Math.hypot(eye[0]-axle,eye[2]),m.pole-.12-axle,1e-9)
+  for (const s of [-1,1]) assert.ok(find(right,'contacts','front.'+s).position[0]!==axle,'the front wheels swing with it')
+})
+
 test('the kettle rises on its chain below the lashing',()=>{
   const kettle=planObject('kettleTripod'),m=kettle.measures
   close(find(describeObject(kettle,{raise:1}),'anchors','mouth').position[1]-find(describeObject(kettle),'anchors','mouth').position[1],m.travel)
@@ -360,6 +376,32 @@ test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
     assert.equal(seats.length,6)
     for (const a of seats) assert.ok(object.parts.some(p=>p.id.startsWith('seat.')&&a.position[2]>=p.min[2]-.02&&a.position[2]<=p.max[2]+.02&&Math.abs(p.max[1]-a.position[1])<.003),a.id)
   })
+})
+
+test('the open cab rolls without slipping and its hood rises over the seat',()=>{
+  const cab=planObject('openCab'),m=cab.measures,q=describeObject(cab,{roll:.25})
+  close(q.travel,Math.PI/2*m.rear)
+  // Rolling towards +Z carries the top of every wheel forwards.
+  close(q.rigs.rear.y[2],1,1e-9)
+  assert.ok(q.rigs.front.z[1]<0)
+  const top=state=>withModel('openCab',{plan:{state}},object=>boundsOf(object)[4])
+  assert.ok(top({hood:0})<1.3,'folded hood stays low')
+  const high=top({hood:1})
+  assert.ok(high>m.seat+.9&&high<2,'raised hood clears a seated passenger')
+  // Neighbouring shells overlap at every opening, so no gap appears.
+  assert.ok(m.spread<m.fold[1]-m.fold[0])
+  for (const s of ['-1','1']) close(find(describeObject(cab),'anchors','seat.'+s).position[1],m.seat)
+})
+
+test('the automat drawer and the weighing hand follow their controls',()=>{
+  const box=planObject('coinAutomat')
+  close(describeObject(box,{pull:1}).rigs.drawer.origin[2]-describeObject(box,{pull:0}).rigs.drawer.origin[2],box.measures.travel)
+  const scale=planObject('personScale'),q=describeObject(scale,{load:.25})
+  close(q.kilograms,30)
+  // A quarter turn clockwise, seen from the front, points the hand to +X.
+  close(q.rigs.hand.y[0],1,1e-9)
+  const stand=find(q,'anchors','stand')
+  withModel('personScale',{},object=>close(object.parts.find(p=>p.id==='plate').max[1],stand.position[1],.003))
 })
 
 test('boats report their waterline and keep their floors above it',()=>{
