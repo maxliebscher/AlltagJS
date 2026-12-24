@@ -146,8 +146,8 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 
 | Model | Kind | Size X × Y × Z (m) | Controls | Use |
 | --- | --- | --- | --- | --- |
-| [Travelling coach](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingCoach&seed=1993) | `travellingCoach` | 1.764 × 2.509 × 5.95 | roll, open | Four seats inside, a box for the driver and a bench behind. Roll the wheels or open the door. |
-| [Post chaise](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=postChaise&seed=1993) | `postChaise` | 1.764 × 2.187 × 4.95 | roll, open | A yellow two-seater for hire. The driver rides one of the horses, so it has no box. |
+| [Travelling coach](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingCoach&seed=1993) | `travellingCoach` | 1.764 × 2.509 × 5.95 | roll, turn, open | Four seats inside, a box for the driver and a bench behind. Roll the wheels or open the door. |
+| [Post chaise](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=postChaise&seed=1993) | `postChaise` | 1.764 × 2.187 × 4.95 | roll, turn, open | A yellow two-seater for hire. The driver rides one of the horses, so it has no box. |
 | [Gig](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingGig&seed=1993) | `travellingGig` | 1.644 × 1.9 × 3.071 | roll, hitched | A light two-wheeler for two with bent shafts. Its prop holds it level. Hitched swings it up for the road. |
 
 ## Carts, drays and market booth

@@ -31,7 +31,7 @@ const collections={
   travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
-  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll','hitched'],
+  travellingCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
   turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],

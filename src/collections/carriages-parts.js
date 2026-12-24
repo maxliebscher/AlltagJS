@@ -142,6 +142,7 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
   const [R,Q]=m.radii,[za,zb]=m.axles,T=m.track,o={wear:.12,dirt:.35,rough:0},n=w.detail(10,7,4)
   for (const [i,id] of ['rear','front'].entries()) {
     const r=m.radii[i],z=m.axles[i]
+    w.rig=i?'steer':'fixed'
     beam(w,id+'.axle',[-T+.05,r,z],[T-.05,r,z],[.060,.066],{name:'lacquer',color:paint,cut:.01,...o})
     w.rig=id
     for (const s of signs) coachWheel(w,id+'.wheel.'+s,[s*T,0,0],r,s,{spokes:i?10:14,paint:rim,line})
@@ -151,9 +152,11 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
   for (const s of signs) beam(w,'rear.stay.'+s,[s*.40,R,za],[s*.40,R+.16,za],[.05,.06],{name:'lacquer',color:paint,...o})
   beam(w,'rear.bed',[-.52,R+.12,za],[.52,R+.12,za],[.075,.085],{name:'lacquer',color:paint,cut:.012,...o})
   // Turntable over the smaller front wheels.
+  w.rig='steer'
   beam(w,'front.bed',[-.50,bed,zb],[.50,bed,zb],[.075,.085],{name:'lacquer',color:paint,cut:.012,...o})
   turned(w,'fifth.wheel','steel',iron,[[.25,bed-.062],[.29,bed-.062],[.29,bed-.046],[.25,bed-.046],[.25,bed-.062]],{at:[0,0,zb],n:w.detail(44,26,14)})
   for (const s of signs) beam(w,'front.block.'+s,[s*.40,Q,zb],[s*.40,bed-.03,zb],[.05,.06],{name:'lacquer',color:paint,...o})
+  w.rig='fixed'
   beam(w,'front.upper',[-.50,R+.12,zb],[.50,R+.12,zb],[.075,.085],{name:'lacquer',color:paint,cut:.012,...o})
   w.sweep('perch','lacquer',paint,curve([[0,R+.08,za],[0,.665,za*.6],[0,.645,0],[0,.665,zb*.6],[0,R+.08,zb]],w.detail(24,12,5)),[.040,.030],{n,wear:.1,dirt:.4})
   for (const s of signs) w.sweep('wing.'+s,'steel',iron,curve([[s*.38,R+.10,za],[s*.24,.70,za*.62],[0,.655,za*.12]],w.detail(12,6,3)),.014,{n,dirt:.4})
@@ -169,7 +172,8 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
     b.box('buckle.'+i+'.'+s,'brass',[x,mix(top[1],low[1],.55),mix(top[2],low[2],.45)],[.058,.044,.022],{color:brassTone,radius:.003})
     beam(w,'loop.'+i+'.'+s,[x,m.floor+.05,d*(m.half*.40)],[x,m.floor+.06,d*(m.half*.60+.04)],[.045,.022],{name:'steel',color:iron,...o})
   }
-  // Futchells, splinter bar and pole.
+  // Futchells, splinter bar and pole swing with the front axle.
+  w.rig='steer'
   const [zs,xs]=m.bar
   for (const s of signs) beam(w,'futchell.'+s,[s*.16,.62,zb-.42],[s*.10,.72,zs],[.045,.05],{name:'lacquer',color:paint,...o})
   beam(w,'splinter',[-xs,.74,zs],[xs,.74,zs],[.055,.06],{name:'lacquer',color:paint,cut:.014,...o})
@@ -177,6 +181,7 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
   w.sweep('pole','lacquer',paint,curve([[0,.70,zs-.40],[0,.735,zs],[0,.80,mix(zs,m.pole,.4)],[0,.96,m.pole]],w.detail(16,8,4)),t=>mix(.036,.024,t),{n,wear:.12,dirt:.2})
   turned(w,'pole.head','steel',iron,[[.026,m.pole-.07],[.030,m.pole-.06],[.030,m.pole-.01],[.020,m.pole]],{at:[0,.956,0],axis:'z',n:w.detail(16,10,6)})
   for (const s of signs) w.sweep('pole.ring.'+s,'steel',iron,path(w.detail(16,10,6),t=>[s*.035+s*.022*(1-cos(t*TAU)),.945+.024*sin(t*TAU),m.pole-.035]),.004,{n:w.detail(7,5,4),closed:true,normal:[0,0,1]})
+  w.rig='fixed'
 }
 
 /** Square carriage lamp on a bracket. */
