@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4"><strong>Watch with sound · 9 seconds</strong></a> ·
   <a href="docs/catalog.md">41 core objects</a> ·
-  <a href="docs/collections.md">278 objects in 28 collections</a> ·
+  <a href="docs/collections.md">287 objects in 30 collections</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
   <a href="#placing-a-set">Placement</a> ·
@@ -24,7 +24,7 @@ A half-full watering can stands beside the tap. The hose still lies on the wet s
 
 Open the [Hanghof](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&slope=4&stage=work&view=walk) and pick the barrow. Drag its tray to lift the handles, roll the wheel and leave a print. Choose **Break** to see it loaded with soil. In [the market gateway](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1981&view=scale&time=3.42), slide the ruler back to see the scale settle under a bowl of fruit. Try [drawing water](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1993&view=pump&slope=4&time=2.74) at the cast-iron pump to fill a pail. At [the bus stop](https://maxliebscher.github.io/AlltagJS/?site=stop&seed=1981&view=rack&time=1.6), guide a second bicycle past the first.
 
-Explore all **319 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
+Explore all **328 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
 
 ## Gallery
 
@@ -130,6 +130,8 @@ const beam = planObject('hewnBeam', {
 
 State values are absolute. Setting the same pose twice keeps the same wheel angle, waterline and contact points. The host chooses how to handle `track`, `press` and `drip` events. See the [object catalogue](docs/catalog.md) for the core measurements, controls and scene links and the [collection index](docs/collections.md) for the supplemental kinds.
 
+`draughtHarness` is cut for a horse that faces +X with the origin on the ground below the middle of its barrel. It assumes 1.62 m at the withers and a girth of about 2.0 m, or 2.4 m with `measures:{build:1}` for a heavy horse. With `hitch:1` its `hitch` anchor meets the `hitch.-1` and `hitch.1` anchors of `drayCart`: move the horse and its harness together by the difference of the two positions.
+
 ### Coordinates and interaction
 
 - Metres, right-handed axes, local **+Y** up. **+Z** faces the reader on a sign and points in the direction of positive travel on a barrow. Angles are radians except for the demo slope and `site.maxSlope`, both in degrees.
@@ -177,6 +179,8 @@ for (const row of placed) {
 Set `group` to `yard`, `market`, `stop` or `auto` for a default request list. Explicit `items` win. Supply `areas`, `shelters`, `surfaces`, `walls` or individual candidates for the objects you want. The planner reserves occupied footprints and checks working space against doors, paths, lanes, edges and sightlines. It points timetables towards `waiting`. Rejections carry a stable reason such as `no-support`, `out-of-reach` or `blocked`.
 
 Give each parcel its own ID. Replanning another parcel leaves its seed stream alone. To keep a hand-placed or moved object, pass the row returned by `movePlacement` in `preserve`. Preserved objects take precedence. For a curved world, supply a rigid `site.frame` with `origin`, `x`, `y`, `z` and local height and normal callbacks. The returned `matrix` is a column-major world transform. See the [survey types](src/placement.d.ts) and [KonstruktJS adapter](src/konstrukt.d.ts).
+
+Boats rest on their keel or flat bottom at `y = 0`, like every other model, so they can also stand on a slip. To set one afloat, lower its matrix by `describeObject(plan).draught`. The `waterline` anchor marks the same height amidships. Punt and barge sink deeper as `load` grows. Their floors stay above the surface, so a plain water plane does not show inside.
 
 ## Materials, instances and ownership
 

@@ -7,6 +7,7 @@ import * as c_cabinetry from '../collections/cabinetry-plans.js'
 import * as c_cafe from '../collections/cafe-plans.js'
 import * as c_camp from '../collections/camp-plans.js'
 import * as c_carriages from '../collections/carriages-plans.js'
+import * as c_carting from '../collections/carting-plans.js'
 import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_concert from '../collections/concert-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
@@ -27,6 +28,7 @@ import * as c_quay from '../collections/quay-plans.js'
 import * as c_shopfront from '../collections/shopfront-plans.js'
 import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
+import * as c_watercraft from '../collections/watercraft-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
   'alley':c_alley,
@@ -36,6 +38,7 @@ export default {
   'cafe':c_cafe,
   'camp':c_camp,
   'carriages':c_carriages,
+  'carting':c_carting,
   'cellar':c_cellar,
   'concert':c_concert,
   'cutting':c_cutting,
@@ -56,5 +59,6 @@ export default {
   'shopfront':c_shopfront,
   'streettrade':c_streettrade,
   'tillage':c_tillage,
+  'watercraft':c_watercraft,
   'workshop':c_workshop,
 }

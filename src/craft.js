@@ -1,3 +1,4 @@
+import { Color } from 'three'
 import { add, sub, mul, cross, dot, unit } from './math.js'
 import { Writer, TAU, mix, rnd, path } from './skin.js'
 
@@ -140,4 +141,47 @@ export function wheel(w,id,at,R,{width=.07,spokes=10,hub=.10,key=1,color}={}) {
     const a=(i+.5)*TAU/spokes,d=[0,Math.cos(a),Math.sin(a)]
     beam(w,id+'.spoke.'+i,add(at,mul(d,.06)),add(at,mul(d,R-f+.01)),[.030,.042],{side:[1,0,0],color:tone(w,key+i+7,oak),key:key+i,cut:.009,taper:.82,rough:.0006})
   }
+}
+
+/** Hooped cask lying or standing on the given axis, R at the bilge, L long. */
+export function cask(w,id,at,R,L,{axis='z',tone=0x8a6844,n=w.detail(11,7,5)}={}) {
+  const place=p=>{const q=axis==='y'?p:axis==='x'?[p[1],p[2],p[0]]:[p[2],p[0],p[1]];return add(at,q)}
+  const near=w.lod==='near',hoop=new Color(iron),wood=new Color(tone),r=y=>R*(1-.17*y*y)
+  const rows=near?[[-1,1],[-.84,1],[-.84,0],[-.56,0],[-.56,1],[-.42,1],[-.42,0],[0,0],[.42,0],[.42,1],[.56,1],[.56,0],[.84,0],[.84,1],[1,1]]:
+    w.lod==='mid'?[[-1,0],[0,0],[1,0]]:[[-1,0],[1,0]]
+  w.skin(id,'wood',tone,n,rows.length-1,(u,_,i,j)=>{
+    const [y,h]=rows[j],a=u*TAU,q=(w.lod==='far'?R*.95:r(y))+(near&&h?.006:0)
+    return [...place([q*Math.sin(a),y*L/2,q*Math.cos(a)]),y*L/2/.28,u*TAU*R/.28,h?1:.86+.24*rnd(w.seed,i*5+3),0,h?hoop:wood]
+  },{seam:true,wear:.2,dirt:.1})
+  for (const s of [-1,1]) w.skin(id+'.head.'+s,'wood',tone,n,1,(u,v)=>{
+    const a=u*TAU,q=r(1)*v
+    return [...place([q*Math.sin(a),s*(L/2-(near?.02*(1-v):0)),q*Math.cos(a)]),q*Math.sin(a)/.28,q*Math.cos(a)/.28,.72+.2*v]
+  },{centre:true,seam:true,reverse:s>0})
+}
+/** Rounded filled sack. */
+export function sack(w,id,[x,y,z],[a,b,c],key) {
+  const n=w.detail(11,6,5),m=w.detail(6,3,3),f=(v,e)=>Math.sign(v)*Math.abs(v)**e,turn=(rnd(w.seed,key)-.5)*.22
+  w.skin(id,'cloth',[0xb8a67e,0xa8946c,0xc4b48e][key%3],n,m,(u,v)=>{
+    const t=u*TAU,k=(v-.5)*Math.PI,q=Math.max(0,Math.cos(k))**.55,X=a*f(Math.cos(t),.6)*q,Z=-c*f(Math.sin(t),.6)*q
+    return [x+X*Math.cos(turn)+Z*Math.sin(turn),y+b*f(Math.sin(k),.75)*(1+.06*q*Math.sin(3*t+key)),z-X*Math.sin(turn)+Z*Math.cos(turn),(x+X)/.28,(z+Z+v*b*2)/.28,.62+.4*v]
+  },{seam:true,poles:true,wear:0,dirt:.12})
+}
+
+/**
+ * Cargo in equal steps. Each item writes one group of goods to the load rig
+ * and the load control reveals the groups in order from fixed buffers.
+ */
+export function cargo(w,b,items) {
+  const cuts=[]
+  w.rig='load'
+  items.forEach((item,i)=>{
+    item(i)
+    cuts.push(new Map([...b.batches].filter(([key])=>key.startsWith('load/')).map(([key,q])=>[key.slice(5),q.i.length])))
+  })
+  w.rig='fixed'
+  b.bindings.set('load',mesh=>({state})=>{
+    const k=Math.round(state.load*items.length),count=k?cuts[k-1].get(mesh.userData.slot)??0:0
+    mesh.visible=count>0
+    mesh.geometry.setDrawRange(0,count)
+  })
 }

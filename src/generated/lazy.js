@@ -8,6 +8,7 @@ export default {
   'cafe':()=>import('../collections/cafe.js'),
   'camp':()=>import('../collections/camp.js'),
   'carriages':()=>import('../collections/carriages.js'),
+  'carting':()=>import('../collections/carting.js'),
   'cellar':()=>import('../collections/cellar.js'),
   'concert':()=>import('../collections/concert.js'),
   'cutting':()=>import('../collections/cutting.js'),
@@ -28,5 +29,6 @@ export default {
   'shopfront':()=>import('../collections/shopfront.js'),
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
+  'watercraft':()=>import('../collections/watercraft.js'),
   'workshop':()=>import('../collections/workshop.js'),
 }
