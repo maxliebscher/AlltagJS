@@ -35,7 +35,7 @@ const poses = {
       anchor('seat.'+i,'seat',[x,m.seat,0],'fixed',[-1,0,0],Y)
       surface('thwart.'+i,[x,m.seat,0],[.22,.95])
     })
-    for (const z of signs) anchor('rowlock.'+z,'joint',[-.05,.60,z*.76],'fixed',Y,X)
+    for (const z of signs) anchor('rowlock.'+z,'joint',[m.seats[1]-.36,.60,z*.76],'fixed',Y,X)
     anchor('painter','mount',[2.36,.74,0],'fixed',X,Y)
     box('hull',[0,.32,0],[4.7,.64,1.5])
     box('stem',[2.2,.55,0],[.6,.8,.5])

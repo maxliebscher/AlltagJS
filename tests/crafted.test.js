@@ -30,10 +30,10 @@ const collections={
   shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
-  boats:['street',['riverBoat','oarPair']],
+  boats:['street',['riverBoat','sweepOar','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
-  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
+  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }

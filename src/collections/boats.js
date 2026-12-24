@@ -29,9 +29,19 @@ const emitters={
     for (const e of signs) { const p=lines(e*.97,m);w.sweep(e>0?'stem':'sternpost','wood',tone(w,e+60,tar),[[e*L*.905,p.low-.045,0],[e*L*.965,mix(p.low,p.high,.45),0],[e*(L-.045),p.high+.045-(e>0?.0:.02),0]],e>0?[.045,.050]:[.040,.048],{n:w.detail(8,6,4),normal:[0,0,1]}) }
     const transom=lines(-1,m);w.skin('transom','wood',tone(w,64,tar),2,2,(u,v)=>{const q=mix(transom.floor,transom.rail,v**.8);return [-L*mix(.945,1,v)+.004,mix(transom.low,transom.high,v),mix(-q,q,u),u*3,v*2,.95]},{});w.skin('transom.in','wood',tone(w,65,oak),2,2,(u,v)=>{const q=mix(transom.floor,transom.rail,v**.8);return [-L*mix(.945,1,v)+.03,mix(transom.low,transom.high,v),mix(q,-q,u),u*3,v*2,.75]},{})
     w.skin('foredeck','wood',tone(w,66,oak),4,w.detail(10,6,4),(u,v)=>{const s=mix(.70,.97,v),l=lines(s,m);return [s*L,l.high-.03,mix(-1,1,u)*(l.rail-.02),v*4,u*3,.9]},{})
-    for (const z of signs) for (const x of [.70,.80]) { const l=lines(x/L,m);b.rod('thole.'+z+'.'+x,'wood',[x,l.high-.05,z*(l.rail-.01)],[x,l.high+.13,z*(l.rail-.01)],.012,{color:oak[1]}) }
+    for (const z of signs) for (const x of [-.23,-.13]) { const l=lines(x/L,m);b.rod('thole.'+z+'.'+x,'wood',[x,l.high-.05,z*(l.rail-.01)],[x,l.high+.13,z*(l.rail-.01)],.012,{color:oak[1]}) }
     turned(w,'ring','steel',iron,[[.030,-.005],[.040,-.005],[.040,.005],[.030,.005],[.030,-.005]],{at:[3.42,.86,.0],axis:'z',n:w.detail(20,12,8)})
     cord(w,'painter',path(w.detail(60,30,12),t=>{const a=t*PI*2*3.2,r=.20-.12*t;return [2.35+r*Math.cos(a),.115+.006*t,.05+r*.9*sin(a)]}),.011)
+  },
+  sweepOar(w,b,m) {
+    const y=m.pivot,c=tone(w,7,pine),end=2.61,start=end-m.blade[0],n=w.detail(14,8,5)
+    pole(w,'loom',[-m.inboard+.13,y,0],[start+.08,y,0],[.027,.021],{color:c,bow:.001,key:7,n:w.detail(14,10,6)})
+    pole(w,'grip',[-m.inboard,y,0],[-m.inboard+.14,y,0],[.019,.019],{color:tone(w,9,pine),bow:0,key:9,n:w.detail(12,8,6)})
+    for (const f of signs) w.skin('blade.'+f,'wood',c,w.detail(6,4,2),n,(u,v)=>{
+      const x=mix(start,end,v),h=mix(.022,m.blade[1]/2,limit(v*2.4))*(v>.94?1-.25*(v-.94)/.06:1),q=2*u-1
+      return [x,y+h*q,f*mix(.022,.005,limit(v*2))*Math.sqrt(Math.max(0,1-.98*q*q)),x/.5,u*.5,.95]
+    },{reverse:f<0})
+    turned(w,'leather','cloth',0x5a3a26,[[.0275,-.12],[.032,-.11],[.032,.11],[.0275,.12]],{at:[0,y,0],axis:'x',n:w.detail(14,10,6)})
   },
   oarPair(w,b,m) {
     for (const x of signs) beam(w,'billet.'+x,[x*.95,.035,-.26],[x*.95,.035,.26],[.07,.07],{side:[1,0,0],color:tone(w,x+3,oak),key:x+3})
