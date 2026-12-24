@@ -12,6 +12,7 @@ import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
+import * as c_platform from '../collections/platform-plans.js'
 import * as c_pottery from '../collections/pottery-plans.js'
 import * as c_potting from '../collections/potting-plans.js'
 import * as c_preserve from '../collections/preserve-plans.js'
@@ -32,6 +33,7 @@ export default {
   'irrigation':c_irrigation,
   'laundry':c_laundry,
   'packing':c_packing,
+  'platform':c_platform,
   'pottery':c_pottery,
   'potting':c_potting,
   'preserve':c_preserve,
