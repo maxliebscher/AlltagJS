@@ -14,6 +14,11 @@
     "use": "A long flat barge with a stern shelter. Mast lowers it aft for bridges, load fills the hold.",
     "view": [0.62, 0.34, 0.7]
   },
+  "towBarge": {
+    "name": "Open tow barge",
+    "use": "A clinker barge without a cabin, with a towing mast and a long steering sweep. Load fills the hold with casks and sacks.",
+    "view": [0.62, 0.34, 0.7]
+  },
   "coastalSailer": {
     "name": "Two-masted coaster",
     "use": "A round-bowed galiot with furled gaff sails, battened hatches and standing rigging.",
