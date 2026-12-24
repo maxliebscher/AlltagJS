@@ -1,0 +1,12 @@
+{
+  "spiralChair": {"name": "Spiral-turned chair", "use": "A low chair in black wood with twisted legs, a carved back and a caned seat.", "view": [0.45, 0.3, 0.84]},
+  "marquetryCupboard": {"name": "Marquetry cupboard", "use": "Two tall doors with metal scrolls on a red ground open onto four shelves.", "view": [0.4, 0.12, 0.91]},
+  "drawerCabinet": {"name": "Cabinet on stand", "use": "Ten small drawers surround a centre door. Six spiral legs carry the stand.", "view": [0.42, 0.2, 0.89]},
+  "casketStand": {"name": "Casket on stand", "use": "A black casket with raised gold landscapes. The domed lid turns on its rear edge.", "view": [0.5, 0.35, 0.79]},
+  "marbleCommode": {"name": "Marble-topped commode", "use": "Doors with flowers in coloured stone stand between gilt-capped corner columns.", "view": [0.42, 0.35, 0.84]},
+  "inlaidTable": {"name": "Inlaid stone table", "use": "Coloured stones lie flush in a dark slab on four fluted columns.", "view": [0.4, 0.62, 0.67]},
+  "branchCandelabrum": {"name": "Branched candelabrum", "use": "Four candles on a tripod pedestal. Each wick offers an anchor for a flame.", "view": [0.45, 0.2, 0.87]},
+  "pillarCandlestick": {"name": "Pillar candlestick", "use": "A silver column holds a single candle for a table or cabinet.", "view": [0.4, 0.25, 0.88]},
+  "coveredJar": {"name": "Covered porcelain jar", "use": "Blue flowers under a clear glaze, with a gilt foot and knob.", "view": [0.3, 0.2, 0.93]},
+  "longStool": {"name": "Long upholstered stool", "use": "A padded seat with gilt nails on spiral-turned legs.", "view": [0.45, 0.4, 0.8]}
+}

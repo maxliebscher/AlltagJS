@@ -1,0 +1,29 @@
+{
+  "washLine": {
+    "name": "Laundry across the lane",
+    "use": "Sheets, shirts, trousers and stockings on a rope. Set the span from 2 to 14 m; the seed changes the wash.",
+    "view": [
+      0.3,
+      0.1,
+      0.95
+    ]
+  },
+  "pushCart": {
+    "name": "Two-wheeled push cart",
+    "use": "A hand cart on its props with slatted sides, two sacks and a rope.",
+    "view": [
+      0.7,
+      0.4,
+      0.6
+    ]
+  },
+  "fruitStall": {
+    "name": "Greengrocer's stall",
+    "use": "Eight sloping crates of fruit under a striped awning. The seed changes the fruit.",
+    "view": [
+      0.45,
+      0.3,
+      0.84
+    ]
+  }
+}

@@ -13,17 +13,29 @@ const collections={
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','hewnBeam','beamStack','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
-  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
+  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
+  cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','longStool']],
+  carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
   carting:['market',['canvasBooth','barrowWood','handDray','drayCart','draughtHarness']],
+  antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
+  concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
+  boats:['street',['riverBoat','oarPair']],
+  alley:['street',['washLine','pushCart','fruitStall']],
+  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
 }
-const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
+const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
+  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll'],
+  turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll'],cargoPunt:['load'],riverBarge:['mast','load'],
+  postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
+  woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
+  flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
+  cargoPunt:['load'],riverBarge:['mast','load'],
   handDray:['load'],drayCart:['load'],draughtHarness:['hitch']}
-const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -126,7 +138,8 @@ test('moving kinds reuse their buffers and stay above the ground',()=>{
 
 test('soft parts end where they would be built',()=>{
   // Reshaping through setState must agree with a model planned in that state.
-  for (const [kind,key,from,to] of [['handBellows','open',.1,.9],['ridgeTent','open',0,1],['ladderWagon','load',.2,.8]]) {
+  for (const [kind,key,from,to] of [['handBellows','open',.1,.9],['ridgeTent','open',0,1],['ladderWagon','load',.2,.8],
+    ['tineHarrow','stand',0,1],['sawBuck','cut',.1,.9],['waterTrough','fill',.1,1],['drawWell','wind',0,1],['hayRack','fill',.2,1],['dryingRack','load',.2,1]]) {
     const read=object=>{
       const out=[]
       object.group.traverse(m=>{if (m.isMesh&&m.visible) out.push(...m.geometry.attributes.position.array)})
@@ -187,6 +200,19 @@ test('a hewn beam is cut to any length and section',()=>{
   const paint=wear=>withModel('hewnBeam',{plan:{wear}},object=>object.group.children[0].geometry.attributes.color??object.group.children[0].geometry.attributes.tint)
   const spread=a=>{let s=0;for (let i=0;i<a.count;i++) s+=a.getX(i)-a.getZ(i);return s/a.count}
   assert.ok(spread(paint(0))>spread(paint(1))*1.5,'fresh timber is warmer than weathered timber')
+})
+
+test('a wash line spans any lane and keeps its hems above the ground plane',()=>{
+  for (const span of [2,4.3,9]) {
+    const plan=planObject('washLine',{measures:{span}})
+    assert.deepEqual(checkPlan(JSON.parse(JSON.stringify(plan))),plan)
+    withModel('washLine',{plan:{measures:{span}}},object=>{
+      const box=boundsOf(object)
+      close(box[3]-box[0],span,.01)
+      assert.ok(box[1]>-.003&&box[1]<.01,'lowest hem '+box[1])
+    })
+  }
+  assert.throws(()=>planObject('washLine',{measures:{span:20}}),RangeError)
 })
 
 test('gears mesh at their pitch circles and turn against each other',()=>{
@@ -398,6 +424,59 @@ test('the harness clears the documented horse and hooks onto the dray',()=>{
     assert.ok(Math.abs(eye[2])>object.plan.size[2]/2,'both horses clear the pole')
   })
   assert.throws(()=>planObject('draughtHarness',{measures:{build:1.1}}),RangeError)
+})
+
+test('farm carts tip and roll about their axles',()=>{
+  const barrow=planObject('woodenBarrow'),b=barrow.measures,lifted=describeObject(barrow,{lift:1,roll:.25})
+  close(lifted.travel,Math.PI/2*b.radius)
+  close(find(lifted,'anchors','axle').position[1],b.radius)
+  assert.ok(find(lifted,'anchors','grip.1').position[1]>b.grip[1]+.3)
+  assert.ok(lifted.contacts.filter(c=>c.id.startsWith('leg.')).every(c=>!c.active&&c.position[1]>.1))
+  const cart=planObject('dungCart'),flat=describeObject(cart),tipped=describeObject(cart,{tip:1})
+  assert.ok(find(tipped,'anchors','tail').position[1]<find(flat,'anchors','tail').position[1]-.4)
+  assert.deepEqual(tipped.rigs.tail.y,[0,1,0],'the tailboard hangs plumb')
+  assert.deepEqual(find(tipped,'anchors','shaft.1'),find(flat,'anchors','shaft.1'))
+})
+
+test('leaned and hung tools change from ground to wall contacts',()=>{
+  for (const kind of ['tineHarrow','dungFork','hayRake']) {
+    const pose=describeObject(planObject(kind),{stand:1}),active=pose.contacts.filter(c=>c.active)
+    const wall=active.filter(c=>c.role==='wall'),ground=active.filter(c=>c.role==='ground')
+    assert.ok(wall.length&&ground.length,kind)
+    for (const c of ground) close(c.position[1],0,.004,kind+' '+c.id)
+    assert.ok(wall.every(w=>w.position[1]>.9&&ground.every(g=>w.position[2]<g.position[2]-.1)),kind+' leans towards -Z')
+    // Nothing reaches through the wall it leans on.
+    withModel(kind,{},object=>{object.setState({stand:1});assert.ok(boundsOf(object)[2]>wall[0].position[2]-.012,kind)})
+  }
+  const hung=describeObject(planObject('scythe'),{hang:1}).contacts.filter(c=>c.active)
+  assert.deepEqual(hung.map(c=>c.role),['hook'])
+  assert.ok(hung[0].position[1]>1.4)
+})
+
+test('the well crank pays out as much rope as the bucket travels',()=>{
+  const plan=planObject('drawWell'),m=plan.measures,a=describeObject(plan,{wind:0}),b=describeObject(plan,{wind:1})
+  close((b.crankAngle-a.crankAngle)*(m.drumRadius+m.rope),m.travel)
+  close(b.ropeEnd-a.ropeEnd,m.travel)
+  close(find(b,'anchors','bail').position[1],b.ropeEnd)
+  assert.ok(b.rigs.bucket.origin[1]>m.rim,'the bucket clears the coping')
+  // Raising turns the side with the rope upwards.
+  assert.ok(describeObject(plan,{wind:.1}).rigs.drum.z[1]>a.rigs.drum.z[1])
+})
+
+test('the saw follows its kerf and the trough holds its level',()=>{
+  const buck=planObject('sawBuck'),m=buck.measures
+  close(describeObject(buck,{cut:0}).cutY,m.logY+m.radius)
+  assert.ok(describeObject(buck,{cut:1}).cutY>m.logY-m.radius,'a sliver holds the last cut')
+  withModel('waterTrough',{},object=>{
+    const water=object.group.children.find(c=>c.userData.rig==='water')
+    for (const fill of [.2,1]) {
+      const pose=object.setState({fill}),box=water.geometry.boundingBox
+      close(box.max.y,pose.level,1e-6);close(box.min.y,pose.level,1e-6)
+      assert.ok(pose.level<object.plan.measures.rim)
+    }
+    object.setState({fill:0})
+    assert.equal(water.visible,false)
+  })
 })
 
 test('the skin writer closes seams, places frames and trims at the floor',()=>{
