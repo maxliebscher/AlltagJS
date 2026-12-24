@@ -115,7 +115,7 @@ const measure=value=>Array.isArray(value)?'['+value.map(()=>'number').join(', ')
 function render(found) {
   const tuples=found.flatMap(({specs,kinds})=>kinds.map(kind=>{
     const {family,state={},measures={}}=specs[kind]
-    return '  '+kind+": ['"+family+"', "+shape(state,()=>'number')+', '+shape(measures,measure)+']\n'
+    return '  '+kind+": ['"+family+"', "+shape(state,()=>'number')+', '+shape(Object.fromEntries(Object.entries(measures).filter(([key])=>key!=='panels')),measure)+']\n'
   }))
   const files=new Map([
     ['plans.js',banner+'// Three-free plan modules by collection slug, read by src/plan.js.\n'+

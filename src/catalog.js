@@ -71,6 +71,12 @@ export function checkCollection(slug,{specs,pose}={},taken={}) {
     }
     for (const [key,v] of Object.entries(measures)) {
       named(key,'measure',at)
+      // Lettered faces, drawn by a graphics provider as on the core kinds.
+      if (key==='panels') {
+        if (!Array.isArray(v)||!v.length||!v.every(p=>plain(p)&&typeof p.id==='string'&&p.id&&Array.isArray(p.at)&&p.at.length===3&&
+          p.at.every(real)&&real(p.width)&&p.width>0&&real(p.height)&&p.height>0)) throw new TypeError(at+': panels need an id, a position and a size')
+        continue
+      }
       if (!real(v)&&!(Array.isArray(v)&&(v.length===2||v.length===3)&&v.every(real))) {
         throw new TypeError(at+': measure '+key+' must be a finite number, pair or triple (not -0)')
       }
