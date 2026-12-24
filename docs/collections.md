@@ -158,7 +158,7 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 | [Linen market booth](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=canvasBooth&seed=1993) | `canvasBooth` | 2.53 × 2.45 × 2.08 | — | A booth of rough poles under pitched linen. Goods lie on planks across two trestles. |
 | [Wooden barrow](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=barrowWood&seed=1993) | `barrowWood` | 1.75 × 0.73 × 0.69 | — | A plank-sided wheelbarrow with a spoked wheel in an iron tyre, for goods, earth or bricks. |
 | [Two-wheeled handcart](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=handDray&seed=1993) | `handDray` | 2.69 × 1.04 × 1.31 | load | A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks. |
-| [Brewer's dray](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=drayCart&seed=1993) | `drayCart` | 6.92 × 1.42 × 1.86 | load | A long low dray for a pair of horses beside its pole. Load brings casks or sacks between the stakes. |
+| [Brewer's dray](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=drayCart&seed=1993) | `drayCart` | 6.92 × 1.42 × 1.86 | roll, turn, load | A long low dray for a pair of horses beside its pole. Load brings casks or sacks between the stakes. |
 | [Draught harness](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=draughtHarness&seed=1993) | `draughtHarness` | 2.58 × 1.85 × 0.94 | hitch | Collar, hames, pad and breeching as worn by a horse of 1.6 metres. Hitch lifts the swingletree. |
 
 ## Cellar and harvest
