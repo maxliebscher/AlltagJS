@@ -204,6 +204,18 @@ function onCourt(state,site,probe) {
   const row=placeSet(court,{seed:state.seed,items:[{id:ITEM,kind:state.item,candidates:[{at:[-c[0],1.36-c[2]],yaw}]}]}).placed[0]
   return row?{...row,cleared:true,base:foot.base,shade:[...foot.center,foot.size[0]*1.3,foot.size[1]*1.2]}:null
 }
+// Boats and other hulls outgrow the court. They stand alone on open ground and
+// the demo leaves out the walls and houses around them.
+function onOpenGround(state,site,probe) {
+  if (Math.max(probe.size[0],probe.size[2])<=8.2) return null
+  const foot=footing(probe),[x,z]=foot.center
+  const row=placeSet({id:site.id,heightAt:site.heightAt},
+    {seed:state.seed,items:[{id:ITEM,kind:state.item,candidates:[{at:[-x,-z],yaw:0}]}]}).placed[0]
+  if (!row) return null
+  const grade=Math.tan(state.slope*Math.PI/180),key=['open',state.item,state.seed,state.slope,state.stage].join()
+  return {...row,cleared:true,alone:true,base:foot.base,shade:[x,z,foot.size[0]*1.1,foot.size[1]*1.3],
+    room:{key,grade,yard:[-60,-60,60,60],over:1.5,blocks:[]}}
+}
 // A requested item becomes its own independent placement. It shares the stream
 // placeSet would give it, so table and setts produce the same finish and wear.
 function showcase(state,site,result) {
@@ -211,8 +223,8 @@ function showcase(state,site,result) {
   const probe=planObject(state.item,{id:ITEM,seed})
   const foot=footing(probe)
   const table=result.placed.find(r=>r.id==='table')
-  const row=onCourt(state,site,probe)||(table&&onTable(state,probe,table,foot))||onSetts(state,site,result,foot)
-  if (row) result.placed.push({...row,room:sightRoom(state,row.cleared?[]:result.placed)})
+  const row=onCourt(state,site,probe)||onOpenGround(state,site,probe)||(table&&onTable(state,probe,table,foot))||onSetts(state,site,result,foot)
+  if (row) result.placed.push({...row,room:row.room??sightRoom(state,row.cleared?[]:result.placed)})
   else result.rejected.push({id:ITEM,kind:state.item,reason:'no-area'})
 }
 function stop(state) {

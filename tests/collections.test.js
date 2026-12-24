@@ -103,6 +103,9 @@ test('malformed collections are rejected before they can register',()=>{
   for (const key of ['up','distance','bottles','steer']) reject('kit',{testTrowel:{...entry,state:{[key]:0}}},/reserved/)
   for (const v of [2,-.1,-0,NaN,'0']) reject('kit',{testTrowel:{...entry,state:{open:v}}},/default/)
   reject('kit',{testTrowel:{...entry,state:{Open:0}}},/control name/)
+  const panel={id:'face',at:[0,.1,.02],width:.2,height:.1}
+  assert.deepEqual(checkCollection('test-kit',{specs:{testTrowel:{...entry,measures:{panels:[panel]}}},pose},core),['testTrowel'])
+  for (const v of [[],{},[{...panel,id:''}],[{...panel,at:[0,1]}],[{...panel,width:0}],[{...panel,height:NaN}]]) reject('kit',{testTrowel:{...entry,measures:{panels:v}}},/panels/)
   for (const v of [[1,2,3,4],[1],'1',[1,-0],-0,[1,NaN]]) reject('kit',{testTrowel:{...entry,measures:{m:v}}},/measure m/)
 })
 

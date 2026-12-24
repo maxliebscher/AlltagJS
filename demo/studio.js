@@ -143,7 +143,7 @@ function forget(id) {
 }
 function place(plan=scenePlan(),built=null) {
   if (plan.rejected.length) throw Error('No safe place for '+JSON.stringify(plan.rejected))
-  const ids=new Set(),cleared=plan.placed.some(r=>r.cleared)
+  const ids=new Set(),cleared=plan.placed.some(r=>r.cleared),alone=plan.placed.find(r=>r.alone)
   for (const row of plan.placed) {
     const {id,plan:p}=row
     ids.add(id)
@@ -184,6 +184,9 @@ function place(plan=scenePlan(),built=null) {
   // A record the plan no longer lists, such as a closed item, leaves the scene.
   for (const id of [...rows.keys()]) if (!ids.has(id)) forget(id)
   built?.dispose()
+  house.visible=distance.visible=!alone
+  deck.userData.open(!!alone)
+  lights.reach(alone?Math.max(...alone.plan.size)*.75:undefined)
   house.position.y=grades(state.slope)*({yard:-1.55,gate:-1.97,stop:-2.867})[state.site]
   if (house.userData.opposite) house.userData.opposite.position.y=grades(state.slope)*(8.26+2.867)
   distance.position.y=grades(state.slope)*4.88

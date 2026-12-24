@@ -8,6 +8,7 @@ export default {
   'cafe':()=>import('../collections/cafe.js'),
   'camp':()=>import('../collections/camp.js'),
   'carriages':()=>import('../collections/carriages.js'),
+  'carting':()=>import('../collections/carting.js'),
   'cellar':()=>import('../collections/cellar.js'),
   'concert':()=>import('../collections/concert.js'),
   'croft':()=>import('../collections/croft.js'),
@@ -26,7 +27,10 @@ export default {
   'potting':()=>import('../collections/potting.js'),
   'preserve':()=>import('../collections/preserve.js'),
   'quay':()=>import('../collections/quay.js'),
+  'shopfront':()=>import('../collections/shopfront.js'),
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
+  'travel':()=>import('../collections/travel.js'),
+  'watercraft':()=>import('../collections/watercraft.js'),
   'workshop':()=>import('../collections/workshop.js'),
 }

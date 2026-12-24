@@ -4,6 +4,7 @@ import { Box3, BufferGeometry, Color, Matrix4 } from 'three'
 import { planObject, checkPlan, describeObject, buildObject, createMaterials, kinds, familyOf, collectionOf } from 'alltagjs'
 import { Writer } from '../src/skin.js'
 import { gear } from '../src/collections/exhibition.js'
+import { harnessOf, ringAt } from '../src/collections/carting-plans.js'
 
 // Collections whose surfaces are written through the shared skin Writer.
 const collections={
@@ -17,12 +18,16 @@ const collections={
   cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
   carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
+  carting:['market',['canvasBooth','barrowWood','handDray','drayCart','draughtHarness']],
+  shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
   boats:['street',['riverBoat','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
+  travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
   travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll'],
@@ -30,7 +35,11 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
-  flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load']}
+  flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
+  cargoPunt:['load'],riverBarge:['mast','load'],
+  handDray:['load'],drayCart:['load'],draughtHarness:['hitch'],
+  noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
+  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -73,7 +82,8 @@ test('every kind has ground contacts, an oriented anchor, collision and a workin
   for (const kind of all) {
     const pose=describeObject(planObject(kind)),active=pose.contacts.filter(c=>c.active)
     assert.ok(active.length>0,kind+' needs a support')
-    for (const c of active) close(c.position[1],0,1e-6,kind+' contact '+c.id)
+    for (const c of active) if (c.role==='wall') close(c.position[2],0,1e-6,kind+' contact '+c.id)
+      else close(c.position[1],0,1e-6,kind+' contact '+c.id)
     assert.ok(pose.anchors.some(a=>useful.has(a.role)),kind+' needs a usable anchor')
     assert.ok(pose.collision.length>0&&pose.spaces.length>0,kind+' needs collision and clearance')
     for (const row of [...pose.contacts,...pose.anchors,...pose.collision,...pose.spaces,...pose.surfaces]) {
@@ -353,6 +363,99 @@ test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
     assert.equal(seats.length,6)
     for (const a of seats) assert.ok(object.parts.some(p=>p.id.startsWith('seat.')&&a.position[2]>=p.min[2]-.02&&a.position[2]<=p.max[2]+.02&&Math.abs(p.max[1]-a.position[1])<.003),a.id)
   })
+})
+
+test('the open cab rolls without slipping and its hood rises over the seat',()=>{
+  const cab=planObject('openCab'),m=cab.measures,q=describeObject(cab,{roll:.25})
+  close(q.travel,Math.PI/2*m.rear)
+  // Rolling towards +Z carries the top of every wheel forwards.
+  close(q.rigs.rear.y[2],1,1e-9)
+  assert.ok(q.rigs.front.z[1]<0)
+  const top=state=>withModel('openCab',{plan:{state}},object=>boundsOf(object)[4])
+  assert.ok(top({hood:0})<1.3,'folded hood stays low')
+  const high=top({hood:1})
+  assert.ok(high>m.seat+.9&&high<2,'raised hood clears a seated passenger')
+  // Neighbouring shells overlap at every opening, so no gap appears.
+  assert.ok(m.spread<m.fold[1]-m.fold[0])
+  for (const s of ['-1','1']) close(find(describeObject(cab),'anchors','seat.'+s).position[1],m.seat)
+})
+
+test('the automat drawer and the weighing hand follow their controls',()=>{
+  const box=planObject('coinAutomat')
+  close(describeObject(box,{pull:1}).rigs.drawer.origin[2]-describeObject(box,{pull:0}).rigs.drawer.origin[2],box.measures.travel)
+  const scale=planObject('personScale'),q=describeObject(scale,{load:.25})
+  close(q.kilograms,30)
+  // A quarter turn clockwise, seen from the front, points the hand to +X.
+  close(q.rigs.hand.y[0],1,1e-9)
+  const stand=find(q,'anchors','stand')
+  withModel('personScale',{},object=>close(object.parts.find(p=>p.id==='plate').max[1],stand.position[1],.003))
+})
+
+test('boats report their waterline and keep their floors above it',()=>{
+  for (const kind of collections.watercraft[1]) {
+    const plan=planObject(kind),loads=controls[kind]?.includes('load')?[0,.5,1]:[undefined]
+    let last=0
+    for (const load of loads) {
+      const pose=describeObject(plan,load===undefined?{}:{load}),line=find(pose,'anchors','waterline')
+      assert.deepEqual(line.position,[0,pose.draught,0],kind)
+      assert.ok(pose.draught>last,kind+' sinks with its load')
+      last=pose.draught
+      for (const deck of pose.surfaces) assert.ok(deck.position[1]>pose.draught+.01,kind+' / '+deck.id+' stays dry')
+      withModel(kind,{lod:'near'},object=>{
+        for (const part of object.parts.filter(p=>/^(floor|footing|deck)/.test(p.id))) assert.ok(part.min[1]>pose.draught,kind+' / '+part.id)
+      })
+    }
+  }
+})
+
+test('the barge lowers its mast between shelter and rails with taut stays',()=>{
+  withModel('riverBarge',{},object=>{
+    const top=()=>find(object,'anchors','masthead').position
+    assert.ok(top()[1]>9.5)
+    for (const mast of [1,.7,.35,0]) {
+      object.setState({mast})
+      object.group.updateMatrixWorld(true)
+      const {rigs,stay}=object.pose,mesh=object.group.getObjectByName('stay/'+object.parts.find(p=>p.rig==='stay').slot)
+      // The rope mesh spans one metre and ends at the hounds.
+      const end=[0,1,2].map(k=>rigs.stay.origin[k]+rigs.stay.y[k]*stay),hounds=[0,1,2].map(k=>rigs.mast.origin[k]+rigs.mast.y[k]*7.9)
+      assert.ok(dist(end,hounds)<1e-6,'stay reaches the hounds at '+mast)
+      const box=new Box3().setFromObject(mesh,true)
+      close(box.max.y,Math.max(end[1],rigs.stay.origin[1]),.05,'drawn stay')
+    }
+    const down=top()
+    assert.ok(down[0]<-3&&down[0]>-4.5&&down[1]>1.5&&down[1]<2.4,'the tip rests short of the shelter '+down)
+  })
+})
+
+test('cargo appears in steps without rebuilding the vehicle',()=>{
+  for (const kind of ['cargoPunt','riverBarge','handDray','drayCart']) withModel(kind,{lod:'mid'},object=>{
+    const count=()=>object.group.children.filter(m=>m.name.startsWith('load/')&&m.visible).reduce((n,m)=>n+Math.min(m.geometry.index.count,m.geometry.drawRange.count),0)
+    const steps=[0,.25,.5,.75,1].map(load=>{object.setState({load});return count()})
+    assert.equal(steps[0],0,kind+' starts empty')
+    steps.slice(1).forEach((n,i)=>assert.ok(n>steps[i],kind+' gains cargo '+steps))
+  })
+})
+
+test('the harness clears the documented horse and hooks onto the dray',()=>{
+  for (const build of [0,.5,1]) for (const lod of ['near','far']) withModel('draughtHarness',{lod,plan:{measures:{build}}},object=>{
+    const {body}=harnessOf(object.plan.measures),part=id=>find(object,'parts',id)
+    const under=Math.min(...[2.9,Math.PI].map(a=>ringAt(body.girth,a)[1]))
+    assert.ok(part('girth').min[1]<under,'girth passes below the barrel')
+    assert.ok(part('girth').min[1]>under-.03,'girth lies close')
+    assert.ok(part('pad').max[1]>ringAt(body.girth,0)[1]+.01,'pad lies on the back')
+    assert.ok(part('breeching').min[0]<body.seat.at[0]-body.seat.ring[0],'breeching runs behind the quarters')
+    // Taut or dropped, the traces keep their length and reach the ground or the hitch.
+    for (const hitch of [0,.5,1]) {
+      object.setState({hitch})
+      const h=find(object.pose,'anchors','hitch').position,{loop}=harnessOf(object.plan.measures)
+      close(Math.hypot(h[0]-loop[0],h[1]-loop[1]),object.plan.measures.trace+.05,1e-6,'trace length')
+      assert.equal(object.pose.contacts.some(c=>c.active),hitch===0,'swingletree lies down only when dropped')
+    }
+    const cart=describeObject(planObject('drayCart')),eye=find(cart,'anchors','hitch.1').position
+    close(find(object.pose,'anchors','hitch').position[1],eye[1],1e-6,'hitch height')
+    assert.ok(Math.abs(eye[2])>object.plan.size[2]/2,'both horses clear the pole')
+  })
+  assert.throws(()=>planObject('draughtHarness',{measures:{build:1.1}}),RangeError)
 })
 
 test('farm carts tip and roll about their axles',()=>{
