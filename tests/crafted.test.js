@@ -14,6 +14,8 @@ const collections={
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
+  cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','longStool']],
+  carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
@@ -22,13 +24,15 @@ const collections={
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
   travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
-const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
+const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
+  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll'],
+  turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
-const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]

@@ -5,7 +5,7 @@ import { Writer, TAU, mix, rnd, path } from './skin.js'
 // rope and field stone. Every helper writes through a skin Writer.
 const metres=.28/.64
 const slots=Object.fromEntries(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth',
-  'glass','window','paper'].map(k=>[k,[k,metres]]))
+  'glass','window','paper','lacquer'].map(k=>[k,[k,metres]]))
 /** Writer whose skins take UVs at .28 m per unit and gather grime near the ground. */
 export const crafted=b=>Object.assign(new Writer(b,{slots,wear:.22,
   dirt:(x,y)=>.12+.5*Math.exp(-Math.max(0,y)/.06)}),{floor:0})
