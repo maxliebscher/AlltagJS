@@ -41,7 +41,7 @@ test('the carriage door closes its opening and clears the wheels',()=>{
 })
 
 test('every wick anchor sits on the tip of a candle',()=>{
-  for (const [kind,count] of [['branchCandelabrum',4],['pillarCandlestick',1]]) using(kind,{},o=>{
+  for (const [kind,count] of [['branchCandelabrum',4],['pillarCandlestick',1],['tripodTorchere',1]]) using(kind,{},o=>{
     const wicks=o.anchors.filter(a=>a.id.startsWith('wick.'))
     assert.equal(wicks.length,count)
     for (const {position:[x,y,z]} of wicks) {
