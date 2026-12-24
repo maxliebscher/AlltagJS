@@ -9,6 +9,7 @@ import * as c_camp from '../collections/camp-plans.js'
 import * as c_carriages from '../collections/carriages-plans.js'
 import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_concert from '../collections/concert-plans.js'
+import * as c_croft from '../collections/croft-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
 import * as c_enamel from '../collections/enamel-plans.js'
 import * as c_excavation from '../collections/excavation-plans.js'
@@ -37,6 +38,7 @@ export default {
   'carriages':c_carriages,
   'cellar':c_cellar,
   'concert':c_concert,
+  'croft':c_croft,
   'cutting':c_cutting,
   'enamel':c_enamel,
   'excavation':c_excavation,

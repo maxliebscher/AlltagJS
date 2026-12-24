@@ -21,6 +21,7 @@ const collections={
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
   boats:['street',['riverBoat','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
+  croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
