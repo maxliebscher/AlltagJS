@@ -13,6 +13,7 @@ export default {
   'irrigation':()=>import('../collections/irrigation.js'),
   'laundry':()=>import('../collections/laundry.js'),
   'packing':()=>import('../collections/packing.js'),
+  'platform':()=>import('../collections/platform.js'),
   'pottery':()=>import('../collections/pottery.js'),
   'potting':()=>import('../collections/potting.js'),
   'preserve':()=>import('../collections/preserve.js'),

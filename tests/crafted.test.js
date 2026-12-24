@@ -14,9 +14,11 @@ const collections={
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
+  platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
-  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn']}
+  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
+  postClock:['time'],luggageTrolley:['roll']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -270,6 +272,30 @@ test('lights offer one mount for every bulb',()=>{
       const p=object.parts.find(p=>p.id==='bulb.'+i),a=find(pose,'anchors','bulb.'+i).position
       assert.ok(a.every((v,k)=>v>=p.min[k]&&v<=p.max[k]),'the anchor sits inside bulb '+i)
     }
+  })
+})
+
+test('both dials of the post clock show the same time clockwise',()=>{
+  const plan=planObject('postClock')
+  // Half past four, read by someone who faces the dial.
+  const pose=describeObject(plan,{time:4.5/12})
+  close(pose.hours,4.5)
+  for (const [side,s] of [['front',1],['rear',-1]]) for (const [hand,turns] of [['Hour',4.5/12],['Minute',.5]]) {
+    const tip=pose.rigs[side+hand].y,a=turns*2*Math.PI
+    close(tip[0]*s,Math.sin(a),1e-9,side+hand)
+    close(tip[1],Math.cos(a),1e-9,side+hand)
+  }
+})
+
+test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
+  const cart=planObject('luggageTrolley'),m=cart.measures,q=describeObject(cart,{roll:.25})
+  close(q.travel,Math.PI/2*m.radius)
+  // Rolling towards +X carries the top of the wheel forwards.
+  close(q.rigs.front.y[0],1,1e-9)
+  withModel('platformBench',{},object=>{
+    const seats=object.anchors.filter(a=>a.role==='seat')
+    assert.equal(seats.length,6)
+    for (const a of seats) assert.ok(object.parts.some(p=>p.id.startsWith('seat.')&&a.position[2]>=p.min[2]-.02&&a.position[2]<=p.max[2]+.02&&Math.abs(p.max[1]-a.position[1])<.003),a.id)
   })
 })
 

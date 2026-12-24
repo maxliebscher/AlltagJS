@@ -1,0 +1,38 @@
+{
+  "platformBench": {
+    "name": "Double platform bench",
+    "use": "Slatted seats face both ways and share one back. Three cast-iron frames carry them.",
+    "view": [
+      0.5,
+      0.35,
+      0.79
+    ]
+  },
+  "postClock": {
+    "name": "Post clock",
+    "use": "A cast-iron post with a dial on either side. One control moves all four hands through half a day.",
+    "view": [
+      0.4,
+      0.1,
+      0.91
+    ]
+  },
+  "luggageTrolley": {
+    "name": "Luggage trolley",
+    "use": "A flat plank deck on four spoked iron wheels. Roll it by the bent handle.",
+    "view": [
+      0.55,
+      0.42,
+      0.72
+    ]
+  },
+  "travelTrunk": {
+    "name": "Travelling trunk",
+    "use": "A domed trunk with oak slats, brass corners and a leather handle at each end.",
+    "view": [
+      0.5,
+      0.4,
+      0.77
+    ]
+  }
+}
