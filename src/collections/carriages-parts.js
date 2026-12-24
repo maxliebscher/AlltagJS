@@ -30,7 +30,7 @@ export function coachWheel(w,id,[x,y,z],R,s,{spokes=12,paint,line,width=.044}) {
  * Closed carriage body. A plan quarter runs from the door post along the side,
  * round the corner and to the middle of the end. Side and end lean with height.
  */
-export function coachBody(w,b,m,{paint,upper=hide,line,lining,seats}) {
+export function coachBody(w,b,m,{paint,upper=hide,top=upper,line,lining,seats}) {
   const D=m.door,F=m.floor,B=m.belt,H=m.roof,r=.085,g=.022
   // Lower panels tuck in towards the floor like a boat.
   const k=y=>y>=B?1:1-.62*((B-y)/(B-F))**2.1
@@ -92,7 +92,7 @@ export function coachBody(w,b,m,{paint,upper=hide,line,lining,seats}) {
     return [sx*x*v,y+rise*(1-v**3),sz*z*v,x*v/.28,z*v/.28,1]
   },{centre:true,seam:true,reverse:down,wear:.05,dirt:.1})
   lid('floor','lacquer',upper,F,0,0,true);lid('floor.top','cloth',lining,F+.03,.09,0,false)
-  lid('roof','lacquer',upper,H+.012,-.022,.075,false,w.detail(6,3,1));lid('ceiling','cloth',lining,H-.01,g,.03,true)
+  lid('roof','lacquer',top,H+.012,-.022,.075,false,w.detail(6,3,1));lid('ceiling','cloth',lining,H-.01,g,.03,true)
   rail('cornice','lacquer',upper,H,.022,-.010);rail('cornice.line','brass',line,H-.026,.006,-.004)
   for (const sx of signs) {
     beam(w,'cornice.door.'+sx,[sx*(W(H)+.010),H,-D],[sx*(W(H)+.010),H,D],[.044,.044],{name:'lacquer',color:upper,rough:0,cut:.012})
@@ -137,7 +137,10 @@ export function coachBody(w,b,m,{paint,upper=hide,line,lining,seats}) {
 // The knob sits on the closing edge of the door.
 const handle=(w,sx,m,B)=>({at:[sx*(m.width+.006),B-.075,-m.door+.055],...(sx<0?{reverse:true}:{})})
 
-/** Perch, axles, wheels, C-springs and braces of a four-wheeled carriage. */
+/**
+ * Perch, axles, wheels, C-springs and braces of a four-wheeled carriage. With m.strap
+ * there are two perches, m.perch from the middle, and the body lies on two long straps.
+ */
 export function underCarriage(w,b,m,{paint,line,rim}) {
   const [R,Q]=m.radii,[za,zb]=m.axles,T=m.track,o={wear:.12,dirt:.35,rough:0},n=w.detail(10,7,4)
   for (const [i,id] of ['rear','front'].entries()) {
@@ -158,7 +161,10 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
   for (const s of signs) beam(w,'front.block.'+s,[s*.40,Q,zb],[s*.40,bed-.03,zb],[.05,.06],{name:'lacquer',color:paint,...o})
   w.rig='fixed'
   beam(w,'front.upper',[-.50,R+.12,zb],[.50,R+.12,zb],[.075,.085],{name:'lacquer',color:paint,cut:.012,...o})
-  w.sweep('perch','lacquer',paint,curve([[0,R+.08,za],[0,.665,za*.6],[0,.645,0],[0,.665,zb*.6],[0,R+.08,zb]],w.detail(24,12,5)),[.040,.030],{n,wear:.1,dirt:.4})
+  const perch=(id,x)=>w.sweep(id,'lacquer',paint,curve([[x,R+.08,za],[x,.665,za*.6],[x,.645,0],[x,.665,zb*.6],[x,R+.08,zb]],w.detail(24,12,5)),[.040,.030],{n,wear:.1,dirt:.4})
+  if (m.strap) { for (const s of signs) perch('perch.'+s,s*m.perch);strapping(w,b,m,paint) }
+  else {
+  perch('perch',0)
   for (const s of signs) w.sweep('wing.'+s,'steel',iron,curve([[s*.38,R+.10,za],[s*.24,.70,za*.62],[0,.655,za*.12]],w.detail(12,6,3)),.014,{n,dirt:.4})
   // C-springs in leaves, with a leather brace round each.
   for (const [i,[z,d]] of [[za,-1],[zb,1]].entries()) for (const s of signs) {
@@ -172,6 +178,7 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
     b.box('buckle.'+i+'.'+s,'brass',[x,mix(top[1],low[1],.55),mix(top[2],low[2],.45)],[.058,.044,.022],{color:brassTone,radius:.003})
     beam(w,'loop.'+i+'.'+s,[x,m.floor+.05,d*(m.half*.40)],[x,m.floor+.06,d*(m.half*.60+.04)],[.045,.022],{name:'steel',color:iron,...o})
   }
+  }
   // Futchells, splinter bar and pole swing with the front axle.
   w.rig='steer'
   const [zs,xs]=m.bar
@@ -182,6 +189,27 @@ export function underCarriage(w,b,m,{paint,line,rim}) {
   turned(w,'pole.head','steel',iron,[[.026,m.pole-.07],[.030,m.pole-.06],[.030,m.pole-.01],[.020,m.pole]],{at:[0,.956,0],axis:'z',n:w.detail(16,10,6)})
   for (const s of signs) w.sweep('pole.ring.'+s,'steel',iron,path(w.detail(16,10,6),t=>[s*.035+s*.022*(1-cos(t*TAU)),.945+.024*sin(t*TAU),m.pole-.035]),.004,{n:w.detail(7,5,4),closed:true,normal:[0,0,1]})
   w.rig='fixed'
+}
+
+/** Two straps from posts on the front bed below the body to a winch at the rear, where they are drawn tight. */
+function strapping(w,b,m,paint) {
+  const [R]=m.radii,[za,zb]=m.axles,x=m.strap,y=R+.36,o={name:'lacquer',color:paint,rough:0,wear:.12,dirt:.3},n=w.detail(14,8,5)
+  for (const [i,z] of [za,zb].entries()) {
+    const d=i?-1:1
+    for (const s of signs) {
+      w.sweep('horn.'+i+'.'+s,'lacquer',paint,curve([[s*.44,R+.12,z],[s*.44,R+.24,z-d*.045],[s*.44,y,z],[s*.44,y+.09,z+d*.02]],w.detail(12,7,4)),t=>[mix(.036,.026,t),mix(.044,.030,t)],{n,normal:[1,0,0],wear:.12})
+      turned(w,'horn.cap.'+i+'.'+s,'brass',brassTone,[[.012,y+.085],[.030,y+.095],[.034,y+.120],[.020,y+.145],[0,y+.150]],{at:[s*.44,0,z+d*.02],n:w.detail(16,10,6)})
+    }
+    turned(w,'winch.'+i,'wood',0x6b4c30,[[0,-.47],[.030,-.47],[.030,.47],[0,.47]],{at:[0,y,z],axis:'x',n:w.detail(16,10,6)})
+  }
+  for (const s of signs) turned(w,'ratchet.'+s,'steel',iron,[[.030,s*.475-.008],[.060,s*.475-.008],[.060,s*.475+.008],[.030,s*.475+.008]],{at:[0,y,za],axis:'x',n:w.detail(18,12,8)})
+  // The body rests where the straps run level.
+  const e=m.half*.62,low=m.floor-.014
+  for (const s of signs) {
+    const line=[[s*x,y+.034,za-.012],[s*x,y+.030,za+.030],[s*x,mix(low,y,.45),mix(-e,za,.62)],[s*x,low+.010,-e],[s*x,low,-e*.8],[s*x,low,e*.8],[s*x,low+.010,e],[s*x,mix(low,y,.45),mix(e,zb,.62)],[s*x,y+.030,zb-.030],[s*x,y+.034,zb+.012]]
+    w.sweep('strap.'+s,'rubber',0x2c1d14,curve(line,w.detail(40,22,10)),[.009,.042],{n:w.detail(8,6,4),normal:[0,1,0]})
+    for (const d of signs) beam(w,'cradle.'+s+'.'+d,[s*x-.07,m.floor-.002,d*e*.86],[s*x+.07,m.floor-.002,d*e*.86],[.050,.022],{side:[0,0,1],name:'steel',color:iron,rough:0})
+  }
 }
 
 /** Square carriage lamp on a bracket. */
