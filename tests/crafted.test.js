@@ -26,6 +26,7 @@ const collections={
   boats:['street',['riverBoat','oarPair']],
   alley:['street',['washLine','pushCart','fruitStall']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
+  orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
@@ -38,7 +39,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   cargoPunt:['load'],riverBarge:['mast','load'],
   handDray:['load'],drayCart:['load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
-  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
+  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])

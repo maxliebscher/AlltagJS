@@ -184,6 +184,8 @@ export interface CollectionSpecs {
   carpetBeater: ['market', {}, {lobe: [number, number], apex: number, grip: [number, number], gripRadius: number, cane: number}]
   clothBrush: ['market', {}, {back: [number, number], stock: number, bristle: number, tufts: [number, number]}]
   washBoiler: ['market', {lid: number, door: number}, {radius: number, height: number, feet: number, capacity: number, lidOpen: number, doorOpen: number, door: [number, number], doorY: number, flue: [number, number]}]
+  treeTub: ['garden', {}, {height: number, top: number, foot: number, wall: number, soil: number, ring: number, ringY: number, capacity: number}]
+  rainBarrel: ['garden', {fill: number}, {base: number, height: number, bilge: number, head: number, wall: number, floor: number, tap: number, capacity: number}]
   potatoSack: ['market', {}, {capacity: number, base: [number, number], belly: [number, number], mouth: [number, number], rimY: number, fillY: number, cuff: number}]
   coalSack: ['market', {}, {capacity: number, body: [number, number], height: number, fillY: number, tearDepth: number, spillZ: number}]
   refuseSack: ['market', {}, {capacity: number, radius: number, shoulderY: number, tieY: number, topY: number}]
