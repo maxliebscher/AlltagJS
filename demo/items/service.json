@@ -1,0 +1,101 @@
+{
+  "typewriter": {
+    "name": "Typewriter",
+    "use": "A front-strike machine with four rows of keys. One key sends its type bar to the moving carriage.",
+    "view": [
+      0.4,
+      0.5,
+      0.77
+    ]
+  },
+  "telegraphKey": {
+    "name": "Telegraph key",
+    "use": "A brass lever on trunnions with a sprung contact and four terminals. Press the knob to close it.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "headphones": {
+    "name": "Pair of headphones",
+    "use": "Two receivers on a covered spring band with a cord and plug, laid on the table.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "messagePad": {
+    "name": "Message pad",
+    "use": "A bound pad of forms with a pencil across the uppermost sheet.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "deskBell": {
+    "name": "Counter bell",
+    "use": "A metal dome on a turned wooden base. Press the button to ring it.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "roomKey": {
+    "name": "Room key with tag",
+    "use": "A numbered metal tag linked to a key. The number follows the seed.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "clocheTray": {
+    "name": "Silver tray and dome",
+    "use": "A plate on an oval tray with handles. The dome rises and tips to show the dish.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "sodaSiphon": {
+    "name": "Soda siphon",
+    "use": "A glass bottle in wire netting with a plated head. The lever opens the spout.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "decanter": {
+    "name": "Decanter",
+    "use": "Cut glass with a faceted stopper. It lifts out and lies down beside the neck.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "flowerVase": {
+    "name": "Vase of flowers",
+    "use": "Roses and daisies on bent stems in a painted vase.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "teaService": {
+    "name": "Tea service",
+    "use": "Pot, milk jug, sugar bowl and two cups on saucers. The lid is set down behind the jug.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  }
+}

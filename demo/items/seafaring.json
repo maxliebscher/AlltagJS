@@ -1,0 +1,119 @@
+{
+  "corkJacket": {
+    "name": "Cork life jacket",
+    "use": "A canvas vest with twelve cork blocks and tied tapes. Lay it down or hang it by the neck.",
+    "view": [
+      0.25,
+      0.65,
+      0.72
+    ]
+  },
+  "ringBuoy": {
+    "name": "Ring lifebuoy",
+    "use": "A painted ring with a grab line. Its bands take the finish of the plan. Hang it from the peg anchor.",
+    "view": [
+      0.25,
+      0.7,
+      0.67
+    ]
+  },
+  "handLantern": {
+    "name": "Brass hand lantern",
+    "use": "An oil lantern with a guarded globe. The bail swings, and the flame anchor takes a light.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "binoculars": {
+    "name": "Field glasses",
+    "use": "Leather-covered glasses on their object lenses. The wheel runs the eyepieces out.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "sextant": {
+    "name": "Sextant",
+    "use": "A braced frame with telescope, mirrors and shades. The arm sweeps 120 marked degrees.",
+    "view": [
+      0.25,
+      0.65,
+      0.72
+    ]
+  },
+  "chartSet": {
+    "name": "Chart, rulers and dividers",
+    "use": "A chart with one end still rolled. The free ruler walks away and stays parallel.",
+    "view": [
+      0.05,
+      0.85,
+      0.52
+    ]
+  },
+  "speakingTrumpet": {
+    "name": "Speaking trumpet",
+    "use": "A brass trumpet standing on its bell. Lift it by the side handle.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "boatswainsCall": {
+    "name": "Boatswain's call",
+    "use": "A narrow whistle with ball and keel on a plaited lanyard.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "signalFlag": {
+    "name": "Folded signal flag",
+    "use": "Bunting folded for the locker with its toggle and tail ready to bend on.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "deckMop": {
+    "name": "Deck mop",
+    "use": "A yarn mop standing on its spread head. Lean it against the top anchor.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "holystone": {
+    "name": "Holystone with staff",
+    "use": "A sandstone block in an iron yoke. The staff swings as the stone is pushed over the planks.",
+    "view": [
+      0.6,
+      0.35,
+      0.72
+    ]
+  },
+  "tackleBlock": {
+    "name": "Two-sheave block",
+    "use": "An ash block on its cheek with rope over both sheaves. They turn as the falls run.",
+    "view": [
+      0.75,
+      0.5,
+      0.43
+    ]
+  },
+  "heavingLine": {
+    "name": "Heaving line",
+    "use": "A light line in a loose coil. The monkey's fist gives its end the weight to be thrown.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  }
+}

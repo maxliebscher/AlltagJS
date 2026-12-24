@@ -1,0 +1,110 @@
+{
+  "boundBook": {
+    "name": "Bound book",
+    "use": "A single cloth-bound book with a rounded spine and gilt lines. Pile several with different seeds.",
+    "view": [
+      0.35,
+      0.7,
+      0.62
+    ]
+  },
+  "openBook": {
+    "name": "Open book",
+    "use": "The book lies open on its back. One leaf turns over from right to left.",
+    "view": [
+      0.1,
+      0.75,
+      0.65
+    ]
+  },
+  "bookPile": {
+    "name": "Pile of books",
+    "use": "Books of several sizes, stacked slightly askew. The top one offers a surface.",
+    "view": [
+      0.85,
+      0.35,
+      0.4
+    ]
+  },
+  "foldedNewspaper": {
+    "name": "Folded newspaper",
+    "use": "A broadsheet folded twice with the front page upwards.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "openNewspaper": {
+    "name": "Open newspaper",
+    "use": "Two pages with columns, headings and small notices, still wavy from the fold.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "letterSet": {
+    "name": "Letter and fountain pen",
+    "use": "A written sheet beside its addressed envelope, with an open fountain pen across the page.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "playingCards": {
+    "name": "Playing cards",
+    "use": "A squared pack and a hand of seven. The control closes and spreads the fan.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "chessBoard": {
+    "name": "Chess board",
+    "use": "A folding board in the middle of a game. Every square carries a named cargo anchor.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "violin": {
+    "name": "Violin and bow",
+    "use": "The instrument lies on its back with the bow beside it. Neck and frog can be gripped.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "violinCase": {
+    "name": "Violin case",
+    "use": "A shaped wooden case with a baize lining. The lid opens on the long side.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "teddyBear": {
+    "name": "Teddy bear",
+    "use": "A seated mohair bear with jointed limbs, boot-button eyes and a ribbon.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "spinningTop": {
+    "name": "Spinning top",
+    "use": "A painted tin top. One control turns it through several rounds on its point.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  }
+}
