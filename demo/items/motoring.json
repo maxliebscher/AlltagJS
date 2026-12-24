@@ -1,0 +1,7 @@
+{
+  "prewarSaloon": {"name": "Pre-war saloon", "use": "A small two-door car about 1936 with free wings and running boards. The seed picks the paint, roll turns the wheels.", "view": [0.68, 0.3, 0.67]},
+  "dropsideLorry": {"name": "Dropside lorry", "use": "A bonneted lorry about 1936 with twin rear wheels and a timber bed.", "view": [0.7, 0.32, 0.64]},
+  "compactCar": {"name": "Compact car", "use": "A five-door hatchback about 2010 for kerbs and car parks. The seed picks the paint.", "view": [0.68, 0.3, 0.67]},
+  "deliveryVan": {"name": "Delivery van", "use": "A high-roofed van about 2010 with a sliding side door.", "view": [0.7, 0.28, 0.66]},
+  "motorScooter": {"name": "Motor scooter", "use": "A step-through scooter on its centre stand with room for two.", "view": [0.8, 0.28, 0.53]}
+}

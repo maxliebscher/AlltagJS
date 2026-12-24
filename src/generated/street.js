@@ -7,6 +7,7 @@ import * as c_carriages from '../collections/carriages.js'
 import * as c_concert from '../collections/concert.js'
 import * as c_exhibition from '../collections/exhibition.js'
 import * as c_luggage from '../collections/luggage.js'
+import * as c_motoring from '../collections/motoring.js'
 import * as c_platform from '../collections/platform.js'
 import * as c_quay from '../collections/quay.js'
 import * as c_seafaring from '../collections/seafaring.js'
@@ -22,6 +23,7 @@ export default {
   'concert':c_concert,
   'exhibition':c_exhibition,
   'luggage':c_luggage,
+  'motoring':c_motoring,
   'platform':c_platform,
   'quay':c_quay,
   'seafaring':c_seafaring,
