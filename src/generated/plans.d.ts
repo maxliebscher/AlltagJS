@@ -135,6 +135,8 @@ export interface CollectionSpecs {
   woodenBarrow: ['garden', {lift: number, roll: number}, {radius: number, axle: [number, number, number], grip: [number, number, number], foot: [number, number, number], swing: number, capacity: number}]
   dungCart: ['garden', {tip: number, load: number, roll: number, hitched: number}, {radius: number, track: number, floor: number, bed: [number, number], side: number, tailZ: number, swing: number, shaft: [number, number, number], prop: number, heap: number, capacity: number}]
   swingPlough: ['garden', {roll: number}, {radius: number, track: number, axleZ: number, point: [number, number, number], grip: [number, number, number], hitch: [number, number, number]}]
+  plankPlough: ['garden', {roll: number}, {radius: number, track: number, axleZ: number, point: [number, number, number], grip: [number, number, number], hitch: [number, number, number]}]
+  pegHarrow: ['garden', {}, {length: number, width: number, barY: number, pegs: number}]
   tineHarrow: ['garden', {stand: number}, {bars: number, pitch: number, rows: number, rowPitch: number, barY: number, length: number, angle: number, bridle: number}]
   dungFork: ['garden', {stand: number}, {tines: number, end: [number, number, number], belly: [number, number, number], tip: number, angle: number}]
   hayRake: ['garden', {stand: number}, {teeth: number, headZ: number, headY: number, end: [number, number, number], angle: number}]

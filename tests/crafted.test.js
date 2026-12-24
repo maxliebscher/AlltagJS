@@ -34,7 +34,7 @@ const collections={
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   bailey:['garden',['fieldGun','shotPile','gabion','budgeBarrel','fireBasket','mountingBlock','stoneSledge','masonBanker','hitchingRail']],
-  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
+  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','plankPlough','pegHarrow','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
@@ -48,7 +48,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   sextant:['arm'],chartSet:['spread'],holystone:['handle'],tackleBlock:['turn'],coalBarrow:['tip','load'],oilCan:['press'],
   teaCan:['lid','bail'],logBoard:['sheet'],typewriter:['key','carriage'],telegraphKey:['press'],deskBell:['press'],clocheTray:['lift'],
   sodaSiphon:['press'],decanter:['stopper'],teaService:['lid'],
-  cityCar:['roll','turn'],parcelVan:['roll','turn'],townBus:['roll','turn'],signalPost:['aspect','walk','side'],woodenBarrow:['lift','roll'],dungCart:['tip','load','roll','hitched'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
+  cityCar:['roll','turn'],parcelVan:['roll','turn'],townBus:['roll','turn'],signalPost:['aspect','walk','side'],woodenBarrow:['lift','roll'],dungCart:['tip','load','roll','hitched'],swingPlough:['roll'],plankPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   cargoPunt:['load'],riverBarge:['mast','load'],
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
