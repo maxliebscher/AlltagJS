@@ -91,7 +91,7 @@ export function coachBody(w,b,m,{paint,upper=hide,line,lining,seats}) {
     const [sx,sz,s]=outline[i%outline.length],[x,z]=point(y,s,inset)
     return [sx*x*v,y+rise*(1-v**3),sz*z*v,x*v/.28,z*v/.28,1]
   },{centre:true,seam:true,reverse:down,wear:.05,dirt:.1})
-  lid('floor','wood',0x5c452f,F,0,0,true);lid('floor.top','cloth',lining,F+.03,.09,0,false)
+  lid('floor','lacquer',upper,F,0,0,true);lid('floor.top','cloth',lining,F+.03,.09,0,false)
   lid('roof','lacquer',upper,H+.012,-.022,.075,false,w.detail(6,3,1));lid('ceiling','cloth',lining,H-.01,g,.03,true)
   rail('cornice','lacquer',upper,H,.022,-.010);rail('cornice.line','brass',line,H-.026,.006,-.004)
   for (const sx of signs) {
@@ -127,7 +127,7 @@ export function coachBody(w,b,m,{paint,upper=hide,line,lining,seats}) {
   }
   for (const [i,[z,face]] of seats.entries()) {
     const at=F+.02,X=W(B)-.05
-    block(w,'seat.base.'+i,'cloth',lining,[[at,X-.09,.19,0,z],[at+.24,X-.02,.21,0,z]],{cut:.01})
+    block(w,'seat.base.'+i,'cloth',lining,[[at,X-.12,.06,0,z+face*.10],[at+.10,X-.06,.12,0,z+face*.06],[at+.24,X-.02,.20,0,z]],{cut:.01})
     block(w,'seat.pad.'+i,'cloth',0x7d6a4c,[[at+.24,X-.02,.215,0,z],[at+.27,X,.23,0,z],[at+.34,X,.23,0,z],[at+.38,X-.03,.20,0,z]],{cut:.03})
     const zb=z-face*.23
     for (let j=0;j<(w.lod==='far'?1:6);j++) { const q=w.lod==='far'?X:X/6;block(w,'seat.back.'+i+'.'+j,'cloth',0x7d6a4c,[[at+.36,q-.008,.035,w.lod==='far'?0:-X+q*(2*j+1),zb],[at+.42,q-.002,.055,w.lod==='far'?0:-X+q*(2*j+1),zb],[at+.88,q-.002,.045,w.lod==='far'?0:-X+q*(2*j+1),zb-face*.01],[at+.94,q-.012,.02,w.lod==='far'?0:-X+q*(2*j+1),zb-face*.02]],{cut:.02}) }
