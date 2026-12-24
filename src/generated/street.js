@@ -10,6 +10,7 @@ import * as c_platform from '../collections/platform.js'
 import * as c_quay from '../collections/quay.js'
 import * as c_shopfront from '../collections/shopfront.js'
 import * as c_travel from '../collections/travel.js'
+import * as c_watercraft from '../collections/watercraft.js'
 export default {
   'alley':c_alley,
   'boats':c_boats,
@@ -21,4 +22,5 @@ export default {
   'quay':c_quay,
   'shopfront':c_shopfront,
   'travel':c_travel,
+  'watercraft':c_watercraft,
 }

@@ -2,6 +2,7 @@
 // Static market emitters by collection slug, read by src/market.js.
 import * as c_antique from '../collections/antique.js'
 import * as c_cafe from '../collections/cafe.js'
+import * as c_carting from '../collections/carting.js'
 import * as c_cellar from '../collections/cellar.js'
 import * as c_enamel from '../collections/enamel.js'
 import * as c_laundry from '../collections/laundry.js'
@@ -12,6 +13,7 @@ import * as c_streettrade from '../collections/streettrade.js'
 export default {
   'antique':c_antique,
   'cafe':c_cafe,
+  'carting':c_carting,
   'cellar':c_cellar,
   'enamel':c_enamel,
   'laundry':c_laundry,

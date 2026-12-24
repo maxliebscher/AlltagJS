@@ -1,0 +1,22 @@
+{
+  "rowingBoat": {
+    "name": "Clinker rowing boat",
+    "use": "A five-metre open boat of lapped strakes with three thwarts. Its oars lie ready inside.",
+    "view": [0.55, 0.42, 0.72]
+  },
+  "cargoPunt": {
+    "name": "Cargo punt",
+    "use": "A flat lighter with sloping ends, moved with a pole. Load stacks billets in its hold.",
+    "view": [0.55, 0.42, 0.72]
+  },
+  "riverBarge": {
+    "name": "River barge",
+    "use": "A long flat barge with a stern shelter. Mast lowers it aft for bridges, load fills the hold.",
+    "view": [0.62, 0.34, 0.7]
+  },
+  "coastalSailer": {
+    "name": "Two-masted coaster",
+    "use": "A round-bowed galiot with furled gaff sails, battened hatches and standing rigging.",
+    "view": [0.62, 0.2, 0.75]
+  }
+}
