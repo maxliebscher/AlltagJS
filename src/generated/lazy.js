@@ -3,6 +3,7 @@
 export default {
   'alley':()=>import('../collections/alley.js'),
   'antique':()=>import('../collections/antique.js'),
+  'bailey':()=>import('../collections/bailey.js'),
   'boats':()=>import('../collections/boats.js'),
   'cabinetry':()=>import('../collections/cabinetry.js'),
   'cafe':()=>import('../collections/cafe.js'),
