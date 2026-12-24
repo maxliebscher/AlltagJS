@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4"><strong>Watch with sound · 9 seconds</strong></a> ·
   <a href="docs/catalog.md">41 core objects</a> ·
-  <a href="docs/collections.md">365 objects in 40 collections</a> ·
+  <a href="docs/collections.md">373 objects in 41 collections</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
   <a href="#placing-a-set">Placement</a> ·
