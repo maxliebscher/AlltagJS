@@ -1,6 +1,6 @@
 import type { Material } from 'three'
 import type { Finish } from './plan.js'
-export type Slot = 'wood' | 'zinc' | 'steel' | 'enamel' | 'paint' | 'rubber' | 'cloth' | 'brass' | 'clay' | 'earth' | 'glass' | 'window' | 'water' | 'paper'
+export type Slot = 'wood' | 'zinc' | 'steel' | 'enamel' | 'paint' | 'rubber' | 'cloth' | 'brass' | 'clay' | 'earth' | 'glass' | 'window' | 'water' | 'paper' | 'lacquer'
 export type Overrides = Partial<Record<Slot, Material>>
 export type Debug = 'beauty' | 'slots' | 'wear' | 'wire'
 export interface MaterialOptions {
