@@ -2,10 +2,10 @@ import { Color } from 'three'
 import { signs, paintOf } from '../geometry.js'
 import { add, sub, mul } from '../math.js'
 import { TAU, mix, limit, smooth, rnd, path } from '../skin.js'
-import { crafted, turned, tone, oak, pine, iron } from '../craft.js'
+import { crafted, turned, tone, oak, pine, iron, cask, sack, cargo } from '../craft.js'
 import { tabernacle } from './watercraft-plans.js'
 import { hullOf, dull, crowd, planking, coat, shell, bar, stick, chest, strake, backbone, decking, spar, line, flake, furl,
-  cask, sack, cargo, tarred, standing, tanned } from './watercraft-parts.js'
+  tarred, standing, tanned } from './watercraft-parts.js'
 
 const {sin,cos,abs,max,min,PI}=Math
 const stations=(w,near,mid,far)=>path(w.detail(near,mid,far),t=>t)

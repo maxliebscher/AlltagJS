@@ -1,12 +1,12 @@
 import { Color, Float32BufferAttribute } from 'three'
 import { add, sub, mul, cross, dot, unit } from '../math.js'
 import { TAU, mix, limit, smooth, rnd, noise, path } from '../skin.js'
-import { hemp, iron } from '../craft.js'
+import { hemp } from '../craft.js'
 
 // Hulls, planking, spars and rope of the watercraft collection. A hull is a
 // surface at(u,v) → [x,y,z] of its starboard side (+Z), with u from the stern
 // 0 to the bow 1 and v from the keel or chine 0 to the rail 1.
-const {sin,cos,abs,sign,hypot,max,min}=Math
+const {sin,cos,abs,hypot,max,min}=Math
 export const tarred=0x2b241d,standing=0x2c2721,canvas=0xc6b893,tanned=0x7c4b33
 const G=.28,ink=new Color(0x15110d),weed=new Color(0x3c4029),pale=new Color(0x9a8f7a)
 
@@ -216,46 +216,4 @@ export function furl(w,id,a,b,r,{color=canvas,ties=6,squash=1,...o}={}) {
     const p=add(a,mul(d,t)),f=unit(d),s=[0,0,1],up=unit(cross(s,f)),q=body(t)+.006
     w.sweep(id+'.tie.'+i,'cloth',hemp,path(10,k=>add(p,add(mul(s,q*sin(k*TAU)),mul(up,q*squash*cos(k*TAU))))),.012,{n:4,closed:true})
   }
-}
-/** Hooped cask lying or standing on the given axis, R at the bilge, L long. */
-export function cask(w,id,at,R,L,{axis='z',tone=0x8a6844,n=w.detail(11,7,5)}={}) {
-  const place=p=>{const q=axis==='y'?p:axis==='x'?[p[1],p[2],p[0]]:[p[2],p[0],p[1]];return add(at,q)}
-  const near=w.lod==='near',hoop=new Color(iron),wood=new Color(tone),r=y=>R*(1-.17*y*y)
-  const rows=near?[[-1,1],[-.84,1],[-.84,0],[-.56,0],[-.56,1],[-.42,1],[-.42,0],[0,0],[.42,0],[.42,1],[.56,1],[.56,0],[.84,0],[.84,1],[1,1]]:
-    w.lod==='mid'?[[-1,0],[0,0],[1,0]]:[[-1,0],[1,0]]
-  w.skin(id,'wood',tone,n,rows.length-1,(u,_,i,j)=>{
-    const [y,h]=rows[j],a=u*TAU,q=(w.lod==='far'?R*.95:r(y))+(near&&h?.006:0)
-    return [...place([q*sin(a),y*L/2,q*cos(a)]),y*L/2/G,u*TAU*R/G,h?1:.86+.24*rnd(w.seed,i*5+3),0,h?hoop:wood]
-  },{seam:true,wear:.2,dirt:.1})
-  for (const s of [-1,1]) w.skin(id+'.head.'+s,'wood',tone,n,1,(u,v)=>{
-    const a=u*TAU,q=r(1)*v
-    return [...place([q*sin(a),s*(L/2-(near?.02*(1-v):0)),q*cos(a)]),q*sin(a)/G,q*cos(a)/G,.72+.2*v]
-  },{centre:true,seam:true,reverse:s>0})
-}
-/** Rounded filled sack. */
-export function sack(w,id,[x,y,z],[a,b,c],key) {
-  const n=w.detail(11,6,5),m=w.detail(6,3,3),f=(v,e)=>sign(v)*abs(v)**e,turn=(rnd(w.seed,key)-.5)*.22
-  w.skin(id,'cloth',[0xb8a67e,0xa8946c,0xc4b48e][key%3],n,m,(u,v)=>{
-    const t=u*TAU,k=(v-.5)*Math.PI,q=max(0,cos(k))**.55,X=a*f(cos(t),.6)*q,Z=-c*f(sin(t),.6)*q
-    return [x+X*cos(turn)+Z*sin(turn),y+b*f(sin(k),.75)*(1+.06*q*sin(3*t+key)),z-X*sin(turn)+Z*cos(turn),(x+X)/G,(z+Z+v*b*2)/G,.62+.4*v]
-  },{seam:true,poles:true,wear:0,dirt:.12})
-}
-
-/**
- * Cargo in equal steps. Each item writes one group of goods to the load rig
- * and the load control reveals the groups in order from fixed buffers.
- */
-export function cargo(w,b,items) {
-  const cuts=[]
-  w.rig='load'
-  items.forEach((item,i)=>{
-    item(i)
-    cuts.push(new Map([...b.batches].filter(([key])=>key.startsWith('load/')).map(([key,q])=>[key.slice(5),q.i.length])))
-  })
-  w.rig='fixed'
-  b.bindings.set('load',mesh=>({state})=>{
-    const k=Math.round(state.load*items.length),count=k?cuts[k-1].get(mesh.userData.slot)??0:0
-    mesh.visible=count>0
-    mesh.geometry.setDrawRange(0,count)
-  })
 }

@@ -2,6 +2,7 @@
 // Three-free plan modules by collection slug, read by src/plan.js.
 import * as c_cafe from '../collections/cafe-plans.js'
 import * as c_camp from '../collections/camp-plans.js'
+import * as c_carting from '../collections/carting-plans.js'
 import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
 import * as c_enamel from '../collections/enamel-plans.js'
@@ -24,6 +25,7 @@ import * as c_workshop from '../collections/workshop-plans.js'
 export default {
   'cafe':c_cafe,
   'camp':c_camp,
+  'carting':c_carting,
   'cellar':c_cellar,
   'cutting':c_cutting,
   'enamel':c_enamel,

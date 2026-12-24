@@ -39,7 +39,7 @@ const headings={
   cyclekit:'Cycle kit',storage:'Storage',cleaning:'Cleaning',orchard:'Orchard',fieldmeal:'Meals in the field',
   pottery:'Pottery workshop',excavation:'Excavation and survey',quay:'Quay and mooring',
   handcraft:'Traditional crafts',camp:'Camp and shelter',exhibition:'Exhibition and evening garden',platform:'Railway platform',
-  watercraft:'Working watercraft'
+  watercraft:'Working watercraft',carting:'Carts, drays and market booth'
 }
 export const named=slug=>Object.hasOwn(headings,slug)
 export const titleOf=slug=>named(slug)?headings[slug]:

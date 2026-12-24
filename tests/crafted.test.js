@@ -4,6 +4,7 @@ import { Box3, BufferGeometry, Color, Matrix4 } from 'three'
 import { planObject, checkPlan, describeObject, buildObject, createMaterials, kinds, familyOf, collectionOf } from 'alltagjs'
 import { Writer } from '../src/skin.js'
 import { gear } from '../src/collections/exhibition.js'
+import { harnessOf, ringAt } from '../src/collections/carting-plans.js'
 
 // Collections whose surfaces are written through the shared skin Writer.
 const collections={
@@ -16,10 +17,12 @@ const collections={
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
+  carting:['market',['canvasBooth','barrowWood','pushCart','drayCart','draughtHarness']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll'],cargoPunt:['load'],riverBarge:['mast','load']}
+  postClock:['time'],luggageTrolley:['roll'],cargoPunt:['load'],riverBarge:['mast','load'],
+  pushCart:['load'],drayCart:['load'],draughtHarness:['hitch']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -366,13 +369,35 @@ test('the barge lowers its mast between shelter and rails with taut stays',()=>{
   })
 })
 
-test('cargo appears in steps without rebuilding the hull',()=>{
-  for (const kind of ['cargoPunt','riverBarge']) withModel(kind,{lod:'mid'},object=>{
+test('cargo appears in steps without rebuilding the vehicle',()=>{
+  for (const kind of ['cargoPunt','riverBarge','pushCart','drayCart']) withModel(kind,{lod:'mid'},object=>{
     const count=()=>object.group.children.filter(m=>m.name.startsWith('load/')&&m.visible).reduce((n,m)=>n+Math.min(m.geometry.index.count,m.geometry.drawRange.count),0)
     const steps=[0,.25,.5,.75,1].map(load=>{object.setState({load});return count()})
     assert.equal(steps[0],0,kind+' starts empty')
     steps.slice(1).forEach((n,i)=>assert.ok(n>steps[i],kind+' gains cargo '+steps))
   })
+})
+
+test('the harness clears the documented horse and hooks onto the dray',()=>{
+  for (const build of [0,.5,1]) for (const lod of ['near','far']) withModel('draughtHarness',{lod,plan:{measures:{build}}},object=>{
+    const {body}=harnessOf(object.plan.measures),part=id=>find(object,'parts',id)
+    const under=Math.min(...[2.9,Math.PI].map(a=>ringAt(body.girth,a)[1]))
+    assert.ok(part('girth').min[1]<under,'girth passes below the barrel')
+    assert.ok(part('girth').min[1]>under-.03,'girth lies close')
+    assert.ok(part('pad').max[1]>ringAt(body.girth,0)[1]+.01,'pad lies on the back')
+    assert.ok(part('breeching').min[0]<body.seat.at[0]-body.seat.ring[0],'breeching runs behind the quarters')
+    // Taut or dropped, the traces keep their length and reach the ground or the hitch.
+    for (const hitch of [0,.5,1]) {
+      object.setState({hitch})
+      const h=find(object.pose,'anchors','hitch').position,{loop}=harnessOf(object.plan.measures)
+      close(Math.hypot(h[0]-loop[0],h[1]-loop[1]),object.plan.measures.trace+.05,1e-6,'trace length')
+      assert.equal(object.pose.contacts.some(c=>c.active),hitch===0,'swingletree lies down only when dropped')
+    }
+    const cart=describeObject(planObject('drayCart')),eye=find(cart,'anchors','hitch.1').position
+    close(find(object.pose,'anchors','hitch').position[1],eye[1],1e-6,'hitch height')
+    assert.ok(Math.abs(eye[2])>object.plan.size[2]/2,'both horses clear the pole')
+  })
+  assert.throws(()=>planObject('draughtHarness',{measures:{build:1.1}}),RangeError)
 })
 
 test('the skin writer closes seams, places frames and trims at the floor',()=>{

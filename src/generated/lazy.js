@@ -3,6 +3,7 @@
 export default {
   'cafe':()=>import('../collections/cafe.js'),
   'camp':()=>import('../collections/camp.js'),
+  'carting':()=>import('../collections/carting.js'),
   'cellar':()=>import('../collections/cellar.js'),
   'cutting':()=>import('../collections/cutting.js'),
   'enamel':()=>import('../collections/enamel.js'),
