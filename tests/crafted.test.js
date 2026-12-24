@@ -15,10 +15,11 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll']}
+  postClock:['time'],luggageTrolley:['roll'],cargoPunt:['load'],riverBarge:['mast','load']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -326,6 +327,51 @@ test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
     const seats=object.anchors.filter(a=>a.role==='seat')
     assert.equal(seats.length,6)
     for (const a of seats) assert.ok(object.parts.some(p=>p.id.startsWith('seat.')&&a.position[2]>=p.min[2]-.02&&a.position[2]<=p.max[2]+.02&&Math.abs(p.max[1]-a.position[1])<.003),a.id)
+  })
+})
+
+test('boats report their waterline and keep their floors above it',()=>{
+  for (const kind of collections.watercraft[1]) {
+    const plan=planObject(kind),loads=controls[kind]?.includes('load')?[0,.5,1]:[undefined]
+    let last=0
+    for (const load of loads) {
+      const pose=describeObject(plan,load===undefined?{}:{load}),line=find(pose,'anchors','waterline')
+      assert.deepEqual(line.position,[0,pose.draught,0],kind)
+      assert.ok(pose.draught>last,kind+' sinks with its load')
+      last=pose.draught
+      for (const deck of pose.surfaces) assert.ok(deck.position[1]>pose.draught+.01,kind+' / '+deck.id+' stays dry')
+      withModel(kind,{lod:'near'},object=>{
+        for (const part of object.parts.filter(p=>/^(floor|footing|deck)/.test(p.id))) assert.ok(part.min[1]>pose.draught,kind+' / '+part.id)
+      })
+    }
+  }
+})
+
+test('the barge lowers its mast between shelter and rails with taut stays',()=>{
+  withModel('riverBarge',{},object=>{
+    const top=()=>find(object,'anchors','masthead').position
+    assert.ok(top()[1]>9.5)
+    for (const mast of [1,.7,.35,0]) {
+      object.setState({mast})
+      object.group.updateMatrixWorld(true)
+      const {rigs,stay}=object.pose,mesh=object.group.getObjectByName('stay/'+object.parts.find(p=>p.rig==='stay').slot)
+      // The rope mesh spans one metre and ends at the hounds.
+      const end=[0,1,2].map(k=>rigs.stay.origin[k]+rigs.stay.y[k]*stay),hounds=[0,1,2].map(k=>rigs.mast.origin[k]+rigs.mast.y[k]*7.9)
+      assert.ok(dist(end,hounds)<1e-6,'stay reaches the hounds at '+mast)
+      const box=new Box3().setFromObject(mesh,true)
+      close(box.max.y,Math.max(end[1],rigs.stay.origin[1]),.05,'drawn stay')
+    }
+    const down=top()
+    assert.ok(down[0]<-3&&down[0]>-4.5&&down[1]>1.5&&down[1]<2.4,'the tip rests short of the shelter '+down)
+  })
+})
+
+test('cargo appears in steps without rebuilding the hull',()=>{
+  for (const kind of ['cargoPunt','riverBarge']) withModel(kind,{lod:'mid'},object=>{
+    const count=()=>object.group.children.filter(m=>m.name.startsWith('load/')&&m.visible).reduce((n,m)=>n+Math.min(m.geometry.index.count,m.geometry.drawRange.count),0)
+    const steps=[0,.25,.5,.75,1].map(load=>{object.setState({load});return count()})
+    assert.equal(steps[0],0,kind+' starts empty')
+    steps.slice(1).forEach((n,i)=>assert.ok(n>steps[i],kind+' gains cargo '+steps))
   })
 })
 
