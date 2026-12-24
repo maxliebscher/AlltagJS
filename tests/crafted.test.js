@@ -287,6 +287,36 @@ test('both dials of the post clock show the same time clockwise',()=>{
   }
 })
 
+test('trunk lid and clock dials face outwards',()=>{
+  // Area-weighted normal of one part, from its triangles.
+  const facing=(object,id)=>{
+    const part=object.parts.find(p=>p.id===id),n=[0,0,0]
+    object.group.traverse(mesh=>{
+      if (!mesh.isMesh||!mesh.geometry.index) return
+      const {position}=mesh.geometry.attributes,index=mesh.geometry.index
+      if (part.first+part.count>index.count) return
+      const at=i=>[0,1,2].map(k=>position.getComponent(index.getX(i),k)),sum=[0,0,0]
+      const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity]
+      for (let i=part.first;i<part.first+part.count;i+=3) {
+        const [a,b,c]=[at(i),at(i+1),at(i+2)],u=b.map((v,k)=>v-a[k]),v=c.map((v,k)=>v-a[k])
+        for (const p of [a,b,c]) p.forEach((q,k)=>{low[k]=Math.min(low[k],q);high[k]=Math.max(high[k],q)})
+        for (let k=0;k<3;k++) sum[k]+=u[(k+1)%3]*v[(k+2)%3]-u[(k+2)%3]*v[(k+1)%3]
+      }
+      if (low.every((v,k)=>Math.abs(v-part.min[k])<1e-6)&&high.every((v,k)=>Math.abs(v-part.max[k])<1e-6)) sum.forEach((v,k)=>{n[k]=v})
+    })
+    return n
+  }
+  withModel('travelTrunk',{},object=>{
+    assert.ok(facing(object,'lid')[1]>.1)
+    assert.ok(facing(object,'lid.end.1')[0]>.01)
+    assert.ok(facing(object,'lid.end.-1')[0]<-.01)
+  })
+  withModel('postClock',{},object=>{
+    assert.ok(facing(object,'dial.front')[2]>.1)
+    assert.ok(facing(object,'dial.rear')[2]<-.1)
+  })
+})
+
 test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
   const cart=planObject('luggageTrolley'),m=cart.measures,q=describeObject(cart,{roll:.25})
   close(q.travel,Math.PI/2*m.radius)

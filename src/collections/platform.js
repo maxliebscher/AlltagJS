@@ -107,8 +107,8 @@ const emitters={
     const X=.445,Z=.255,H=m.body,skin=tone(w,1,hide),n=w.detail(20,12,6),rise=.17
     const arch=(t,k=0)=>{const a=Math.PI*t;return [H+(rise+k)*sin(a)**.8,-(Z+k)*cos(a)]}
     block(w,'body','cloth',skin,[[.020,X,Z],[H,X,Z]],{cut:.006,wear:.3})
-    w.skin('lid','cloth',skin,n,1,(u,v)=>{const [y,z]=arch(u);return [mix(-X,X,v),y,z,v*2*X/.28,u*1.2,1]},{wear:.35,reverse:true})
-    for (const s of signs) w.skin('lid.end.'+s,'cloth',skin,n,1,(u,v)=>{const [y,z]=arch(u);return [s*X,mix(H,y,v),z,z/.28,y/.28,.95]},{reverse:s<0})
+    w.skin('lid','cloth',skin,n,1,(u,v)=>{const [y,z]=arch(u);return [mix(-X,X,v),y,z,v*2*X/.28,u*1.2,1]},{wear:.35})
+    for (const s of signs) w.skin('lid.end.'+s,'cloth',skin,n,1,(u,v)=>{const [y,z]=arch(u);return [s*X,mix(H,y,v),z,z/.28,y/.28,.95]},{reverse:s>0})
     b.box('seam','brass',[0,H,0],[2*X+.004,.008,2*Z+.004],{color:0x8d713c,radius:.001})
     // Ash slats run over the lid and around the body.
     for (const [i,x] of [-.30,0,.30].entries()) {
