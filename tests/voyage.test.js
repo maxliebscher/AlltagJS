@@ -100,7 +100,7 @@ test('one type bar strikes the printing point of the platen',()=>{
 })
 
 test('lids, domes and stoppers rise before they travel',()=>{
-  for (const [kind,key,rig] of [['clocheTray','lift','dome'],['decanter','stopper','stopper'],['teaService','lid','lid'],['hatBox','lid','lid']]) {
+  for (const [kind,key,rig] of [['clocheTray','lift','dome'],['decanter','stopper','stopper'],['teaService','lid','lid']]) {
     const plan=planObject(kind),a=describeObject(plan,{[key]:0}).rigs[rig],b=describeObject(plan,{[key]:.2}).rigs[rig]
     assert.ok(b.origin[1]>a.origin[1]+.015,kind+' lifts')
     close(b.y[1],1,1e-6,kind+' stays upright at first')

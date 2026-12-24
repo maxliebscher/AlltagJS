@@ -1,0 +1,56 @@
+{
+  "amphoraStand": {
+    "name": "Wine amphora in a stand",
+    "use": "A pointed transport amphora held upright by a three-legged oak ring.",
+    "view": [
+      0.4,
+      0.2,
+      0.9
+    ]
+  },
+  "amphoraRack": {
+    "name": "Rack of four amphorae",
+    "use": "Four amphorae dividing a low timber frame. Set racks side by side for a store.",
+    "view": [
+      0.6,
+      0.35,
+      0.75
+    ]
+  },
+  "dolium": {
+    "name": "Earthenware store jar",
+    "use": "A dolium with two pressed bands and a stone lid. Sink it into the floor or stand it free.",
+    "view": [
+      0.4,
+      0.35,
+      0.85
+    ]
+  },
+  "lampStand": {
+    "name": "Bronze lamp stand",
+    "use": "A fluted shaft on three feet with an oil lamp. Put a flame or a light at its flame anchor.",
+    "view": [
+      0.3,
+      0.15,
+      0.94
+    ]
+  },
+  "curvedStool": {
+    "name": "Curved folding stool",
+    "use": "Crossed bronze legs with a sagging leather seat between two rails.",
+    "view": [
+      0.55,
+      0.4,
+      0.75
+    ]
+  },
+  "marbleBench": {
+    "name": "Marble bench",
+    "use": "A moulded slab on two scrolled supports, seating three.",
+    "view": [
+      0.5,
+      0.35,
+      0.8
+    ]
+  }
+}

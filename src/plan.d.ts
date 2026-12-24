@@ -114,6 +114,8 @@ export interface PoseData<K extends Kind = Kind> {
   wheelSlots?: Array<{ id: string, x: number, radius: number, width: number }>
   glassSlot?: 'window'
   strokeAngle?: number
+  /** Height of the water surface above the keel of a boat. */
+  draught?: number
 }
 export type Pose<K extends Kind = Kind> = PoseData<K> & (
   K extends 'wateringCan' ? { water: Liquid & { outletHead: number } } :

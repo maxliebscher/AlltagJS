@@ -52,5 +52,14 @@
       0.5,
       0.71
     ]
+  },
+  "linenBooth": {
+    "name": "Linen market booth",
+    "use": "A linen sheet over a lashed pole frame. Set a trestle table or barrels underneath; its high side faces the customer.",
+    "view": [
+      0.6,
+      0.22,
+      -0.78
+    ]
   }
 }

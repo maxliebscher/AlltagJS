@@ -162,8 +162,11 @@ function showItem(config) {
     const grade=-Math.tan(config.slope*Math.PI/180)
     bearing(feet.map(({position:[,y,z]})=>y-grade*z))
     // Only a piece too long for a yard bay takes the cleared court, inside its walls.
+    // Longer than the court itself, it stands alone on open ground.
     assert.equal(!!row.cleared,Math.max(row.plan.size[0],row.plan.size[2])>4)
-    if (row.cleared) for (const {position:[x,,z]} of feet) assert.ok(Math.abs(x)<4.17&&z>-1.83&&z<4.545,config.item+' stands inside the walls')
+    assert.equal(!!row.alone,Math.max(row.plan.size[0],row.plan.size[2])>8.2)
+    if (row.alone) assert.deepEqual(row.room.blocks,[])
+    else if (row.cleared) for (const {position:[x,,z]} of feet) assert.ok(Math.abs(x)<4.17&&z>-1.83&&z<4.545,config.item+' stands inside the walls')
     else for (const shape of row.occupied) assert.ok(shape.every(([x])=>x>1.36)||shape.every(([x])=>x< -.06))
   }
   return row

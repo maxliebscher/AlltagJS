@@ -39,7 +39,10 @@ const headings={
   joinery:'Joinery',maintenance:'Maintenance and repair',roadwork:'Roadwork',streettrade:'Street trade',
   cyclekit:'Cycle kit',storage:'Storage',cleaning:'Cleaning',orchard:'Orchard',fieldmeal:'Meals in the field',
   pottery:'Pottery workshop',excavation:'Excavation and survey',quay:'Quay and mooring',
-  handcraft:'Traditional crafts',camp:'Camp and shelter',exhibition:'Exhibition and evening garden',platform:'Railway platform'
+  handcraft:'Traditional crafts',camp:'Camp and shelter',exhibition:'Exhibition and evening garden',platform:'Railway platform',cabinetry:'Cabinet furniture and candlelight',
+  carriages:'Horse-drawn carriages',
+  antique:'Classical antiquity',concert:'Concert platform',boats:'River boats',
+  farmstead:'Farmyard around 1900',alley:'Old town lane',watercraft:'Working watercraft',carting:'Carts, drays and market booth',shopfront:'Shop front and entrance',travel:'Travelling about 1900',orangery:'Tubs and rainwater'
 }
 export const named=slug=>Object.hasOwn(headings,slug)
 export const titleOf=slug=>named(slug)?headings[slug]:

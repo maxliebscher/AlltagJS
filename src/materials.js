@@ -12,6 +12,7 @@ const recipes = {
   paint:   ['paint', .59, .19, .45],
   rubber:  ['rubber', .87, .01, .55],
   cloth:   ['cloth', .98, 0, .48],
+  lacquer: [null, .27, .02, 0],
   brass:   ['steel', .39, .74, .22],
   clay:    ['clay', .89, 0, .58],
   earth:   ['earth', .955, 0, .84],
@@ -23,7 +24,7 @@ const recipes = {
 export const finishes=Object.freeze({pine:0x41685a,oxblood:0x984634,sea:0x397478,butter:0xd19b38,
   sage:0x768975,ivory:0xede2c2,ink:0x273b40})
 export const tint={wood:0xbe8a51,zinc:0xb6b8ad,steel:0x777a72,enamel:0xf2e5cf,paint:0x486658,
-  rubber:0x282825,cloth:0xd8bd93,brass:0xd2a35a,clay:0xad6445,earth:0x563823,glass:0x224129,window:0x9fadab,water:0x609189,paper:0xfff2d6}
+  rubber:0x282825,cloth:0xd8bd93,brass:0xd2a35a,lacquer:0x1b1613,clay:0xad6445,earth:0x563823,glass:0x224129,window:0x9fadab,water:0x609189,paper:0xfff2d6}
 export function createMaterials({size=256,wetness=0,overrides={},debug='beauty'}={}) {
   number(wetness,'wetness',0,1)
   if (![0,64,128,256,512,1024].includes(size)) throw new RangeError('Unsupported pattern size')

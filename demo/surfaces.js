@@ -74,6 +74,11 @@ export function paving(scene,patterns,seed,wet,mode) {
   base.position.y=mode==='stop'?-.12:-.011
   base.receiveShadow=true
   deck.add(base)
+  // Open ground: the bare bed without its setts, wide enough for a hull.
+  deck.userData.open=alone=>{
+    for (const child of deck.children) child.visible=!alone||child===base
+    base.scale.setScalar(alone?5:1)
+  }
   const piles=Array.from({length:8},()=>[])
   const water=[.77,-.81]
   for (let row=mode==='gate'?-41:-21;row<=39;row++) for (let i=mode==='stop'?-46:-27;i<=(mode==='stop'?46:27);i++) {
@@ -173,13 +178,21 @@ export function sky(scene,wet) {
   key.position.set(-5.4,6.02,4.11)
   key.castShadow=true
   key.shadow.mapSize.set(2048,2048)
-  const span=5.2
-  Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.25,far:22})
-  key.shadow.camera.updateProjectionMatrix()
   key.shadow.bias=-.000115
   key.shadow.normalBias=.0029
   key.shadow.radius=wet?3.5:1.8
   const hemi=new T.HemisphereLight(wet?0xd4e8f4:0xd4e8ff,0xd4a674,wet?.91:.69)
   scene.add(key,key.target,hemi)
-  return {key,dispose(){t.dispose();key.shadow.dispose();scene.remove(key,key.target,hemi)}}
+  const home=key.position.clone(),haze=scene.fog.density
+  // Half width in metres of the lit scene. A hull on open ground needs more
+  // shadow range and thinner haze than the court.
+  function reach(span=5.2) {
+    const far=Math.max(1,span/5.2)
+    key.position.copy(home).multiplyScalar(far)
+    Object.assign(key.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:.25,far:22*far})
+    key.shadow.camera.updateProjectionMatrix()
+    scene.fog.density=haze/far
+  }
+  reach()
+  return {key,reach,dispose(){t.dispose();key.shadow.dispose();scene.remove(key,key.target,hemi)}}
 }
