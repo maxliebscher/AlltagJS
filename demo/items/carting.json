@@ -16,7 +16,7 @@
   },
   "drayCart": {
     "name": "Brewer's dray",
-    "use": "A long low dray for a pair of horses beside its pole. Load brings casks or sacks between the stakes.",
+    "use": "A long low dray for a pair of horses beside its pole. Roll the wheels or swing the pole. Load brings casks or sacks between the stakes.",
     "view": [0.6, 0.34, 0.72]
   },
   "draughtHarness": {

@@ -480,7 +480,7 @@ const emitters={
       const [y,z]=q>.45?[mix(edge,y0,((q-.45)/.55)),W(mix(edge,y0,(q-.45)/.55))]:[edge+(yt-edge)*cos(q/.45*PI/2)**.8,W(edge)*sin(q/.45*PI/2)**.7]
       const c=y0+.30
       return [x,c+(y-c)*e,s*z*e]
-    },[w.detail(48,28,16),w.detail(60,30,14)],w.detail(1500,420,0),{color:meadow,tones:grass,rough:.055,length:[.07,.24],calm:(u,v)=>limit((.5-abs(u%1-.5))*14)*limit(end(v)[1]*2-.8),
+    },[w.detail(48,28,16),w.detail(60,30,14)],w.detail(800,240,0),{color:meadow,tones:grass,rough:.055,wisps:w.detail(850,450,150),wisp:w.lod==='far'?[.3,.48]:[.18,.36],length:[.07,.24],calm:(u,v)=>limit((.5-abs(u%1-.5))*14)*limit(end(v)[1]*2-.8),
       bound:([x,y,z])=>[Math.max(-F-.05,Math.min(F+.05,x)),y,z]})
     reshape(b,'hay','fill',([x,y,z],t)=>{const q=y0+(Math.min(y,yt)-y0)*t;return [x,q,z*Math.max(.3,W(Math.max(y0,q))/W(Math.max(y0,y)))]})
     w.rig='fixed'
@@ -632,8 +632,8 @@ const emitters={
     heap(w,'hay',(u,v)=>{
       const a=u*TAU,h=limit((v-.2)/.8),r=v<.2?E(0)*(v/.2)**.8:E(h),sag=(.07*sin(a*3+1)+.014*sin(a*11)+.010*sin(a*19+2))*(1-h)
       return [r*cos(a),y0+(v<.2?.10*(1-v/.2):0)+sag+(Yt-y0)*h,-r*sin(a)]
-    },[w.detail(72,40,20),w.detail(50,25,15)],w.detail(2300,620,0),{color:meadow,tones:grass,rough:.095,length:[.10,.32],calm:(u,v)=>limit(abs(v-.2)*40),
-      bound:([x,y,z])=>{const k=Math.min(1,E(0)/Math.max(1e-6,Math.hypot(x,z)));return [x*k,y,z*k]}})
+    },[w.detail(72,40,20),w.detail(50,25,15)],w.detail(1100,320,0),{color:meadow,tones:grass,rough:.095,wisps:w.detail(1500,800,280),wisp:w.lod==='far'?[.46,.7]:[.28,.52],length:[.10,.32],calm:(u,v)=>limit(abs(v-.2)*40),
+      bound:([x,y,z])=>{const k=Math.min(1,E(0)/Math.max(1e-6,Math.hypot(x,z)));return [x*k,Math.max(.16,y),z*k]}})
     reshape(b,'hay','load',([x,y,z],t)=>{
       // A small load is a low dome on the bottom rungs.
       const q=y0+(y-y0)*t,h=limit((y-y0)/(Yt-y0)),e=E(h),k=mix(E(0)*(1-h**3)**.6,e,t**.7)/Math.max(.05,e)

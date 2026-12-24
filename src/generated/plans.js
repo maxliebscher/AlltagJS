@@ -19,6 +19,7 @@ import * as c_handcraft from '../collections/handcraft-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
+import * as c_orangery from '../collections/orangery-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
 import * as c_platform from '../collections/platform-plans.js'
 import * as c_pottery from '../collections/pottery-plans.js'
@@ -29,6 +30,7 @@ import * as c_shopfront from '../collections/shopfront-plans.js'
 import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
 import * as c_traffic from '../collections/traffic-plans.js'
+import * as c_travel from '../collections/travel-plans.js'
 import * as c_watercraft from '../collections/watercraft-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
@@ -51,6 +53,7 @@ export default {
   'hardware':c_hardware,
   'irrigation':c_irrigation,
   'laundry':c_laundry,
+  'orangery':c_orangery,
   'packing':c_packing,
   'platform':c_platform,
   'pottery':c_pottery,
@@ -61,6 +64,7 @@ export default {
   'streettrade':c_streettrade,
   'tillage':c_tillage,
   'traffic':c_traffic,
+  'travel':c_travel,
   'watercraft':c_watercraft,
   'workshop':c_workshop,
 }
