@@ -19,6 +19,7 @@ import * as c_preserve from '../collections/preserve-plans.js'
 import * as c_quay from '../collections/quay-plans.js'
 import * as c_streettrade from '../collections/streettrade-plans.js'
 import * as c_tillage from '../collections/tillage-plans.js'
+import * as c_travel from '../collections/travel-plans.js'
 import * as c_workshop from '../collections/workshop-plans.js'
 export default {
   'cafe':c_cafe,
@@ -40,5 +41,6 @@ export default {
   'quay':c_quay,
   'streettrade':c_streettrade,
   'tillage':c_tillage,
+  'travel':c_travel,
   'workshop':c_workshop,
 }

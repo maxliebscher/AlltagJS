@@ -15,10 +15,12 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll']}
+  postClock:['time'],luggageTrolley:['roll'],
+  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -327,6 +329,32 @@ test('the trolley rolls without slipping and bench seats sit on the slats',()=>{
     assert.equal(seats.length,6)
     for (const a of seats) assert.ok(object.parts.some(p=>p.id.startsWith('seat.')&&a.position[2]>=p.min[2]-.02&&a.position[2]<=p.max[2]+.02&&Math.abs(p.max[1]-a.position[1])<.003),a.id)
   })
+})
+
+test('the open cab rolls without slipping and its hood rises over the seat',()=>{
+  const cab=planObject('openCab'),m=cab.measures,q=describeObject(cab,{roll:.25})
+  close(q.travel,Math.PI/2*m.rear)
+  // Rolling towards +Z carries the top of every wheel forwards.
+  close(q.rigs.rear.y[2],1,1e-9)
+  assert.ok(q.rigs.front.z[1]<0)
+  const top=state=>withModel('openCab',{plan:{state}},object=>boundsOf(object)[4])
+  assert.ok(top({hood:0})<1.3,'folded hood stays low')
+  const high=top({hood:1})
+  assert.ok(high>m.seat+.9&&high<2,'raised hood clears a seated passenger')
+  // Neighbouring shells overlap at every opening, so no gap appears.
+  assert.ok(m.spread<m.fold[1]-m.fold[0])
+  for (const s of ['-1','1']) close(find(describeObject(cab),'anchors','seat.'+s).position[1],m.seat)
+})
+
+test('the automat drawer and the weighing hand follow their controls',()=>{
+  const box=planObject('coinAutomat')
+  close(describeObject(box,{pull:1}).rigs.drawer.origin[2]-describeObject(box,{pull:0}).rigs.drawer.origin[2],box.measures.travel)
+  const scale=planObject('personScale'),q=describeObject(scale,{load:.25})
+  close(q.kilograms,30)
+  // A quarter turn clockwise, seen from the front, points the hand to +X.
+  close(q.rigs.hand.y[0],1,1e-9)
+  const stand=find(q,'anchors','stand')
+  withModel('personScale',{},object=>close(object.parts.find(p=>p.id==='plate').max[1],stand.position[1],.003))
 })
 
 test('the skin writer closes seams, places frames and trims at the floor',()=>{

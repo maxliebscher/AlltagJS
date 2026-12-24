@@ -20,5 +20,6 @@ export default {
   'quay':()=>import('../collections/quay.js'),
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
+  'travel':()=>import('../collections/travel.js'),
   'workshop':()=>import('../collections/workshop.js'),
 }
