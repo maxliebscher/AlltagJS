@@ -7,6 +7,7 @@ import * as c_farmstead from '../collections/farmstead.js'
 import * as c_handcraft from '../collections/handcraft.js'
 import * as c_hardware from '../collections/hardware.js'
 import * as c_irrigation from '../collections/irrigation.js'
+import * as c_orangery from '../collections/orangery.js'
 import * as c_potting from '../collections/potting.js'
 import * as c_tillage from '../collections/tillage.js'
 import * as c_workshop from '../collections/workshop.js'
@@ -18,6 +19,7 @@ export default {
   'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
+  'orangery':c_orangery,
   'potting':c_potting,
   'tillage':c_tillage,
   'workshop':c_workshop,
