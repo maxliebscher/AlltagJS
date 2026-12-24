@@ -23,6 +23,7 @@ export default {
   'irrigation':()=>import('../collections/irrigation.js'),
   'laundry':()=>import('../collections/laundry.js'),
   'luggage':()=>import('../collections/luggage.js'),
+  'motoring':()=>import('../collections/motoring.js'),
   'orangery':()=>import('../collections/orangery.js'),
   'packing':()=>import('../collections/packing.js'),
   'pastime':()=>import('../collections/pastime.js'),
