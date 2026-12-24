@@ -43,6 +43,11 @@ export const specs = {
   beeSkeps: {family:'garden',size:[2.135,1.583,.972],measures:{bench:.46,pitch:.56,skeps:3,radius:.20,height:.37}},
   // Pole tripod. load heaps hay from the lowest rungs to the apex.
   sheafStook: {family:'garden',size:[1.69,1.418,1.098],measures:{sheaves:8,pitch:.36,foot:.40,ridge:1.18,band:.62,butt:.15,tie:.095,ears:.19}},
+  // Stuffed clothes on a driven stake. They face +Z, the archer aims along +X.
+  scarecrow: {family:'garden',size:[1.747,1.87,.456],measures:{pole:.026,shoulder:1.44,neck:1.52,hem:.74,head:1.665,reach:.74,bow:0}},
+  archerScarecrow: {family:'garden',size:[1.24,2.143,.456],measures:{pole:.026,shoulder:1.44,neck:1.52,hem:.74,head:1.665,reach:.70,bow:1.36}},
+  // Cord with rags over three stakes. Set several end to end across a seedbed.
+  ragLine: {family:'garden',size:[6.07,1.035,.087],measures:{span:6,height:1,sag:.11,rags:11}},
   dryingRack: {family:'garden',size:[1.885,2.431,1.987],state:{load:.9},measures:{foot:1.05,apex:2.12,rung:.52,radius:1.0,top:2.24,capacity:90}},
 }
 
@@ -310,6 +315,22 @@ const poses = {
     box('roof',[0,1.42,.03],[2.14,.36,1.02])
     box('flight',[0,.9,1.1],[2,1.4,1.4],'fixed',spaces)
     access(.9,1.9)
+  },
+  scarecrow(m,state,{anchor,contact,box,access}) {
+    contact('pole',[0,0,0],'fixed',m.pole)
+    for (const s of signs) if (s>0||!m.bow) anchor('hand.'+s,'support',[s*m.reach,m.shoulder,0],'fixed',[s,0,0],Y)
+    anchor('crown','support',[0,m.head+.19,0],'fixed',Y,Z)
+    box('body',[0,1.1,0],[.5,.86,.36])
+    box('head',[0,m.head+.05,0],[.38,.40,.38])
+    box('arms',[m.bow?.1:0,m.shoulder,0],[m.bow?1.3:1.7,m.bow||.24,.3])
+    access(.6,.9)
+  },
+  archerScarecrow(...a) { poses.scarecrow(...a) },
+  ragLine(m,state,{anchor,contact,box,access}) {
+    for (const s of [-1,0,1]) contact('stake.'+(s+1),[s*m.span/2,0,0],'fixed',.018)
+    for (const s of signs) anchor('end.'+s,'mount',[s*m.span/2,m.height-.05,0],'fixed',[s,0,0],Y)
+    box('line',[0,.55,0],[m.span+.05,1,.14])
+    access(.6,.9)
   },
   sheafStook(m,state,{anchor,contact,box,access}) {
     const n=m.sheaves/2
