@@ -25,7 +25,7 @@ export interface CollectionSpecs {
   flagPole: ['garden', {}, {height: number, cloth: [number, number], top: number, foot: number}]
   canvasBooth: ['market', {}, {counter: number, posts: [number, number], front: number, back: number, trestle: number}]
   barrowWood: ['market', {}, {radius: number, axle: number, grip: [number, number], load: number}]
-  pushCart: ['market', {load: number}, {radius: number, track: number, floor: number, bed: [number, number], width: number, grip: number, prop: number, capacity: number}]
+  handDray: ['market', {load: number}, {radius: number, track: number, floor: number, bed: [number, number], width: number, grip: number, prop: number, capacity: number}]
   drayCart: ['market', {load: number}, {rear: number, front: number, axles: [number, number], track: [number, number], floor: number, bed: [number, number], width: number, pole: number, splinter: [number, number], spread: number, capacity: number}]
   draughtHarness: ['market', {hitch: number}, {build: number, withers: number, trace: number, hitch: number, rest: number}]
   wineBarrel: ['market', {bung: number}, {length: number, bilge: number, head: number, stave: number, headInset: number, hoopZ: [number, number, number], bung: [number, number, number], bungRadius: number, bungLift: number, tap: [number, number, number], tapRadius: number, chock: [number, number, number], capacity: number}]

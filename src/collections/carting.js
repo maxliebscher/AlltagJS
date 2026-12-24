@@ -85,7 +85,7 @@ const emitters={
     cross('tail',x0+.012,-.10,.13,41)
     if (near(w)) for (const s of signs) for (const x of [-.18,.10]) plank(w,'cleat.'+s+'.'+x,[x,F(x)-.01,s*(half(x)+.013)],[x,F(x)+.215,s*(half(x)+.013+.36*.215)],[.040,.018],{side:[1,0,0],color:tone(w,s+x*10+50,oak)})
   },
-  pushCart(w,b,m) {
+  handDray(w,b,m) {
     const [x0,x1]=m.bed,F=m.floor,W=m.width/2,R=m.radius
     for (const s of signs) {
       cartWheel(w,'wheel.'+s,[0,R,s*m.track],R,{out:s,spokes:12,nave:.095,tip:.028,key:s*9+20})

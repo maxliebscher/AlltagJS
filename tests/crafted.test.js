@@ -17,12 +17,12 @@ const collections={
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
   watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
-  carting:['market',['canvasBooth','barrowWood','pushCart','drayCart','draughtHarness']],
+  carting:['market',['canvasBooth','barrowWood','handDray','drayCart','draughtHarness']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],cargoPunt:['load'],riverBarge:['mast','load'],
-  pushCart:['load'],drayCart:['load'],draughtHarness:['hitch']}
+  handDray:['load'],drayCart:['load'],draughtHarness:['hitch']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -370,7 +370,7 @@ test('the barge lowers its mast between shelter and rails with taut stays',()=>{
 })
 
 test('cargo appears in steps without rebuilding the vehicle',()=>{
-  for (const kind of ['cargoPunt','riverBarge','pushCart','drayCart']) withModel(kind,{lod:'mid'},object=>{
+  for (const kind of ['cargoPunt','riverBarge','handDray','drayCart']) withModel(kind,{lod:'mid'},object=>{
     const count=()=>object.group.children.filter(m=>m.name.startsWith('load/')&&m.visible).reduce((n,m)=>n+Math.min(m.geometry.index.count,m.geometry.drawRange.count),0)
     const steps=[0,.25,.5,.75,1].map(load=>{object.setState({load});return count()})
     assert.equal(steps[0],0,kind+' starts empty')

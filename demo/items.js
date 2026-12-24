@@ -25,7 +25,7 @@ export default {
   "flagPole": {"name":"Pennant on a pole","use":"A striped pennant on a freestanding pole with a braced cross foot. Change its paint to recolour it.","view":[0.35,0.18,0.92]},
   "canvasBooth": {"name":"Linen market booth","use":"A booth of rough poles under pitched linen. Goods lie on planks across two trestles.","view":[0.5,0.22,0.84]},
   "barrowWood": {"name":"Wooden barrow","use":"A plank-sided wheelbarrow with a spoked wheel in an iron tyre, for goods, earth or bricks.","view":[0.6,0.42,0.7]},
-  "pushCart": {"name":"Two-wheeled handcart","use":"A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks.","view":[0.62,0.34,0.7]},
+  "handDray": {"name":"Two-wheeled handcart","use":"A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks.","view":[0.62,0.34,0.7]},
   "drayCart": {"name":"Brewer's dray","use":"A long low dray for a pair of horses beside its pole. Load brings casks or sacks between the stakes.","view":[0.6,0.34,0.72]},
   "draughtHarness": {"name":"Draught harness","use":"Collar, hames, pad and breeching as worn by a horse of 1.6 metres. Hitch lifts the swingletree.","view":[-0.55,0.3,0.78]},
   "wineBarrel": {"name":"Oak wine cask","use":"The 250 L oak cask rests between two wedges. Lift the bung clear of its hole to fill the cask.","view":[0.62,0.38,0.69]},

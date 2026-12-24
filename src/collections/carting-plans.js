@@ -57,7 +57,7 @@ export const specs = {
   // Pole-framed booth. Its pitched linen sheds water behind the trader.
   canvasBooth: {family:'market',size:[2.53,2.45,2.08],measures:{counter:.84,posts:[1.14,.80],front:2.34,back:1.94,trestle:.78}},
   barrowWood: {family:'market',size:[1.75,.73,.69],measures:{radius:.23,axle:.66,grip:[-.86,.55],load:90}},
-  pushCart: {family:'market',size:[2.69,1.04,1.31],state:{load:0},
+  handDray: {family:'market',size:[2.69,1.04,1.31],state:{load:0},
     measures:{radius:.52,track:.53,floor:.66,bed:[-.72,.72],width:.76,grip:1.94,prop:.98,capacity:350}},
   // Long low dray. The seed loads either casks or sacks.
   drayCart: {family:'market',size:[6.92,1.42,1.86],state:{load:0},
@@ -105,7 +105,7 @@ const poses = {
     box('handles',[-.62,.48,0],[.46,.16,.62])
     access(.7,1.2)
   },
-  pushCart(m,s,{rigs,anchor,contact,box,surface,access}) {
+  handDray(m,s,{rigs,anchor,contact,box,surface,access}) {
     rigs.load=rigs.fixed
     for (const z of signs) {
       contact('wheel.'+z,[0,0,z*m.track],'fixed',.035)

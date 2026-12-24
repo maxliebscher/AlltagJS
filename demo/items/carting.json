@@ -9,7 +9,7 @@
     "use": "A plank-sided wheelbarrow with a spoked wheel in an iron tyre, for goods, earth or bricks.",
     "view": [0.6, 0.42, 0.7]
   },
-  "pushCart": {
+  "handDray": {
     "name": "Two-wheeled handcart",
     "use": "A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks.",
     "view": [0.62, 0.34, 0.7]
