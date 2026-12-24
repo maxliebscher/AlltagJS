@@ -2,6 +2,8 @@
 // Static street emitters by collection slug, read by src/street.js.
 import * as c_alley from '../collections/alley.js'
 import * as c_boats from '../collections/boats.js'
+import * as c_cabinetry from '../collections/cabinetry.js'
+import * as c_carriages from '../collections/carriages.js'
 import * as c_concert from '../collections/concert.js'
 import * as c_exhibition from '../collections/exhibition.js'
 import * as c_platform from '../collections/platform.js'
@@ -9,6 +11,8 @@ import * as c_quay from '../collections/quay.js'
 export default {
   'alley':c_alley,
   'boats':c_boats,
+  'cabinetry':c_cabinetry,
+  'carriages':c_carriages,
   'concert':c_concert,
   'exhibition':c_exhibition,
   'platform':c_platform,

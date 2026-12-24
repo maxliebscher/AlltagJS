@@ -3,8 +3,10 @@
 import * as c_alley from '../collections/alley-plans.js'
 import * as c_antique from '../collections/antique-plans.js'
 import * as c_boats from '../collections/boats-plans.js'
+import * as c_cabinetry from '../collections/cabinetry-plans.js'
 import * as c_cafe from '../collections/cafe-plans.js'
 import * as c_camp from '../collections/camp-plans.js'
+import * as c_carriages from '../collections/carriages-plans.js'
 import * as c_cellar from '../collections/cellar-plans.js'
 import * as c_concert from '../collections/concert-plans.js'
 import * as c_cutting from '../collections/cutting-plans.js'
@@ -29,8 +31,10 @@ export default {
   'alley':c_alley,
   'antique':c_antique,
   'boats':c_boats,
+  'cabinetry':c_cabinetry,
   'cafe':c_cafe,
   'camp':c_camp,
+  'carriages':c_carriages,
   'cellar':c_cellar,
   'concert':c_concert,
   'cutting':c_cutting,
