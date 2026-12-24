@@ -13,7 +13,7 @@ const collections={
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
   handcraft:['garden',['anvilBlock','forgeHearth','handBellows','weightedLoom','hideFrame','choppingBlock','hewnBeam','beamStack','clayOven']],
   camp:['garden',['ridgeTent','roundTent','shadeSail','firePit','kettleTripod','logStack','poleRack','flagPole']],
-  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth']],
+  streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack','linenBooth','iceCart']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
   carriages:['street',['travellingCoach','postChaise','travellingGig']],
@@ -35,7 +35,7 @@ const collections={
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','dryingRack']],
   orangery:['garden',['treeTub','rainBarrel']],
-  travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
+  travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
   travellingCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
@@ -52,7 +52,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   cargoPunt:['load'],riverBarge:['mast','load'],
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
-  openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
+  openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -404,6 +404,33 @@ test('the open cab rolls without slipping and its hood rises over the seat',()=>
   // Neighbouring shells overlap at every opening, so no gap appears.
   assert.ok(m.spread<m.fold[1]-m.fold[0])
   for (const s of ['-1','1']) close(find(describeObject(cab),'anchors','seat.'+s).position[1],m.seat)
+})
+
+test('the closed cab opens its door forwards and shares the undercarriage',()=>{
+  const cab=planObject('closedCab'),m=cab.measures,open=planObject('openCab').measures
+  for (const k of ['rear','front','axles','track','shaft']) assert.deepEqual(m[k],open[k],k)
+  close(describeObject(cab,{roll:.5}).travel,Math.PI*m.rear)
+  const handle=o=>find(describeObject(cab,{open:o}),'anchors','door').position
+  close(handle(0)[0],m.width+.03,1e-9)
+  assert.ok(handle(1)[0]>m.width+.4,'the door swings outwards')
+  assert.ok(handle(1)[2]>handle(0)[2],'and towards the box')
+  // Upholstery and seat stay inside the panels.
+  withModel('closedCab',{},object=>{
+    for (const part of object.parts.filter(p=>/^(seat|lining|back.lining|ceiling)/.test(p.id))) {
+      assert.ok(part.min[2]>=m.body[0]&&part.max[2]<=m.body[1],part.id+' z')
+      assert.ok(part.max[0]<m.width&&part.min[0]>-m.width,part.id+' x')
+    }
+  })
+})
+
+test('the ice cart rolls without slipping and its lid comes to rest beside the can',()=>{
+  const cart=planObject('iceCart'),m=cart.measures,lid=state=>describeObject(cart,{lid:state}).rigs.lid.origin
+  close(describeObject(cart,{roll:.25}).travel,Math.PI/2*m.radius)
+  assert.ok(lid(.5)[1]>lid(0)[1]+.05,'the lid clears the collar')
+  close(lid(1)[1],m.top+.040)
+  const cans=[0,1,2].map(i=>find(describeObject(cart),'anchors','can.'+i).position)
+  for (const [x,,z] of cans) assert.ok(Math.hypot(lid(1)[0]-x,lid(1)[2]-z)>2*m.can+.04,'the open lid covers no can')
+  assert.ok(lid(1)[0]+m.can<m.box[0],'the open lid stays on the board')
 })
 
 test('the automat drawer and the weighing hand follow their controls',()=>{
