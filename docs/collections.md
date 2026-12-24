@@ -148,7 +148,7 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 | --- | --- | --- | --- | --- |
 | [Travelling coach](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingCoach&seed=1993) | `travellingCoach` | 1.764 × 2.509 × 5.95 | roll, open | Four seats inside, a box for the driver and a bench behind. Roll the wheels or open the door. |
 | [Post chaise](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=postChaise&seed=1993) | `postChaise` | 1.764 × 2.187 × 4.95 | roll, open | A yellow two-seater for hire. The driver rides one of the horses, so it has no box. |
-| [Gig](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingGig&seed=1993) | `travellingGig` | 1.644 × 1.9 × 3.071 | roll | A light two-wheeler for two with bent shafts. Its prop holds it level. |
+| [Gig](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=travellingGig&seed=1993) | `travellingGig` | 1.644 × 1.9 × 3.071 | roll, hitched | A light two-wheeler for two with bent shafts. Its prop holds it level. Hitched swings it up for the road. |
 
 ## Carts, drays and market booth
 
@@ -158,7 +158,7 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 | --- | --- | --- | --- | --- |
 | [Linen market booth](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=canvasBooth&seed=1993) | `canvasBooth` | 2.53 × 2.45 × 2.08 | — | A booth of rough poles under pitched linen. Goods lie on planks across two trestles. |
 | [Wooden barrow](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=barrowWood&seed=1993) | `barrowWood` | 1.75 × 0.73 × 0.69 | — | A plank-sided wheelbarrow with a spoked wheel in an iron tyre, for goods, earth or bricks. |
-| [Two-wheeled handcart](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=handDray&seed=1993) | `handDray` | 2.69 × 1.04 × 1.31 | load | A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks. |
+| [Two-wheeled handcart](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=handDray&seed=1993) | `handDray` | 2.69 × 1.04 × 1.31 | load, roll, hitched | A light cart with tall spoked wheels, drawn by its shafts. Load fills it with sacks and casks. Hitched folds the prop away and roll turns the wheels. |
 | [Brewer's dray](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=drayCart&seed=1993) | `drayCart` | 6.92 × 1.42 × 1.86 | roll, turn, load | A long low dray for a pair of horses beside its pole. Roll the wheels or swing the pole. Load brings casks or sacks between the stakes. |
 | [Draught harness](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=draughtHarness&seed=1993) | `draughtHarness` | 2.58 × 1.85 × 0.94 | hitch | Collar, hames, pad and breeching as worn by a horse of 1.6 metres. Hitch lifts the swingletree. |
 
@@ -283,7 +283,7 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 | Model | Kind | Size X × Y × Z (m) | Controls | Use |
 | --- | --- | --- | --- | --- |
 | [Plank wheelbarrow](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=woodenBarrow&seed=1993) | `woodenBarrow` | 0.694 × 0.726 × 1.761 | lift, roll | A board-sided barrow with a spoked, iron-tyred wheel. Lift tilts it about the axle, roll turns the wheel. |
-| [Tip cart](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=dungCart&seed=1993) | `dungCart` | 1.664 × 1.2 × 3.285 | tip, load | A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set. |
+| [Tip cart](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=dungCart&seed=1993) | `dungCart` | 1.664 × 1.2 × 3.285 | tip, load, roll, hitched | A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set. Hitched folds the prop away for the road. |
 | [Wheeled beam plough](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=swingPlough&seed=1993) | `swingPlough` | 0.814 × 0.926 × 2.84 | roll | A wooden beam with share, mouldboard and coulter rides on a two-wheeled fore-carriage. |
 | [Tine harrow](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=tineHarrow&seed=1993) | `tineHarrow` | 1.02 × 0.247 × 1.488 | stand | Twenty forged tines in a timber frame with a drag chain. Stand leans it against a wall. |
 | [Dung fork](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=dungFork&seed=1993) | `dungFork` | 0.233 × 0.071 × 1.681 | stand | Four forged tines on an ash handle. Stand leans it against a wall. |

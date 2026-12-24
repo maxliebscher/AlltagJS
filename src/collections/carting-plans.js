@@ -57,7 +57,7 @@ export const specs = {
   // Pole-framed booth. Its pitched linen sheds water behind the trader.
   canvasBooth: {family:'market',size:[2.53,2.45,2.08],measures:{counter:.84,posts:[1.14,.80],front:2.34,back:1.94,trestle:.78}},
   barrowWood: {family:'market',size:[1.75,.73,.69],measures:{radius:.23,axle:.66,grip:[-.86,.55],load:90}},
-  handDray: {family:'market',size:[2.69,1.04,1.31],state:{load:0},
+  handDray: {family:'market',size:[2.69,1.04,1.31],state:{load:0,roll:0,hitched:0},
     measures:{radius:.52,track:.53,floor:.66,bed:[-.72,.72],width:.76,grip:1.94,prop:.98,capacity:350}},
   // Long low dray. The seed loads either casks or sacks. roll is one turn of the
   // rear wheels towards +X. The front wheels turn 1.5 times with ten spokes, so
@@ -108,14 +108,18 @@ const poses = {
     box('handles',[-.62,.48,0],[.46,.16,.62])
     access(.7,1.2)
   },
-  handDray(m,s,{rigs,anchor,contact,box,surface,access}) {
+  handDray(m,s,{rigs,anchor,contact,box,surface,access,result}) {
     rigs.load=rigs.fixed
+    // roll is one turn of the wheels while the cart moves along +X.
+    rigs.wheels=hinge(Z,-s.roll*2*Math.PI,[0,m.radius,0])
+    rigs.prop=hinge(Z,-s.hitched*1.4,[m.prop,m.floor-.02,0])
+    result.travel=s.roll*2*Math.PI*m.radius
     for (const z of signs) {
       contact('wheel.'+z,[0,0,z*m.track],'fixed',.035)
       box('wheel.'+z,[0,m.radius,z*m.track],[2*m.radius,2*m.radius,.24])
       anchor('grip.'+z,'hand',[m.grip-.1,.92,z*.30],'fixed',X,Y)
     }
-    contact('prop',[m.prop,0,0],'fixed',.03)
+    contact('prop',[m.prop,0,0],'fixed',.03,!s.hitched)
     anchor('load','cargo',[0,m.floor,0],'fixed',Y,Z)
     surface('floor',[0,m.floor,0],[m.bed[1]-m.bed[0]-.06,m.width-.08])
     box('bed',[0,m.floor+.08,0],[m.bed[1]-m.bed[0],.36,m.width+.06])

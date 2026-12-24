@@ -9,7 +9,7 @@ export const specs = {
   woodenBarrow: {family:'garden',size:[.694,.726,1.761],state:{lift:0,roll:0},
     measures:{radius:.24,axle:[0,.24,.62],grip:[.285,.505,-.90],foot:[.268,0,-.47],swing:.34,capacity:80}},
   // One-horse tip cart. The body turns on the axle, the tailboard hangs free.
-  dungCart: {family:'garden',size:[1.664,1.2,3.285],state:{tip:0,load:0},
+  dungCart: {family:'garden',size:[1.664,1.2,3.285],state:{tip:0,load:0,roll:0,hitched:0},
     measures:{radius:.60,track:.68,floor:.748,bed:[.92,1.55],side:.38,tailZ:-.80,swing:.70,shaft:[.36,.80,2.42],prop:1.05,heap:.52,capacity:450}},
   // Beam plough on a two-wheeled fore-carriage. It turns the furrow to its right, -X.
   swingPlough: {family:'garden',size:[.814,.926,2.84],state:{roll:0},
@@ -78,7 +78,9 @@ const poses = {
     result.travel=turn*m.radius
   },
   dungCart(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
-    const a=state.tip*m.swing,axle=[0,m.radius,0],top=[0,m.floor+m.side-.02,m.tailZ-.012]
+    const a=state.tip*m.swing,axle=[0,m.radius,0],top=[0,m.floor+m.side-.02,m.tailZ-.012],turn=state.roll*2*Math.PI
+    rigs.wheels=hinge(X,turn,axle)
+    rigs.prop=hinge(X,state.hitched*1.45,[0,.70,.985])
     rigs.body=hinge(X,-a,axle)
     rigs.load=rigs.body
     rigs.tail=hinge(X,0,O,point(rigs.body,top))
@@ -88,7 +90,7 @@ const poses = {
       box('wheel.'+s,[s*m.track,m.radius,0],[.24,2*m.radius,2*m.radius])
       box('shaft.'+s,[s*.39,.74,1.62],[.10,.18,1.6])
     }
-    contact('prop',[0,0,m.prop],'fixed',.03)
+    contact('prop',[0,0,m.prop],'fixed',.03,!state.hitched)
     anchor('load','cargo',[0,m.floor,0],'body',Y,Z)
     anchor('tail','outlet',[0,m.floor,m.tailZ],'body',[0,0,-1],Y)
     anchor('front','hand',[0,m.floor+m.side,.77],'body',Z,Y)
@@ -98,6 +100,7 @@ const poses = {
     box('dump',[0,.7,-1.2],[1.4,1.4,1.2],'fixed',spaces)
     access(.8,1.2)
     result.tipAngle=a
+    result.travel=turn*m.radius
     result.kilograms=state.load*m.capacity
   },
   swingPlough(m,state,{rigs,anchor,contact,box,access,spaces,result}) {

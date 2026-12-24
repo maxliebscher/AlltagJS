@@ -12,8 +12,8 @@ export const specs = {
   // Closed two-seat carriage without a driver's box. The driver rides a horse.
   postChaise: {family:'street',size:[1.764,2.187,4.95],state:{roll:0,open:0},
     measures:{axles:[-.95,.95],radii:[.70,.50],track:.74,floor:.78,belt:1.26,roof:2.10,half:.66,width:.55,door:.29,bar:[1.52,.62],pole:3.3}},
-  // Light open two-wheeler with shafts, resting on its prop.
-  travellingGig: {family:'street',size:[1.644,1.90,3.071],state:{roll:0},
+  // Light open two-wheeler with shafts, resting on its prop. hitched swings the prop up for the road.
+  travellingGig: {family:'street',size:[1.644,1.90,3.071],state:{roll:0,hitched:0},
     measures:{radius:.66,track:.68,seat:1.12,shaft:[.30,.98],tip:2.35}},
 }
 const wheels=(m,state,rigs,contact,box,result)=>{
@@ -63,13 +63,14 @@ const poses = {
   },
   travellingGig(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
     rigs.wheels=hinge(X,state.roll*TAU,O,[0,m.radius,0])
+    rigs.prop=hinge(X,state.hitched*1.45,[0,.89,.98])
     for (const s of signs) {
       contact('wheel.'+s,[s*m.track,0,0],'fixed',.025)
       box('wheel.'+s,[s*m.track,m.radius,0],[.20,2*m.radius,2*m.radius])
       anchor('shaft.'+s,'joint',[s*m.shaft[0],m.shaft[1],m.tip-.1],'fixed',Z,Y)
       anchor('seat.'+s,'seat',[s*.22,m.seat,-.12],'fixed',Z,Y)
     }
-    contact('prop',[0,0,.98],'fixed',.02)
+    contact('prop',[0,0,.98],'fixed',.02,!state.hitched)
     surface('seat',[0,m.seat,-.10],[.86,.40])
     box('body',[0,1.2,-.05],[1.0,1.0,1.1])
     box('shafts',[0,m.shaft[1],1.45],[.70,.14,1.8])
