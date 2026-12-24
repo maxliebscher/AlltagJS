@@ -4,7 +4,7 @@ import { TAU, mix, rnd, path } from '../skin.js'
 import { crafted, beam, pole, cord, block, stone, turned, wheel, tone, oak, iron, bark } from '../craft.js'
 
 const {sin,cos,abs,PI,sqrt}=Math
-const grey=[0x87745d,0x7b6a55,0x927e66],ashlar=[0xada083,0xa6997b,0xb4a78b],bronze=0x7d6a3e,leather=0x5a3c25,char=[0x1c1917,0x2a2420,0x231d1a]
+const grey=[0x87745d,0x7b6a55,0x927e66],ashlar=[0xa8946c,0x9e8a63,0xb29e75],bronze=0x7d6a3e,leather=0x5a3c25,char=[0x1c1917,0x2a2420,0x231d1a]
 /** Closed iron ring lying level or facing an axis. */
 const hoop=(w,id,at,R,r,{axis='y',color=iron,n=w.detail(28,16,9),k=w.detail(6,5,4)}={})=>w.sweep(id,'steel',color,path(n,t=>{
   const a=t*TAU,u=R*cos(a),v=R*sin(a)
