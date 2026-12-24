@@ -64,8 +64,10 @@ const emitters={
   },
   dungCart(w,b,m) {
     const R=m.radius,F=m.floor,[sx,sy,sz]=m.shaft,[bw]=m.bed,z0=m.tailZ,z1=.74,A=.045
+    w.rig='wheels'
+    for (const s of signs) wheelOn(w,'wheel.'+s,[s*m.track,R,0],R,{spokes:12,key:s+3,hub:.12},s)
+    w.rig='fixed'
     for (const s of signs) {
-      wheelOn(w,'wheel.'+s,[s*m.track,R,0],R,{spokes:12,key:s+3,hub:.12},s)
       // Shafts run from the axle bed to the horse and stay level while the body tips.
       const line=curve([[s*.39,.690,-.05],[s*.39,.690,.45],[s*.40,.698,.95],[s*.41,.725,1.45],[s*.395,.775,2.0],[s*sx,sy,sz]],w.detail(22,12,7))
       w.sweep('shaft.'+s,'wood',tone(w,s+8,ash),line,t=>[mix(.029,.022,t),mix(.030,.022,t)],{n:w.detail(12,8,6),normal:X,wear:.4})
@@ -78,8 +80,9 @@ const emitters={
     }
     rail(w,'axle',[-m.track+.10,R,0],[m.track-.10,R,0],[2*A,2*A],14,oak,{cut:.022})
     rail(w,'crossbar',[-.40,.692,.94],[.40,.692,.94],[.06,.05],15,oak)
-    // A prop on the crossbar carries the shafts while the horse is away.
-    rail(w,'prop',[0,0,m.prop],[0,.70,.985],[.05,.05],16,oak,{...side,rough:0})
+    // A prop on the crossbar carries the shafts while the horse is away. Hitched, it swings up below the bed.
+    w.rig='prop'
+    rail(w,'prop',[0,.0025,m.prop],[0,.70,.985],[.05,.05],16,oak,{...side,rough:0})
     w.rig='body'
     for (const s of signs) {
       rail(w,'sill.'+s,[s*.30,F-.058,z0+.02],[s*.30,F-.058,z1],[.065,.056],s+18,oak,side)

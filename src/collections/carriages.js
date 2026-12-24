@@ -109,6 +109,7 @@ const emitters={
     }
     turned(w,'socket','rubber',hide,[[.014,.98],[.018,.99],[.022,1.22],[.026,1.23],[.018,1.232]],{at:[.41,0,.60],n:w.detail(14,8,5)})
     w.sweep('whip','wood',0x4b3320,[[.41,1.0,.60],[.42,1.40,.63],[.44,1.90,.72]],t=>mix(.009,.004,t),{n:w.detail(8,6,4)})
+    w.rig='prop'
     beam(w,'prop',[0,.89,.98],[0,0,.98],[.036,.036],{name:'lacquer',color:green,rough:0,taper:.8})
   },
 }
