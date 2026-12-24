@@ -1,0 +1,6 @@
+{
+  "hayRick": {"name": "Thatched hay rick", "use": "Loose hay trodden into a round rick, thatched with straw and roped down with stones.", "view": [0.5, 0.2, 0.84]},
+  "faggotStack": {"name": "Stack of faggots", "use": "Bundles of brushwood under withes, stacked between stakes for the bread oven.", "view": [0.7, 0.35, 0.62]},
+  "dungHeap": {"name": "Dung stead", "use": "Dung and litter behind a kerb of planks, open to the cart at the front.", "view": [0.4, 0.5, 0.77]},
+  "pigSty": {"name": "Pigsty with a run", "use": "A low boarded hut under straw with a railed run and a trough.", "view": [0.55, 0.45, 0.7]}
+}
