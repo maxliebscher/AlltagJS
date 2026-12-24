@@ -44,3 +44,15 @@ test('turned front wheels stay inside the body width',()=>{
     assert.ok(box.max.x<planObject(kind).measures.half+.16,kind+' wheel sticks out to '+box.max.x)
   })
 })
+
+test('the signal shows one lamp and one figure, and turns the figures to either kerb',()=>{
+  using('signalPost',{},o=>{
+    const seen=(from,to)=>new Raycaster(new Vector3(...from),new Vector3(...to)).intersectObject(o.group,true)[0]
+    const {lamps,figures}=planObject('signalPost').measures,front=state=>{o.setState(state);o.group.updateMatrixWorld(true);return lamps.map(y=>seen([.01,y,3],[0,0,-1]).point.z)}
+    for (const [k,aspect] of [0,.5,1].entries()) {const z=front({aspect});assert.equal(z.indexOf(Math.max(...z)),k,'lamp '+k)}
+    for (const side of [0,1]) for (const walk of [0,1]) {
+      o.setState({side,walk});o.group.updateMatrixWorld(true);const s=side?1:-1,x=figures.map(y=>seen([s*3,y,0],[-s,0,0]).point.x*s)
+      assert.equal(x[walk]>x[1-walk],true,`figure ${walk} towards ${s}`)
+    }
+  })
+})

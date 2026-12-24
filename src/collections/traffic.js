@@ -157,5 +157,40 @@ plate(w,'headlamp.'+s,'lacquer',lamp,[s*.62,.66,z1-.012],[.11,.075],1,{cut:.03})
     block(w,'pod.front','lacquer',color,[[m.roof-.05,.80,.95,0,1.6],[m.roof+.07,.78,.92,0,1.6],[m.roof+.095,.72,.85,0,1.6]],{cut:.06})
     mirrors(w,1.20,5.86,2.10,trim,{size:[.05,.18,.11],arm:.12});floorpan(w,m);wheels(w,m,{rim:.60,spokes:10,color:0x8a8d8f})
   },
+  signalPost(w,b,m) {
+    const n=w.detail(24,14,8),glass=[0x3a1414,0x33270f,0x12301d],shine=[0xff3524,0xffb01c,0x2fe08a],o={wear:.03,dirt:.12}
+    turned(w,'base','steel',trim,[[.11,0],[.11,.03],[.075,.06],[.075,.34],[m.radius,.38]],{n})
+    turned(w,'post','steel',trim,[[m.radius,.36],[m.radius,m.height-.02],[.03,m.height],[0,m.height]],{n})
+    /** Head with round lenses, a hood over each one. */
+    const head=(id,ys,r,z,rigs,colors,rig)=>{
+      const mid=(ys[0]+ys[ys.length-1])/2,half=(ys[0]-ys[ys.length-1])/2+r*1.35,front=z+r*1.5
+      w.rig=rig;block(w,id+'.case','lacquer',dark,[[mid-half,r*1.32,r*.75,0,z+r*.75],[mid+half,r*1.32,r*.75,0,z+r*.75]],{cut:r*.3,...o})
+      for (const s of [0,1]) block(w,id+'.arm.'+s,'steel',trim,[[mid+(s?1:-1)*half*.72-.012,.02,z/2+.01,0,z/2],[mid+(s?1:-1)*half*.72+.012,.02,z/2+.01,0,z/2]],{cut:.004})
+      for (const [k,y] of ys.entries()) {
+        const disc=(name,color,d)=>turned(w,name,'lacquer',color,[[r*.94,d-.004],[r*.9,d+.006],[0,d+.012]],{at:[0,y,0],axis:'z',n,wear:0,dirt:0})
+        w.rig=rig;disc(id+'.lens.'+k,colors[0][k],front+.004)
+        w.skin(id+'.hood.'+k,'lacquer',dark,n,2,(u,_,i,j)=>{const a=PI*mix(-.12,1.12,u),q=r*(j===1?1.08:1.0),z1=front+r*1.25*(.35+.65*max(0,sin(a)));return [q*cos(a),y+q*sin(a),j===0?front:j===1?z1:front,u,j,1]},{seam:true,wear:.02,dirt:.1})
+        w.rig=rigs+k;disc(id+'.light.'+k,colors[1][k],front+.012)
+      }
+      w.rig='fixed'
+    }
+    head('main',m.lamps,m.lens,.07,'lamp.',[glass,shine],'fixed')
+    head('repeater',m.repeater,.042,.06,'lamp.',[glass,shine],'fixed')
+    // Standing and walking figure on square dark lenses, turned towards those who cross.
+    const y=(m.figures[0]+m.figures[1])/2,z=.07
+    w.rig='figures';block(w,'figures.case','lacquer',dark,[[y-.25,.13,.07,0,z+.07],[y+.25,.13,.07,0,z+.07]],{cut:.02,...o})
+    for (const s of [0,1]) block(w,'figures.arm.'+s,'steel',trim,[[y+(s?.17:-.17)-.012,.02,z/2+.01,0,z/2],[y+(s?.17:-.17)+.012,.02,z/2+.01,0,z/2]],{cut:.004})
+    for (const [k,cy] of m.figures.entries()) {
+      const c=k?0x37e892:0xff4030,f=z+.1405
+      w.rig='figures';block(w,'figures.lens.'+k,'lacquer',[0x2a1212,0x10261a][k],[[cy-.1,.1,.004,0,z+.141],[cy+.1,.1,.004,0,z+.141]],{cut:.002,wear:0,dirt:0})
+      w.rig='figure.'+k;const F=f+.012
+      turned(w,'figure.'+k+'.head','lacquer',c,[[.016,F-.004],[.016,F],[0,F+.001]],{at:[0,cy+.066,0],axis:'z',n:w.detail(12,8,6),wear:0,dirt:0})
+      const bar=(id,p,q,r)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),a=[-(q[1]-p[1])/l*r,(q[0]-p[0])/l*r];w.skin('figure.'+k+'.'+id,'lacquer',c,1,1,(u,v)=>{const x=mix(p[0],q[0],v)+a[0]*(1-2*u),t=mix(p[1],q[1],v)+a[1]*(1-2*u);return [x,cy+t,F,u,v,1]},{wear:0,dirt:0})}
+      bar('trunk',[0,-.012],[0,.046],.017)
+      if (k) {bar('leg.0',[-.034,-.078],[0,-.008],.009);bar('leg.1',[.034,-.074],[0,-.008],.009);bar('arm.0',[-.036,.004],[0,.040],.007);bar('arm.1',[.036,.006],[0,.040],.007)}
+      else {bar('leg.0',[-.010,-.080],[-.010,-.008],.008);bar('leg.1',[.010,-.080],[.010,-.008],.008);bar('arm.0',[-.025,-.014],[-.021,.042],.006);bar('arm.1',[.025,-.014],[.021,.042],.006)}
+    }
+    w.rig='fixed';block(w,'button','lacquer',0xc9a21a,[[.98,.045,.03,0,m.radius+.022],[1.12,.045,.03,0,m.radius+.022]],{cut:.01,...o})
+  },
 }
 export function emit(b,plan) { emitters[plan.kind](crafted(b),b,plan.measures) }
