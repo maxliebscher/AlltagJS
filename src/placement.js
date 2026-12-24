@@ -72,7 +72,7 @@ function ground(site,x,z,yaw,plan) {
   // A normal without a survey describes a tangent plane through the local
   // origin height. Re-fitting it against a synthetic flat floor loses tilt.
   if (!site.heightAt) return f.y[1]>=threshold?f:null
-  const contacts=describeObject(plan).contacts.filter(c=>c.active)
+  const contacts=describeObject(plan).contacts.filter(c=>c.active&&c.role==='ground')
   // Fit a least-squares plane through the actual footprint, including yaw.
   // Three non-collinear supports determine an exact plane on a smooth survey.
   for (let pass=0;pass<4;pass++) {

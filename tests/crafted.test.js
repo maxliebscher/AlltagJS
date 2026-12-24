@@ -17,6 +17,7 @@ const collections={
   cabinetry:['street',['spiralChair','marquetryCupboard','drawerCabinet','casketStand','marbleCommode','inlaidTable','branchCandelabrum','pillarCandlestick','coveredJar','tripodTorchere','flutedStand','buttressTable','mountedVase','longStool']],
   carriages:['street',['travellingCoach','postChaise','travellingGig']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
   concert:['street',['musicStand','conductorStand','kettleDrum','doubleBass','cello','concertHarp','grandPiano']],
   boats:['street',['riverBoat','oarPair']],
@@ -31,6 +32,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
+  noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
@@ -74,7 +76,8 @@ test('every kind has ground contacts, an oriented anchor, collision and a workin
   for (const kind of all) {
     const pose=describeObject(planObject(kind)),active=pose.contacts.filter(c=>c.active)
     assert.ok(active.length>0,kind+' needs a support')
-    for (const c of active) close(c.position[1],0,1e-6,kind+' contact '+c.id)
+    for (const c of active) if (c.role==='wall') close(c.position[2],0,1e-6,kind+' contact '+c.id)
+      else close(c.position[1],0,1e-6,kind+' contact '+c.id)
     assert.ok(pose.anchors.some(a=>useful.has(a.role)),kind+' needs a usable anchor')
     assert.ok(pose.collision.length>0&&pose.spaces.length>0,kind+' needs collision and clearance')
     for (const row of [...pose.contacts,...pose.anchors,...pose.collision,...pose.spaces,...pose.surfaces]) {
