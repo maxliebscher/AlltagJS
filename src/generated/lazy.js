@@ -29,6 +29,7 @@ export default {
   'shopfront':()=>import('../collections/shopfront.js'),
   'streettrade':()=>import('../collections/streettrade.js'),
   'tillage':()=>import('../collections/tillage.js'),
+  'traffic':()=>import('../collections/traffic.js'),
   'watercraft':()=>import('../collections/watercraft.js'),
   'workshop':()=>import('../collections/workshop.js'),
 }
