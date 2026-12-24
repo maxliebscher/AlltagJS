@@ -1,6 +1,6 @@
 import { add, sub, mul, cross, unit, dir, point, dot } from '../math.js'
 import { TAU, mix, rnd, noise, path } from '../skin.js'
-import { wobble, tone, iron } from '../craft.js'
+import { wobble, tone, iron, lock } from '../craft.js'
 
 // Timber, forged plate, chain and hay for the farmyard collection.
 export const weathered=[0x87745d,0x7b6a55,0x927e66],ash=[0xbd9c6a,0xb39162,0xc7a878],elm=[0x7a5f43,0x6d543b,0x866a4b]
@@ -133,13 +133,8 @@ export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='clo
   for (let i=0;i<wisps;i++) {
     // Even cover: golden steps round the heap, jittered heights.
     const d=k=>rnd(w.seed,52000+i*7+k),u=(i*.6180340+.03*d(0))%1,v=mix(.05,.91,(i+d(1))/wisps),n=normal(u,v),p=add(f(u,v),mul(n,rough*lumps(u,v)*calm(u,v)))
-    const t=unit(cross(n,Math.abs(n[1])<.95?[0,1,0]:[Math.cos(i),0,Math.sin(i)])),down=cross(n,t),k=down[1]>0?-1:1,a=(d(2)-.5)*1.5
-    const go=add(mul(down,k*Math.cos(a)),mul(t,Math.sin(a))),side=cross(n,go),l=mix(...wisp,d(3)),W=l*mix(.07,.17,d(4)),shade=mix(.74,1.16,d(5)),lift=rough*(.25+.55*d(6))
-    w.skin(id+'.wisp.'+i,name,tones[i%tones.length],2,3,(x,y)=>{
-      const h=-rough*.35+lift*Math.sin(Math.PI*Math.min(1,y*.9+.08))+rough*.18*(1-(2*x-1)**2),r=(x-.5)*W*(.35+1.5*y*(1-y)+.3*(1-y))
-      const q=add(add(p,mul(go,l*(y-.35))),add(mul(side,r),mul(n,h)))
-      return [...bound([q[0],q[1]-.12*l*y*y,q[2]]),x+i,y*3,shade*mix(.72,1.08,y)*(.86+.28*((x*2)%2))]
-    },{dirt:0,wear:0,...o})
+    const l=mix(...wisp,d(3))
+    lock(w,id+'.wisp.'+i,p,n,{name,color:tones[i%tones.length],length:l,width:l*mix(.07,.17,d(4)),angle:(d(2)-.5)*1.5,lift:rough*(.25+.55*d(6)),root:rough,shade:mix(.74,1.16,d(5)),key:i,bound,...o})
   }
   for (let i=0;i<stalks;i++) {
     const d=k=>rnd(w.seed,1800+i*7+k),u=d(0),v=mix(.06,.94,d(1)),n=normal(u,v),p=f(u,v)

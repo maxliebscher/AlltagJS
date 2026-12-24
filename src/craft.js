@@ -185,3 +185,14 @@ export function cargo(w,b,items) {
     mesh.geometry.setDrawRange(0,count)
   })
 }
+
+/** One flat tapered lock of hay or straw that hangs down the slope from p on a surface with normal n. */
+export function lock(w,id,p,n,{name='paper',color,length:l,width:W,angle:a=0,lift=.02,root=lift,shade=1,key=0,sag=.12,bound=q=>q,...o}) {
+  const t=unit(cross(n,Math.abs(n[1])<.95?[0,1,0]:[Math.cos(key),0,Math.sin(key)])),down=cross(n,t),k=down[1]>0?-1:1
+  const go=add(mul(down,k*Math.cos(a)),mul(t,Math.sin(a))),side=cross(n,go)
+  w.skin(id,name,color,2,3,(x,y)=>{
+    const h=-root*.35+lift*Math.sin(Math.PI*Math.min(1,y*.9+.08))+root*.18*(1-(2*x-1)**2),r=(x-.5)*W*(.35+1.5*y*(1-y)+.3*(1-y))
+    const q=add(add(p,mul(go,l*(y-.35))),add(mul(side,r),mul(n,h)))
+    return [...bound([q[0],q[1]-sag*l*y*y,q[2]]),x+key,y*3,shade*mix(.72,1.08,y)*(.86+.28*((x*2)%2))]
+  },{dirt:0,wear:0,...o})
+}
