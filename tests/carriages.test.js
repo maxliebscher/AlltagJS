@@ -24,6 +24,24 @@ test('carriage wheels cover the same ground without slipping',()=>{
   }
 })
 
+test('the pole swings with the front axle and the wheels stay clear of the body',()=>{
+  for (const kind of ['travellingCoach','postChaise']) {
+    const plan=planObject(kind),{pole,axles,width,half}=plan.measures,at=turn=>describeObject(plan,{turn}).anchors.find(a=>a.id==='pole').position
+    near(at(.5)[0],0,1e-12,kind+' straight')
+    // Travelling along +Z the right hand side is -X.
+    assert.ok(at(1)[0]<-.4&&at(0)[0]>.4,kind+' steers to both sides')
+    near(Math.hypot(at(1)[0],at(1)[2]-axles[1]),pole-.04-axles[1],1e-9,kind+' pole length')
+    for (const turn of [0,1]) using(kind,{state:{turn}},o=>o.group.traverse(mesh=>{
+      if (!mesh.isMesh||!mesh.name.startsWith('front/')) return
+      const p=mesh.geometry.attributes.position,v=new Vector3()
+      for (let i=0;i<p.count;i++) {
+        v.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld)
+        if (Math.abs(v.x)>.45&&v.y>plan.measures.floor&&v.z<half) assert.ok(Math.abs(v.x)>width-.001,kind+' wheel meets the body at '+v.toArray())
+      }
+    }))
+  }
+})
+
 test('the carriage door closes its opening and clears the wheels',()=>{
   for (const kind of ['travellingCoach','postChaise']) {
     const probe=(object,y)=>new Raycaster(new Vector3(2,y,0),new Vector3(-1,0,0)).intersectObject(object.group,true)[0]?.point.x

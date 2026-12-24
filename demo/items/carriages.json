@@ -1,5 +1,5 @@
 {
-  "travellingCoach": {"name": "Travelling coach", "use": "Four seats inside, a box for the driver and a bench behind. Roll the wheels or open the door.", "view": [0.72, 0.28, 0.63]},
+  "travellingCoach": {"name": "Travelling coach", "use": "Four seats inside, a box for the driver and a bench behind. Roll the wheels, swing the pole or open the door.", "view": [0.72, 0.28, 0.63]},
   "postChaise": {"name": "Post chaise", "use": "A yellow two-seater for hire. The driver rides one of the horses, so it has no box.", "view": [0.72, 0.26, 0.64]},
   "travellingGig": {"name": "Gig", "use": "A light two-wheeler for two with bent shafts. Its prop holds it level. Hitched swings it up for the road.", "view": [0.7, 0.3, 0.65]}
 }
