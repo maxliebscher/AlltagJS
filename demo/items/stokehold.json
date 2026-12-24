@@ -1,0 +1,83 @@
+{
+  "stokerShovel": {
+    "name": "Stoker's shovel",
+    "use": "A broad scoop with a short bent shaft and T-handle for throwing coal onto a grate.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "sliceBar": {
+    "name": "Slice bar",
+    "use": "A long forged bar with a chisel end. Push it under the fire to break and lift clinker.",
+    "view": [
+      0.6,
+      0.6,
+      0.53
+    ]
+  },
+  "fireRake": {
+    "name": "Fire rake",
+    "use": "A long iron rake with five tines for levelling and drawing a fire.",
+    "view": [
+      0.6,
+      0.6,
+      0.53
+    ]
+  },
+  "coalBarrow": {
+    "name": "Coal barrow",
+    "use": "A riveted iron barrow. Set its load, lift the legs and roll the tray over the wheel.",
+    "view": [
+      0.65,
+      0.4,
+      0.65
+    ]
+  },
+  "oilCan": {
+    "name": "Long-spout oil can",
+    "use": "A conical can with a soldered spout. Press its sprung bottom to give a drop of oil.",
+    "view": [
+      0.75,
+      0.3,
+      0.59
+    ]
+  },
+  "cottonWaste": {
+    "name": "Cotton waste",
+    "use": "A handful of tangled mill ends for wiping hands and machinery.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "openSpanner": {
+    "name": "Large open spanner",
+    "use": "A forged double-ended spanner with jaws for two sizes, both set at an angle.",
+    "view": [
+      0.2,
+      0.75,
+      0.63
+    ]
+  },
+  "teaCan": {
+    "name": "Tin tea can",
+    "use": "A lidded can with a wire bail. The lid lifts off, turns over and becomes the cup.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "logBoard": {
+    "name": "Log on a clipboard",
+    "use": "Ruled forms under a sprung clip with a pencil on a string. The top sheet folds over.",
+    "view": [
+      0.15,
+      0.8,
+      0.58
+    ]
+  }
+}

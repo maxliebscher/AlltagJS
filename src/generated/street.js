@@ -6,9 +6,12 @@ import * as c_cabinetry from '../collections/cabinetry.js'
 import * as c_carriages from '../collections/carriages.js'
 import * as c_concert from '../collections/concert.js'
 import * as c_exhibition from '../collections/exhibition.js'
+import * as c_luggage from '../collections/luggage.js'
 import * as c_platform from '../collections/platform.js'
 import * as c_quay from '../collections/quay.js'
+import * as c_seafaring from '../collections/seafaring.js'
 import * as c_shopfront from '../collections/shopfront.js'
+import * as c_traffic from '../collections/traffic.js'
 import * as c_travel from '../collections/travel.js'
 import * as c_watercraft from '../collections/watercraft.js'
 export default {
@@ -18,9 +21,12 @@ export default {
   'carriages':c_carriages,
   'concert':c_concert,
   'exhibition':c_exhibition,
+  'luggage':c_luggage,
   'platform':c_platform,
   'quay':c_quay,
+  'seafaring':c_seafaring,
   'shopfront':c_shopfront,
+  'traffic':c_traffic,
   'travel':c_travel,
   'watercraft':c_watercraft,
 }

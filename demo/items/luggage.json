@@ -1,0 +1,38 @@
+{
+  "steamerRug": {
+    "name": "Steamer rug in straps",
+    "use": "A plaid travelling rug rolled between two leather straps. Carry it by the grip.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "clothBundle": {
+    "name": "Cloth bundle",
+    "use": "Belongings tied into one checked cloth. Hold it by the knot.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "rolledUmbrella": {
+    "name": "Rolled umbrella",
+    "use": "Laid down with the crook at one end. Hang it by the crook or lean it on its tip.",
+    "view": [
+      0.25,
+      0.6,
+      0.76
+    ]
+  },
+  "walkingStick": {
+    "name": "Walking stick",
+    "use": "A dark stick with a metal knob and ferrule. Lay it down or lean it on its tip.",
+    "view": [
+      0.25,
+      0.6,
+      0.76
+    ]
+  }
+}

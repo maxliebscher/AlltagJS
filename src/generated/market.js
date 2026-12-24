@@ -7,9 +7,12 @@ import * as c_cellar from '../collections/cellar.js'
 import * as c_enamel from '../collections/enamel.js'
 import * as c_laundry from '../collections/laundry.js'
 import * as c_packing from '../collections/packing.js'
+import * as c_pastime from '../collections/pastime.js'
 import * as c_pottery from '../collections/pottery.js'
 import * as c_preserve from '../collections/preserve.js'
+import * as c_service from '../collections/service.js'
 import * as c_streettrade from '../collections/streettrade.js'
+import * as c_toilette from '../collections/toilette.js'
 export default {
   'antique':c_antique,
   'cafe':c_cafe,
@@ -18,7 +21,10 @@ export default {
   'enamel':c_enamel,
   'laundry':c_laundry,
   'packing':c_packing,
+  'pastime':c_pastime,
   'pottery':c_pottery,
   'preserve':c_preserve,
+  'service':c_service,
   'streettrade':c_streettrade,
+  'toilette':c_toilette,
 }

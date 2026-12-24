@@ -1,0 +1,5 @@
+{
+  "cityCar": {"name": "Small hatchback", "use": "A five-door town car of the present day. Roll turns the wheels, turn the front pair. Seeds bring other colours.", "view": [0.72, 0.28, 0.63]},
+  "parcelVan": {"name": "Delivery van", "use": "A high-roofed van with a sliding door and closed sides.", "view": [0.72, 0.28, 0.63]},
+  "townBus": {"name": "Town bus", "use": "A 12 m low-floor bus with three doors on the kerb side, for traffic on the right.", "view": [-0.72, 0.26, 0.64]}
+}

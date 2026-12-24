@@ -1,0 +1,101 @@
+{
+  "spectacles": {
+    "name": "Steel spectacles",
+    "use": "Round lenses in thin rims. The sides fold in behind them, one over the other.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "pocketWatch": {
+    "name": "Pocket watch with chain",
+    "use": "A hunter watch on its back. The lid springs open and both hands follow the time.",
+    "view": [
+      0.1,
+      0.8,
+      0.59
+    ]
+  },
+  "brushSet": {
+    "name": "Hairbrush, mirror and comb",
+    "use": "A matching brush and hand mirror with a horn comb, laid out on the dressing table.",
+    "view": [
+      0.15,
+      0.75,
+      0.64
+    ]
+  },
+  "shavingSet": {
+    "name": "Shaving set",
+    "use": "Soap mug, badger brush and cut-throat razor. The blade swings out of its scales.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "tobaccoPipe": {
+    "name": "Tobacco pipe and matches",
+    "use": "A bent briar pipe with a silver band beside a box of matches that is half open.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "bowlerHat": {
+    "name": "Bowler hat",
+    "use": "Stiff felt with a curled brim, a ribbon and a flat bow. Hang it from the peg anchor.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "ladiesHat": {
+    "name": "Wide straw hat",
+    "use": "Plaited straw with draped silk, a bow, two plumes and small silk roses.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "lacedBoots": {
+    "name": "Laced ankle boots",
+    "use": "A worn pair with crossed laces and pull loops. Each shaft can be gripped on its own.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "slippers": {
+    "name": "House slippers",
+    "use": "A pair of velvet slippers with corded edges and a stitched spray.",
+    "view": [
+      0.45,
+      0.45,
+      0.77
+    ]
+  },
+  "foldedBlanket": {
+    "name": "Folded wool blanket",
+    "use": "Six layers of heavy wool with bars near both ends. The top carries further things.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  },
+  "foldedTowels": {
+    "name": "Folded towels",
+    "use": "Three towels with woven stripes, stacked for a rail, a shelf or a washstand.",
+    "view": [
+      0.35,
+      0.3,
+      0.89
+    ]
+  }
+}
