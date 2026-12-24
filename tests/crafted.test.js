@@ -15,10 +15,11 @@ const collections={
   streettrade:['market',['ladderWagon','spokedWheel','rungLadder','balanceScale','trestleTable','clothStack']],
   exhibition:['street',['displayCase','modelTable','gearPair','plateStand','parkLantern','festoonLights']],
   platform:['street',['platformBench','postClock','luggageTrolley','travelTrunk']],
+  shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
 }
 const controls={turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
-  postClock:['time'],luggageTrolley:['roll']}
+  postClock:['time'],luggageTrolley:['roll'],noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -61,7 +62,8 @@ test('every kind has ground contacts, an oriented anchor, collision and a workin
   for (const kind of all) {
     const pose=describeObject(planObject(kind)),active=pose.contacts.filter(c=>c.active)
     assert.ok(active.length>0,kind+' needs a support')
-    for (const c of active) close(c.position[1],0,1e-6,kind+' contact '+c.id)
+    for (const c of active) if (c.role==='wall') close(c.position[2],0,1e-6,kind+' contact '+c.id)
+      else close(c.position[1],0,1e-6,kind+' contact '+c.id)
     assert.ok(pose.anchors.some(a=>useful.has(a.role)),kind+' needs a usable anchor')
     assert.ok(pose.collision.length>0&&pose.spaces.length>0,kind+' needs collision and clearance')
     for (const row of [...pose.contacts,...pose.anchors,...pose.collision,...pose.spaces,...pose.surfaces]) {

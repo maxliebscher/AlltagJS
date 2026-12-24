@@ -186,6 +186,16 @@ function face(g,kind,id,labels) {
     g.fillStyle='#554f43'
     for(let i=0;i<3;i++) for(let y=i===2?.37:.714;y<.949;y+=.019)
       g.fillRect(.063+i*.299,y,.24+(Math.sin(y*383)*.019),.007)
+  } else if (id==='lettering') {
+    // Painted straight on the board: the ground stays clear and shows its paint.
+    g.clearRect(0,0,1,1)
+    const [title,...lines]=labels.board??['E. Winter','Kolonialwaren','Tee · Kaffee','Tabak','Spirituosen'],gilt='#e3bd68'
+    const row=lines.length?.62/lines.length:0
+    text(title,lines.length?.22:.60,Math.min(.22,.34*aspect),gilt,'900')
+    for (const [i,s] of lines.entries()) text(s,.36+row*(i+.62),Math.min(row*.62,.2*aspect),'#efe3c4',i%2?'italic bold':'bold')
+  } else if (id==='enamel') {
+    g.clearRect(0,0,1,1)
+    text(labels.plate??'KAKAO',.68,Math.min(.55,.36*aspect),'#1d3c6b','900',.86)
   } else if (id==='masthead') {
     background(red);text(labels.paper??'Landbote',.708,.65,paper,'bold italic')
   } else if (id==='telephone-sign') {
