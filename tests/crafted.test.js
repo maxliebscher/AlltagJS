@@ -31,14 +31,14 @@ const collections={
   travel:['street',['openCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
-  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll'],
+  travellingCoach:['roll','open'],postChaise:['roll','open'],travellingGig:['roll','hitched'],
   turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
-  woodenBarrow:['lift','roll'],dungCart:['tip','load'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
+  woodenBarrow:['lift','roll'],dungCart:['tip','load','roll','hitched'],swingPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
   cargoPunt:['load'],riverBarge:['mast','load'],
-  handDray:['load'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
+  handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
@@ -546,4 +546,22 @@ test('the skin writer closes seams, places frames and trims at the floor',()=>{
   added[0].geometry.computeBoundingBox()
   close(added[0].geometry.boundingBox.min.y,0)
   assert.ok(new Color(0xffffff).r===1&&added[0].geometry.attributes.color,'colours travel with the skin')
+})
+
+test('a hitched cart folds its prop away and rolls on its wheels',()=>{
+  for (const [kind,radius,forward] of [['handDray',.52,0],['dungCart',.60,2],['travellingGig',.66,2]]) {
+    const plan=planObject(kind),parked=describeObject(plan),road=describeObject(plan,{hitched:1,roll:.01})
+    const prop=pose=>pose.contacts.find(c=>c.id==='prop').active
+    assert.ok(prop(parked)&&!prop(road),kind)
+    assert.ok(Math.abs(road.travel-.01*2*Math.PI*radius)<1e-9,kind)
+    // The lowest point of the wheel moves backwards while the cart goes forward.
+    const f=road.rigs.wheels,foot=f.origin[forward]-(kind==='travellingGig'?radius:0)*f.y[forward]
+    assert.ok(foot<0,kind+' rolls the wrong way')
+    withModel(kind,{lod:'mid'},object=>{
+      object.setState({hitched:1});object.group.updateMatrixWorld(true)
+      const low=new Box3()
+      object.group.traverse(mesh=>{if (mesh.isMesh&&mesh.name.startsWith('prop/')) low.expandByObject(mesh,true)})
+      assert.ok(low.min.y>.4,kind+' prop hangs at '+low.min.y)
+    })
+  }
 })

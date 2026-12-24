@@ -10,7 +10,7 @@
   },
   "dungCart": {
     "name": "Tip cart",
-    "use": "A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set.",
+    "use": "A one-horse cart on two high wheels. The body tips about the axle, the tailboard swings free and the load can be set. Hitched folds the prop away for the road.",
     "view": [
       0.72,
       0.4,
