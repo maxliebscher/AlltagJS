@@ -54,9 +54,9 @@ export function stack(plans,frame=identity) {
 export function fitBicycle(plan,{slot=0,radius=.34,tyre=.042,barWidth=.61,wheelbase=1.07,occupied=[]}={}) {
   if (plan.kind!=='bikeRack') throw new TypeError('Expected a bike rack')
   const m=plan.measures
-  if (!Number.isInteger(slot)||slot<0||slot>=m.slots) throw new RangeError('Invalid bicycle slot')
+  if (!Number.isInteger(slot)||slot<0||slot>=m.slots) throw new RangeError('Invalid slot: expected an integer in [0, '+(m.slots-1)+']')
   const x=m.slotCenters[slot]
-  for (const v of [radius,tyre,barWidth,wheelbase]) number(v,'cycle dimension',.001,3)
+  for (const [name,value] of [['radius',radius],['tyre',tyre],['barWidth',barWidth],['wheelbase',wheelbase]]) number(value,name,.001,3)
   if (occupied.includes(slot)) return {ok:false,reason:'occupied'}
   if (radius<m.wheelRadius-.055||radius>m.wheelRadius+.026||tyre>m.wheelWidth) return {ok:false,reason:'wheel'}
   if (barWidth>.7||wheelbase+2*radius>2) return {ok:false,reason:'clearance'}

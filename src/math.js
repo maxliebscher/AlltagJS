@@ -12,7 +12,9 @@ export function unit(a) {
 }
 export const clamp = (x,lo=0,hi=1) => Math.min(hi,Math.max(lo,x))
 export function number(value, name, lo=-Infinity, hi=Infinity) {
-  if (!Number.isFinite(value) || value < lo || value > hi) throw new RangeError('Invalid '+name)
+  if (!Number.isFinite(value) || value < lo || value > hi) {
+    throw new RangeError('Invalid '+name+': expected a finite number in ['+lo+', '+hi+']')
+  }
   return value
 }
 export function vector(p,name='position') {
