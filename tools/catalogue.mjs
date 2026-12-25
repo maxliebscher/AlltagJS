@@ -42,7 +42,7 @@ const headings={
   handcraft:'Traditional crafts',camp:'Camp and shelter',exhibition:'Exhibition and evening garden',platform:'Railway platform',cabinetry:'Cabinet furniture and candlelight',
   carriages:'Horse-drawn carriages',traffic:'Motor traffic',
   antique:'Classical antiquity',concert:'Concert platform',boats:'River boats',
-  farmstead:'Farmyard around 1900',alley:'Old town lane',watercraft:'Working watercraft',carting:'Carts, drays and market booth',shopfront:'Shop front and entrance',travel:'Travelling about 1900',croft:'Crofts and smallholdings',bailey:'Castle yard and battery',orangery:'Tubs and rainwater',basement:'Kitchen, cellar and boiler room',tramway:'Electric tramway',motorcab:'Motor cab',mailroom:'Post room',newsstand:'News and book stall',hall:'Station hall and ticket office',avenue:'Clock, arc lamp and kiosk'
+  farmstead:'Farmyard around 1900',alley:'Old town lane',watercraft:'Working watercraft',carting:'Carts, drays and market booth',shopfront:'Shop front and entrance',travel:'Travelling about 1900',croft:'Crofts and smallholdings',bailey:'Castle yard and battery',orangery:'Tubs and rainwater',basement:'Kitchen, cellar and boiler room',tramway:'Electric tramway',motorcab:'Motor cab',mailroom:'Post room',newsstand:'News and book stall',hall:'Station hall and ticket office',avenue:'Clock, arc lamp and kiosk',lamplight:'Gas and electric lamps'
 }
 export const named=slug=>Object.hasOwn(headings,slug)
 export const titleOf=slug=>named(slug)?headings[slug]:

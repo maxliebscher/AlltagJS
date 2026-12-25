@@ -1,0 +1,5 @@
+{
+  "gasLantern": { "name": "Gas street lantern", "use": "Four-sided glazed head on a fluted post with a bar for the ladder. Place your light at its light anchor.", "view": [0.45, 0.12, 0.88] },
+  "latticeLamp": { "name": "Lattice forecourt lamp", "use": "Riveted iron foot, four curved lattice legs and four lamps on arms below a tall mast. Mast, plinth and reach are adjustable.", "view": [0.3, 0.1, 0.95] },
+  "deskLamp": { "name": "Tin-shade desk lamp", "use": "Folded tin shade, white inside, on a cast foot with two bulbs. Suits an office of about 1910.", "view": [0.45, 0.16, 0.88] }
+}

@@ -24,6 +24,7 @@ export default {
   'handcraft':()=>import('../collections/handcraft.js'),
   'hardware':()=>import('../collections/hardware.js'),
   'irrigation':()=>import('../collections/irrigation.js'),
+  'lamplight':()=>import('../collections/lamplight.js'),
   'laundry':()=>import('../collections/laundry.js'),
   'luggage':()=>import('../collections/luggage.js'),
   'mailroom':()=>import('../collections/mailroom.js'),

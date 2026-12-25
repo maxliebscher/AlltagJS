@@ -23,6 +23,7 @@ import * as c_hall from '../collections/hall-plans.js'
 import * as c_handcraft from '../collections/handcraft-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
+import * as c_lamplight from '../collections/lamplight-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
 import * as c_luggage from '../collections/luggage-plans.js'
 import * as c_mailroom from '../collections/mailroom-plans.js'
@@ -73,6 +74,7 @@ export default {
   'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,
+  'lamplight':c_lamplight,
   'laundry':c_laundry,
   'luggage':c_luggage,
   'mailroom':c_mailroom,

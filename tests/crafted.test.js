@@ -42,6 +42,7 @@ const collections={
   newsstand:['market',['bookRow','paperBoard','magazineSteps','postcardStand','cigarBoxes']],
   hall:['market',['ticketWindow','timetableFrames','ribRadiator','barCounter','wheelChandelier','ticketCupboard','goodsLift']],
   avenue:['street',['dialClock','arcLamp','newsKiosk']],
+  lamplight:['street',['gasLantern','latticeLamp','deskLamp']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
@@ -745,4 +746,20 @@ test('kiosk stays keep their length and slide on the rails',()=>{
       if (open===1) assert.ok(free[1]>1.8,'people pass below the raised shutter')
     }
   }
+})
+
+test('period lamps take their measures and carry a light anchor inside every lamp',()=>{
+  for (const [kind,measures] of [['gasLantern',{height:2.8}],['gasLantern',{height:5.5}],['latticeLamp',{height:30,plinth:1.6,reach:2.4}],['latticeLamp',{height:12.6,plinth:.15,reach:1.2}],['deskLamp',{height:.75,width:.9,depth:.7}],['deskLamp',{height:.42,width:.32,depth:.28}]])
+    for (const lod of ['near','mid','far']) withModel(kind,{lod,plan:{measures}},object=>{
+      const box=boundsOf(object);assert.ok(Math.abs(box[1])<.0015)
+      object.plan.size.forEach((v,i)=>close(box[i+3]-box[i],v,.02,kind+' '+JSON.stringify(measures)+' '+lod+' axis '+i))
+    })
+  assert.throws(()=>planObject('latticeLamp',{measures:{height:12.6,plinth:1.6}}),RangeError,'the mast must clear the cage')
+  assert.throws(()=>planObject('gasLantern',{measures:{height:9}}),RangeError)
+  const pose=describeObject(planObject('latticeLamp')),lights=pose.anchors.filter(a=>a.id.startsWith('light.'))
+  assert.equal(lights.length,4)
+  withModel('latticeLamp',{},object=>{
+    const bulbs=object.parts.filter(p=>p.id.startsWith('bulb.'));assert.equal(bulbs.length,4)
+    for (const a of lights) assert.ok(bulbs.some(p=>a.position.every((v,k)=>v>p.min[k]&&v<p.max[k])),a.id+' sits inside a bulb')
+  })
 })

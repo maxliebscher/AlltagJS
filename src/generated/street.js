@@ -7,6 +7,7 @@ import * as c_cabinetry from '../collections/cabinetry.js'
 import * as c_carriages from '../collections/carriages.js'
 import * as c_concert from '../collections/concert.js'
 import * as c_exhibition from '../collections/exhibition.js'
+import * as c_lamplight from '../collections/lamplight.js'
 import * as c_luggage from '../collections/luggage.js'
 import * as c_motorcab from '../collections/motorcab.js'
 import * as c_motoring from '../collections/motoring.js'
@@ -26,6 +27,7 @@ export default {
   'carriages':c_carriages,
   'concert':c_concert,
   'exhibition':c_exhibition,
+  'lamplight':c_lamplight,
   'luggage':c_luggage,
   'motorcab':c_motorcab,
   'motoring':c_motoring,
