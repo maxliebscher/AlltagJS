@@ -26,6 +26,7 @@ import * as c_luggage from '../collections/luggage-plans.js'
 import * as c_mailroom from '../collections/mailroom-plans.js'
 import * as c_motorcab from '../collections/motorcab-plans.js'
 import * as c_motoring from '../collections/motoring-plans.js'
+import * as c_newsstand from '../collections/newsstand-plans.js'
 import * as c_orangery from '../collections/orangery-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
 import * as c_pastime from '../collections/pastime-plans.js'
@@ -73,6 +74,7 @@ export default {
   'mailroom':c_mailroom,
   'motorcab':c_motorcab,
   'motoring':c_motoring,
+  'newsstand':c_newsstand,
   'orangery':c_orangery,
   'packing':c_packing,
   'pastime':c_pastime,
