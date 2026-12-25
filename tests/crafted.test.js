@@ -40,6 +40,7 @@ const collections={
   motorcab:['street',['motorLandaulet']],
   mailroom:['market',['sortingFrame']],
   newsstand:['market',['bookRow','paperBoard','magazineSteps','postcardStand','cigarBoxes']],
+  hall:['market',['ticketWindow','timetableFrames','ribRadiator','barCounter','wheelChandelier','ticketCupboard','goodsLift']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
@@ -59,8 +60,8 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill'],
-  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll'],postcardStand:['spin'],motorLandaulet:['roll','open','flag']}
-const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer','iron','timber','endgrain','hay','wisp'])
+  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll'],postcardStand:['spin'],ticketWindow:['blind'],ribRadiator:['valve'],wheelChandelier:['light'],ticketCupboard:['open','date'],goodsLift:['lift','gate'],motorLandaulet:['roll','open','flag']}
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer','iron','timber','endgrain','hay','wisp','glow'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -650,4 +651,40 @@ test('a hitched cart folds its prop away and rolls on its wheels',()=>{
       assert.ok(low.min.y>.4,kind+' prop hangs at '+low.min.y)
     })
   }
+})
+
+test('hall fittings take their measures and reject what cannot be built',()=>{
+  const sizes=[['timetableFrames',{leaves:2,leaf:.9,angle:1.1}],['timetableFrames',{leaves:3,leaf:.5,angle:.1}],['ribRadiator',{sections:4,height:.5,hood:0}],['ribRadiator',{sections:30,height:1.2}],
+    ['barCounter',{length:1.2}],['barCounter',{length:7}],['wheelChandelier',{radius:.3,lamps:3,drop:1.3}],['wheelChandelier',{radius:1.1,lamps:16,drop:6}],['ticketCupboard',{press:0}],['goodsLift',{rise:2.4}],['goodsLift',{rise:7}]]
+  for (const [kind,measures] of sizes) for (const lod of ['near','far']) withModel(kind,{lod,measures},object=>{
+    const size=new Box3().setFromObject(object.group,true).getSize(new Vector3()).toArray()
+    size.forEach((v,i)=>assert.ok(Math.abs(v-object.plan.size[i])<.03,kind+' '+JSON.stringify(measures)+' '+lod+' axis '+i+': '+v+' for '+object.plan.size[i]))
+  })
+  for (const [kind,measures] of [['timetableFrames',{leaves:2.5}],['ribRadiator',{sections:3}],['barCounter',{length:9}],['wheelChandelier',{lamps:16,radius:.3}],['goodsLift',{rise:1}]])
+    assert.throws(()=>planObject(kind,{measures}),RangeError,kind+' '+JSON.stringify(measures))
+})
+
+test('the goods lift keeps its gates locked away from the platform',()=>{
+  const plan=planObject('goodsLift'),m=plan.measures,at=state=>describeObject(plan,state)
+  const [low,high]=[at({lift:0,gate:1}),at({lift:1,gate:1})]
+  assert.ok(low.gates[0]>1.5&&low.gates[1]===0,'only the lower gate opens below')
+  assert.ok(high.gates[1]>1.5&&high.gates[0]===0,'only the upper gate opens above')
+  assert.deepEqual(at({lift:.5,gate:1}).gates,[0,0])
+  close(high.height-low.height,m.rise)
+  close(high.rigs.car.origin[1]+high.rigs.weight.origin[1],0,1e-9,'the counterweight balances the platform')
+})
+
+test('the chandelier lights lamp after lamp',()=>{
+  const plan=planObject('wheelChandelier')
+  assert.deepEqual([0,.5,1].map(light=>describeObject(plan,{light}).burning),[0,4,8])
+  for (const lod of ['near','mid','far']) withModel('wheelChandelier',{lod},object=>{
+    const glowing=light=>{
+      object.setState({light})
+      let n=0
+      object.group.traverse(c=>{if (c.isMesh&&c.userData.rig==='lit'&&c.visible) {const g=c.geometry,r=g.drawRange.count;n+=Math.min(r,g.index?g.index.count:g.attributes.position.count)}})
+      return n
+    }
+    const full=glowing(1)
+    assert.ok(full>0);assert.equal(glowing(0),0,lod+' is dark');close(glowing(.5),full/2,1e-9,lod)
+  })
 })

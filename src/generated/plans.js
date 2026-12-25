@@ -18,6 +18,7 @@ import * as c_enamel from '../collections/enamel-plans.js'
 import * as c_excavation from '../collections/excavation-plans.js'
 import * as c_exhibition from '../collections/exhibition-plans.js'
 import * as c_farmstead from '../collections/farmstead-plans.js'
+import * as c_hall from '../collections/hall-plans.js'
 import * as c_handcraft from '../collections/handcraft-plans.js'
 import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
@@ -66,6 +67,7 @@ export default {
   'excavation':c_excavation,
   'exhibition':c_exhibition,
   'farmstead':c_farmstead,
+  'hall':c_hall,
   'handcraft':c_handcraft,
   'hardware':c_hardware,
   'irrigation':c_irrigation,

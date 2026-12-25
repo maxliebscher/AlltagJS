@@ -6,6 +6,7 @@ import * as c_cafe from '../collections/cafe.js'
 import * as c_carting from '../collections/carting.js'
 import * as c_cellar from '../collections/cellar.js'
 import * as c_enamel from '../collections/enamel.js'
+import * as c_hall from '../collections/hall.js'
 import * as c_laundry from '../collections/laundry.js'
 import * as c_mailroom from '../collections/mailroom.js'
 import * as c_newsstand from '../collections/newsstand.js'
@@ -23,6 +24,7 @@ export default {
   'carting':c_carting,
   'cellar':c_cellar,
   'enamel':c_enamel,
+  'hall':c_hall,
   'laundry':c_laundry,
   'mailroom':c_mailroom,
   'newsstand':c_newsstand,
