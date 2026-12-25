@@ -21,7 +21,7 @@ export default {
   "hitchingRail": {"name":"Hitching rail","use":"A pole between two posts with iron rings and a halter rope.","view":[0.45,0.3,0.84]},
   "sectionalBoiler": {"name":"Sectional heating boiler","use":"Eight cast-iron sections on a brick base with gauges, flow and returns. The fire door swings open.","view":[0.55,0.42,0.72]},
   "kitchenRange": {"name":"Free-standing kitchen range","use":"An enamelled range with ringed hotplates, two ovens and a brass guard rail. The left oven door folds down.","view":[0.45,0.55,0.7]},
-  "rangeHood": {"name":"Hood over a kitchen range","use":"A sheet-metal hood with a gutter, a flue pipe and four hanging rods. Its lower rim lies at y 0; hang it about 1.9 m above the floor.","view":[0.5,0.3,0.8]},
+  "rangeHood": {"name":"Hood over a kitchen range","use":"A sheet-metal hood with a gutter, a stub for the flue pipe and four hanging rods. Its lower rim lies at y 0; hang it 1.8 to 1.9 m above the floor.","view":[0.5,0.3,0.8]},
   "stoneSink": {"name":"Stone sink","use":"A hewn trough on two brick piers with a slab and a brass tap behind it.","view":[0.45,0.5,0.74]},
   "beerFont": {"name":"Beer column with two taps","use":"A plated column with a drip tray for a bar counter. Pull opens the right tap.","view":[0.45,0.35,0.82]},
   "bottleRack": {"name":"Bottle rack","use":"Eighty-four corked bottles lie in seven rows, necks to the front.","view":[0.5,0.25,0.83]},

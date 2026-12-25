@@ -102,11 +102,11 @@ const emitters={
     for (const s of signs) {beam(w,'gutter.z'+s,[-X+.01,.018,s*(D-.030)],[X-.01,.018,s*(D-.030)],[.05,.006],{side:[0,0,1],name:'zinc',color:zinc,rough:0});beam(w,'gutter.x'+s,[s*(X-.030),.018,-D+.01],[s*(X-.030),.018,D-.01],[.05,.006],{side:[1,0,0],name:'zinc',color:zinc,rough:0})}
     if (w.lod==='near') for (const s of signs) for (let i=0;i<17;i++) turned(w,'rivet.'+s+'.'+i,'steel',cast,s>0?[[.008,.007],[.005,.012],[0,.013]]:[[0,-.013],[.005,-.012],[.008,-.007]],{at:[(i-8)*.145,S,s*D],axis:'z',n:6})
     for (const [k,sx] of [-.42,.42].entries()) for (const s of signs) {const l=rows(-.004).slice(1);w.sweep('rib.'+k+'.'+s,'steel',zinc,l.map(([y,x,z])=>[sx*mix(1,nx/X*1.2,limit((y-S)/(H-S))),y,s*z]),[.012,.006],{normal:[1,0,0],n:4})}
-    turned(w,'collar','steel',cast,[[m.pipe+.05,H-.004],[m.pipe+.05,H+.012],[m.pipe+.012,H+.020],[m.pipe+.012,H+.09],[m.pipe,H+.095]],{n:w.detail(32,20,12)});w.skin('crown','zinc',zinc,4,1,(u,v,i)=>{const [x,z]=[[nx,-nz],[nx,nz],[-nx,nz],[-nx,-nz],[nx,-nz]][i];return [x*v,H,z*v,x*v/.28,z*v/.28,1]},{centre:true})
-    turned(w,'pipe','zinc',zinc,[[m.pipe,H],[m.pipe,m.top]],{n:w.detail(32,20,12)});for (const y of [1.18,1.60]) turned(w,'pipe.ring.'+y,'steel',cast,[[m.pipe,y-.018],[m.pipe+.012,y-.014],[m.pipe+.012,y+.014],[m.pipe,y+.018]],{n:w.detail(32,20,12)})
-    // Damper key and the four hanging rods with turnbuckles.
-    bar(w,'damper.stem',[m.pipe-.01,1.0,0],[m.pipe+.07,1.0,0],.006,cast);b.box('damper.key','brass',[m.pipe+.075,1.0,0],[.008,.024,.09],{color:brass,radius:.003})
-    for (const i of signs) for (const j of signs) {const x=i*m.rods[0],z=j*m.rods[1],id=i+'.'+j,t=1-(1-limit(Math.min((X-m.rods[0])/(X-nx),(D-m.rods[1])/(D-nz))))**(1/1.7),y=mix(S,H,t);bar(w,'rod.'+id,[x,y-.01,z],[x,m.top,z],.007,cast);turned(w,'buckle.'+id,'steel',cast,[[.007,1.10],[.016,1.12],[.016,1.22],[.007,1.24]],{at:[x,0,z],n:w.detail(10,8,6)});turned(w,'eye.'+id,'steel',cast,[[.03,y-.02],[.03,y+.012],[.010,y+.024]],{at:[x,0,z],n:w.detail(12,8,6)})}
+    turned(w,'collar','steel',cast,[[m.pipe+.05,H-.004],[m.pipe+.05,H+.012],[m.pipe+.012,H+.020],[m.pipe+.012,H+.05],[m.pipe,H+.055]],{n:w.detail(32,20,12)});w.skin('crown','zinc',zinc,4,1,(u,v,i)=>{const [x,z]=[[nx,-nz],[nx,nz],[-nx,nz],[-nx,-nz],[nx,-nz]][i];return [x*v,H,z*v,x*v/.28,z*v/.28,1]},{centre:true})
+    turned(w,'pipe','zinc',zinc,[[m.pipe,H],[m.pipe,m.top]],{n:w.detail(32,20,12)});for (const y of [m.top-.02]) turned(w,'pipe.ring.'+y,'steel',cast,[[m.pipe,y-.018],[m.pipe+.012,y-.014],[m.pipe+.012,y+.014],[m.pipe,y+.018]],{n:w.detail(32,20,12)})
+    // Damper key and the four hanging rods.
+    bar(w,'damper.stem',[m.pipe-.01,m.top-.05,0],[m.pipe+.07,m.top-.05,0],.006,cast);b.box('damper.key','brass',[m.pipe+.075,m.top-.05,0],[.008,.024,.09],{color:brass,radius:.003})
+    for (const i of signs) for (const j of signs) {const x=i*m.rods[0],z=j*m.rods[1],id=i+'.'+j,t=1-(1-limit(Math.min((X-m.rods[0])/(X-nx),(D-m.rods[1])/(D-nz))))**(1/1.7),y=mix(S,H,t);bar(w,'rod.'+id,[x,y-.01,z],[x,m.top,z],.007,cast);turned(w,'eye.'+id,'steel',cast,[[.03,y-.02],[.03,y+.012],[.010,y+.024]],{at:[x,0,z],n:w.detail(12,8,6)})}
   },
   stoneSink(w,b,m) {
     const L=m.length/2,D=m.depth/2,z=.03,R=m.rim,t=m.wall,stoneTone=0x9a948a,o={name:'clay',color:stoneTone,rough:.0012,cut:.012,wear:.3}
