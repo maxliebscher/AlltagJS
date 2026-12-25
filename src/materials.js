@@ -40,7 +40,7 @@ const plain={timber:[.64,.61,.57],endgrain:[.67,.64,.57],hay:[.46,.45,.36],wisp:
 const soaking=new Set(['cloth','wood','clay','earth','timber','endgrain','hay','wisp'])
 export function createMaterials({size=256,wetness=0,overrides={},debug='beauty'}={}) {
   number(wetness,'wetness',0,1)
-  if (![0,64,128,256,512,1024].includes(size)) throw new RangeError('Unsupported pattern size')
+  if (![0,64,128,256,512,1024].includes(size)) throw new RangeError('Invalid size: expected one of [0, 64, 128, 256, 512, 1024]')
   if (!['beauty','slots','wear','wire'].includes(debug)) throw new RangeError('Unknown diagnostic mode')
   const bank=new Map(), maps=new Map()
   let disposed=false

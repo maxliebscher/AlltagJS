@@ -214,7 +214,7 @@ function face(g,kind,id,labels) {
 // Canvas is requested only when the first panel is built. Pass a canvas
 // factory on a worker, or supply your own get(plan,panel) material provider.
 export function createGraphics({labels={},draw,canvas=()=>document.createElement('canvas'),resolution=1024}={}) {
-  if (!Number.isInteger(resolution)||resolution<64||resolution>4096) throw new RangeError('Invalid graphic resolution')
+  if (!Number.isInteger(resolution)||resolution<64||resolution>4096) throw new RangeError('Invalid resolution: expected an integer in [64, 4096]')
   const bank=new Map()
   let disposed=false
   return {

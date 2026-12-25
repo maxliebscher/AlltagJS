@@ -216,7 +216,7 @@ function requests(site,group) {
 export function placeSet(site,{items,group='auto',seed=1981,density=1,preserve=[],style,wear}={}) {
   if (typeof site.id!=='string'||!site.id) throw new TypeError('Site needs a stable id')
   number(density,'density',0,1)
-  if (!Number.isInteger(seed)||seed<0||seed>4294967295) throw new RangeError('Expected a uint32 seed')
+  if (!Number.isInteger(seed)||seed<0||seed>4294967295) throw new RangeError('Invalid seed: expected an integer in [0, 4294967295]')
   const vertical=unit(vector(site.up??Y,'site up'))
   const frame=checkFrame(site.frame??identity)
   const placed=[],rejected=[],taken=new Set(),occupied=envelope(site),clearance=[]

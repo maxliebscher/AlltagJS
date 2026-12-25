@@ -28,6 +28,8 @@ export const weinstrasse = Object.freeze({region:'Südliche Weinstraße',year:19
 // substitution occurs when a collection omits an object.
 export function availableKinds(style=weinstrasse) {
   const {region=weinstrasse.region,year=weinstrasse.year,kinds:allow,availability={}}=style
+  number(year,'year',1800,2200)
+  if (!Number.isInteger(year)) throw new RangeError('Invalid year: expected an integer in [1800, 2200]')
   return kinds.filter(kind=>{
     const rule=availability[kind]
     return (!allow||allow.includes(kind))&&rule!==false&&
@@ -48,7 +50,7 @@ export function readState(plan,patch={}) {
       if (values.up[1]<.5) throw new RangeError('Gravity must be within 60° of local Y')
     } else {
       values[k]=number(v,k,...(plan.kind==='scale'&&k==='load'?[0,plan.measures.capacity]:ranges[k]||[0,1]))
-      if (k==='bottles'&&!Number.isInteger(v)) throw new RangeError('Expected a whole bottle count')
+      if (k==='bottles'&&!Number.isInteger(v)) throw new RangeError('Invalid bottles: expected a whole number in [0, 15]')
     }
   }
   return values
@@ -70,14 +72,15 @@ export function planObject(kind,options={}) {
   if (!family) throw new RangeError('Unknown object '+kind)
   const spec=catalogue[kind]
   const seed=number(options.seed??defaults.seed,'seed',0,4294967295)
-  if (!Number.isInteger(seed)) throw new RangeError('Expected a uint32 seed')
+  if (!Number.isInteger(seed)) throw new RangeError('Invalid seed: expected an integer in [0, 4294967295]')
   const id=options.id??kind+'-'+seed
   if (typeof id!=='string'||!id) throw new TypeError('Expected a non-empty id')
   if (options.wear!==undefined) number(options.wear,'wear',0,1)
   if (options.repaired!==undefined&&typeof options.repaired!=='boolean') throw new TypeError('Expected a repair flag')
   const style={...weinstrasse,...options.style}
   const year=number(style.year,'year',1800,2200)
-  if (!Number.isInteger(year)||typeof style.region!=='string'||!style.region.trim()||!Array.isArray(style.finishes)||!style.finishes.length) throw new RangeError('Invalid style')
+  if (!Number.isInteger(year)) throw new RangeError('Invalid year: expected an integer in [1800, 2200]')
+  if (typeof style.region!=='string'||!style.region.trim()||!Array.isArray(style.finishes)||!style.finishes.length) throw new RangeError('Invalid style')
   if (!availableKinds(style).includes(kind)) throw new RangeError('Kind unavailable for this collection')
   const tint=options.finish??style.finishes[Math.floor(sample(seed,kind,'paint')*style.finishes.length)]
   const finish=typeof tint==='string'?tint.toLowerCase():tint
