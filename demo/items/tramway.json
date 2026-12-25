@@ -1,0 +1,20 @@
+{
+  "tramMotorCar": {
+    "name": "Tram motor car",
+    "use": "A two-axled electric car with open platforms, long slatted benches and a trolley pole. Roll turns the wheels, pole lifts the trolley to the wire.",
+    "view": [
+      0.75,
+      0.3,
+      0.75
+    ]
+  },
+  "tramTrailer": {
+    "name": "Tram trailer",
+    "use": "The matching trailer with open platforms, gates and long benches. Roll turns the wheels.",
+    "view": [
+      0.75,
+      0.3,
+      0.75
+    ]
+  }
+}

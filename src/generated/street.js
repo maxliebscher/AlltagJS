@@ -13,6 +13,7 @@ import * as c_quay from '../collections/quay.js'
 import * as c_seafaring from '../collections/seafaring.js'
 import * as c_shopfront from '../collections/shopfront.js'
 import * as c_traffic from '../collections/traffic.js'
+import * as c_tramway from '../collections/tramway.js'
 import * as c_travel from '../collections/travel.js'
 import * as c_watercraft from '../collections/watercraft.js'
 export default {
@@ -29,6 +30,7 @@ export default {
   'seafaring':c_seafaring,
   'shopfront':c_shopfront,
   'traffic':c_traffic,
+  'tramway':c_tramway,
   'travel':c_travel,
   'watercraft':c_watercraft,
 }

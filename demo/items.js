@@ -369,6 +369,8 @@ export default {
   "parcelVan": {"name":"Delivery van","use":"A high-roofed van with a sliding door and closed sides.","view":[0.72,0.28,0.63]},
   "townBus": {"name":"Town bus","use":"A 12 m low-floor bus with three doors on the kerb side, for traffic on the right.","view":[-0.72,0.26,0.64]},
   "signalPost": {"name":"Traffic signal","use":"A signal with a repeater and a crossing head. aspect 0 is red, .5 amber, 1 green; walk lights the green figure; side turns the head to the other kerb.","view":[-0.5,0.2,0.8]},
+  "tramMotorCar": {"name":"Tram motor car","use":"A two-axled electric car with open platforms, long slatted benches and a trolley pole. Roll turns the wheels, pole lifts the trolley to the wire.","view":[0.75,0.3,0.75]},
+  "tramTrailer": {"name":"Tram trailer","use":"The matching trailer with open platforms, gates and long benches. Roll turns the wheels.","view":[0.75,0.3,0.75]},
   "openCab": {"name":"Open horse cab","use":"A light four-wheeled cab for two with a raised box for the coachman. The leather hood opens like a fan.","view":[0.72,0.3,0.63]},
   "closedCab": {"name":"Closed horse cab","use":"A panelled cab for two with a glazed door on either side. One horse goes between the shafts.","view":[0.72,0.25,0.65]},
   "suitcase": {"name":"Leather suitcase","use":"A strapped case with stitched corners, brass locks and the labels of past journeys.","view":[0.45,0.35,0.82]},
