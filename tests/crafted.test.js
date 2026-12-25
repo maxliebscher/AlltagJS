@@ -34,7 +34,7 @@ const collections={
   alley:['street',['washLine','pushCart','fruitStall']],
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   bailey:['garden',['fieldGun','shotPile','gabion','budgeBarrel','fireBasket','mountingBlock','stoneSledge','masonBanker','hitchingRail']],
-  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','plankPlough','pegHarrow','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
+  farmstead:['garden',['woodenBarrow','dungCart','swingPlough','plankPlough','pegHarrow','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','strawSheaf','scarecrow','archerScarecrow','ragLine','dryingRack']],
   tramway:['street',['tramMotorCar','tramTrailer']],
   basement:['market',['sectionalBoiler','kitchenRange','stoneSink','beerFont','bottleRack','coalHeap','noticeStand','rangeHood']],
   motorcab:['street',['motorLandaulet']],
@@ -46,7 +46,7 @@ const collections={
 const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
   travellingCoach:['roll','turn','open'],berlinCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
   turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
-  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
+  handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load','turn'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],
   postClock:['time'],luggageTrolley:['roll'],musicStand:['tilt'],grandPiano:['lid'],
   openBook:['turn'],playingCards:['fan'],violinCase:['lid'],
   spinningTop:['spin'],spectacles:['fold'],pocketWatch:['lid','time'],shavingSet:['razor'],handLantern:['bail'],binoculars:['focus'],
@@ -60,7 +60,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill'],
   sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll'],postcardStand:['spin'],motorLandaulet:['roll','open','flag']}
-const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
+const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer','iron','timber','endgrain','hay','wisp'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
@@ -291,6 +291,38 @@ test('wagon wheels roll without slipping and the hay shows only when loaded',()=
     assert.ok(boundsOf(object)[4]>empty+.1,'a full load rises above the ladders')
     object.setState({load:0})
     close(boundsOf(object)[4],empty)
+  })
+})
+
+test('the wagon pole swings with the fore-carriage and shortens to a hand bar',()=>{
+  const plan=planObject('ladderWagon'),m=plan.measures,left=describeObject(plan,{turn:0}),right=describeObject(plan,{turn:1})
+  const tip=o=>find(o,'anchors','drawbar').position
+  assert.equal(tip(describeObject(plan))[0],0)
+  close(tip(left)[0],-tip(right)[0],1e-9)
+  assert.ok(Math.abs(tip(left)[0])>.5&&find(right,'contacts','front.1').position[2]!==m.axles[1])
+  const hand=planObject('ladderWagon',{measures:{bar:2.45}})
+  close(hand.size[2],4.07,1e-9)
+  assert.throws(()=>planObject('ladderWagon',{measures:{bar:9}}),RangeError)
+  const ids=options=>withModel('ladderWagon',{plan:options},o=>o.parts.map(p=>p.id))
+  assert.ok(ids({}).includes('swingletree.1')&&!ids({}).includes('crossbar'))
+  assert.ok(ids({measures:{bar:2.45}}).includes('crossbar')&&!ids({measures:{bar:2.45}}).includes('swingletree.1'))
+})
+
+test('farm wood and iron weather with wear and stay fresh without it',()=>{
+  const slots=(kind,wear)=>withModel(kind,{plan:{wear}},o=>new Set(o.parts.map(p=>p.slot)))
+  for (const kind of ['chickenCoop','ladderWagon']) {
+    assert.ok(slots(kind,.7).has('timber')&&slots(kind,.7).has('iron'),kind+' is weathered')
+    assert.ok(slots(kind,0).has('wood')&&!slots(kind,0).has('timber'),kind+' is fresh')
+  }
+  assert.ok(!slots('handPump',.9).has('enamel')&&slots('handPump',.5).has('enamel'))
+})
+
+test('split firewood and round logs share one footprint',()=>{
+  const split=planObject('logStack'),round=planObject('logStack',{measures:{split:0}})
+  assert.deepEqual(split.size,round.size)
+  withModel('logStack',{plan:{measures:{split:0}}},object=>{
+    const box=boundsOf(object)
+    round.size.forEach((v,i)=>assert.ok(box[i+3]-box[i]<=v+.03))
   })
 })
 

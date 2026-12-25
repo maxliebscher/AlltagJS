@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { painted, paint, cutoutMips } from './fibres.js';
 
 const TAU = Math.PI * 2;
 const noiseCache = new Map();
@@ -208,7 +209,7 @@ function createContext(kind) {
       context.knots = makeDiscs(seed + 83, 9, 0.006, 0.012, true);
       break;
     case 'zinc':
-      context.crystals = [46, 49, (seed + 101) | 0];
+      context.crystals = [70, 74, (seed + 101) | 0];
       context.oxidation = field(11, 13, 113);
       context.micro = field(64, 64, 127);
       break;
@@ -298,14 +299,12 @@ function sampleSurface(kind, context, u, v, out, scratch) {
     case 'zinc': {
       cellular2(u, v, context.crystals[0], context.crystals[1], context.crystals[2], scratch);
       const d1 = scratch[0];
-      const edgeGap = scratch[1] - d1;
       const crystal = 1 - smooth(0.12, 0.78, d1);
-      const edge = 1 - smooth(0.006, 0.045, edgeGap);
       const oxide = smooth(0.68, 0.9, n(context.oxidation, u, v));
       const micro = n(context.micro, u, v) - 0.5;
-      albedo = 0.952 + (scratch[2] - 0.5) * 0.077 + crystal * 0.019 - edge * 0.016 - oxide * 0.044 + micro * 0.024;
-      roughness = 0.805 + edge * 0.055 + oxide * 0.12 + Math.abs(micro) * 0.045 - crystal * 0.018;
-      height = 0.5 + crystal * 0.036 + edge * 0.026 + oxide * 0.037 + micro * 0.018;
+      albedo = 0.952 + (scratch[2] - 0.5) * 0.05 + crystal * 0.008 - oxide * 0.044 + micro * 0.03;
+      roughness = 0.835 + (scratch[2] - 0.5) * 0.03 + oxide * 0.12 + Math.abs(micro) * 0.045 - crystal * 0.018;
+      height = 0.5 + crystal * 0.010 + oxide * 0.02 + micro * 0.014;
       break;
     }
     case 'steel': {
@@ -414,11 +413,12 @@ function sampleSurface(kind, context, u, v, out, scratch) {
   out[2] = height;
 }
 
-function makeTexture(data, size, colorSpace) {
+function makeTexture(data, size, colorSpace, levels) {
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat, THREE.UnsignedByteType);
+  if (levels) texture.mipmaps = levels;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.generateMipmaps = true;
+  texture.generateMipmaps = !levels;
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
   texture.colorSpace = colorSpace;
@@ -428,13 +428,14 @@ function makeTexture(data, size, colorSpace) {
 
 /**
  * Creates a deterministic, seamless, tileable PBR detail set for a garden-workshop surface.
- * One tile spans 0.64 m, except plaster and stone, which span 1.6 m.
- * @param {'wood'|'zinc'|'steel'|'rubber'|'paint'|'cloth'|'clay'|'earth'|'plaster'|'stone'} kind
+ * One tile spans 0.64 m, except plaster and stone, which span 1.6 m, and the painted
+ * tiles: hay spans about 0.4 m, wisp and endgrain fill one tuft or one sawn end.
+ * @param {'hay'|'wisp'|'timber'|'endgrain'|'wood'|'zinc'|'steel'|'rubber'|'paint'|'cloth'|'clay'|'earth'|'plaster'|'stone'} kind
  * @param {number} size square texture resolution in pixels
  * @returns {{map: THREE.DataTexture, normalMap: THREE.DataTexture, roughnessMap: THREE.DataTexture}}
  */
 export function makePattern(kind, size = 256) {
-  if (!Object.hasOwn(patternSeeds, kind)) {
+  if (!painted(kind) && !Object.hasOwn(patternSeeds, kind)) {
     throw new RangeError(`Unknown pattern kind: ${kind}`);
   }
   if (!Number.isInteger(size) || size < 8) {
@@ -446,7 +447,8 @@ export function makePattern(kind, size = 256) {
   const roughnessData = new Uint8Array(length);
   const normalData = new Uint8Array(length);
   const heightData = new Float32Array(size * size);
-  const context = createContext(kind);
+  const art = painted(kind) ? paint(kind, size) : null;
+  const context = art ? null : createContext(kind);
   const sample = new Float32Array(3);
   const scratch = new Float32Array(3);
 
@@ -454,9 +456,17 @@ export function makePattern(kind, size = 256) {
     const v = y / size;
     for (let x = 0; x < size; x++) {
       const u = x / size;
-      sampleSurface(kind, context, u, v, sample, scratch);
       const pixel = y * size + x;
       const offset = pixel * 4;
+      if (art) {
+        for (let c = 0; c < 3; c++) colorData[offset + c] = Math.min(255, art.rgb[pixel * 3 + c] * 255);
+        colorData[offset + 3] = art.alpha ? art.alpha[pixel] * 255 : 255;
+        roughnessData.fill(art.rough[pixel] * 255, offset, offset + 3);
+        roughnessData[offset + 3] = 255;
+        heightData[pixel] = art.height[pixel];
+        continue;
+      }
+      sampleSurface(kind, context, u, v, sample, scratch);
       const gray = sample[0] * 255;
       // Tiny neutral shifts preserve the host material hue while softening digital flatness.
       colorData[offset] = Math.min(255, gray + 0.35);
@@ -473,7 +483,7 @@ export function makePattern(kind, size = 256) {
 
   const normalStrength = {
     wood: 0.024,
-    zinc: 0.042,
+    zinc: 0.03,
     steel: 0.024,
     rubber: 0.021,
     paint: 0.023,
@@ -482,6 +492,10 @@ export function makePattern(kind, size = 256) {
     earth: 0.034,
     plaster: 0.022,
     stone: 0.024,
+    hay: 0.03,
+    wisp: 0.02,
+    timber: 0.022,
+    endgrain: 0.02,
   }[kind];
   for (let y = 0; y < size; y++) {
     const y0 = (y + size - 1) % size;
@@ -501,7 +515,7 @@ export function makePattern(kind, size = 256) {
   }
 
   const textures = {
-    map: makeTexture(colorData, size, THREE.SRGBColorSpace),
+    map: makeTexture(colorData, size, THREE.SRGBColorSpace, art?.alpha && cutoutMips(colorData, size)),
     normalMap: makeTexture(normalData, size, THREE.NoColorSpace),
     roughnessMap: makeTexture(roughnessData, size, THREE.NoColorSpace),
   };

@@ -1,4 +1,4 @@
-import { X, Y, Z, O, hinge } from '../math.js'
+import { X, Y, Z, O, hinge, compose } from '../math.js'
 
 // Goods and vehicles of travelling traders. +Z faces the operator, except on
 // the wagon, whose drawbar points along +Z.
@@ -7,9 +7,11 @@ const signs=[-1,1]
 export const cansOf=({row:[x,z,step]})=>[0,1,2].map(i=>[i%2?x:-x,z-i*step])
 
 export const specs = {
-  // Four-wheeled ladder wagon. roll turns the rear wheels once, load heaps hay.
-  ladderWagon: {family:'market',size:[1.856,1.457,4.07],state:{roll:0,load:0},
-    measures:{rear:.52,front:.42,axles:[-.95,.95],track:.70,floor:.72,bed:[1.0,2.9],bar:2.45,heap:.95,capacity:900}},
+  // Four-wheeled ladder wagon for a pair of horses. roll turns the rear wheels once,
+  // load heaps hay, turn swings the fore-carriage with its pole, .5 is straight on.
+  // bar is the reach of the pole; below 3 m it becomes the cross-bar handle of a hand wagon.
+  ladderWagon: {family:'market',size:[1.856,1.457,5.57],state:{roll:0,load:0,turn:.5},
+    measures:{rear:.52,front:.42,axles:[-.95,.95],track:.70,floor:.72,bed:[1.0,2.9],bar:3.95,lock:.30,trees:[.42,.47,1.74],heap:.95,capacity:900}},
   spokedWheel: {family:'market',size:[1.04,.20,1.04],measures:{radius:.52,hub:.10,rest:.10}},
   rungLadder: {family:'market',size:[2.70,.068,.48],measures:{length:2.7,width:.40,rungs:9,pitch:.285}},
   // Equal-arm balance. tilt .5 is level, 1 lowers the pan at +X.
@@ -24,25 +26,34 @@ export const specs = {
   iceCart: {family:'market',size:[1.20,1.37,2.14],state:{roll:0,lid:0},
     measures:{radius:.46,track:.515,floor:.64,top:1.10,box:[.36,.82],bays:3,can:.115,row:[.06,.52,.35],jar:[.17,-.48],tin:[-.17,-.56]}},
 }
+export const adjust={ladderWagon:{bar:[2.2,4.4]}}
+export function fit(plan) {
+  if (plan.kind==='ladderWagon') plan.size[2]=1.62+plan.measures.bar
+}
 const poses = {
   ladderWagon(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
     const turn=state.roll*2*Math.PI,[zr,zf]=m.axles
     rigs.rear=hinge(X,turn,O,[0,m.rear,zr])
-    rigs.front=hinge(X,turn*m.rear/m.front,O,[0,m.front,zf])
+    rigs.steer=hinge(Y,(state.turn-.5)*2*m.lock,[0,0,zf])
+    rigs.front=compose(rigs.steer,hinge(X,turn*m.rear/m.front,O,[0,m.front,zf]))
     rigs.load=rigs.fixed
     for (const s of signs) {
       contact('rear.'+s,[s*m.track,0,zr],'fixed',.035)
-      contact('front.'+s,[s*m.track,0,zf],'fixed',.035)
+      contact('front.'+s,[s*m.track,0,zf],'steer',.035)
       box('rear.'+s,[s*m.track,m.rear,zr],[.2,2*m.rear,2*m.rear])
-      box('front.'+s,[s*m.track,m.front,zf],[.2,2*m.front,2*m.front])
+      box('front.'+s,[s*m.track,m.front,zf],[.2,2*m.front,2*m.front],'steer')
       box('side.'+s,[s*.68,1.08,0],[.34,.68,m.bed[1]])
     }
-    anchor('drawbar','hand',[0,.50,m.bar],'fixed',Z,Y)
+    const team=m.bar>=3
+    anchor('drawbar','hand',[0,team?.62:.50,m.bar],'steer',Z,Y)
+    box('drawbar',[0,.54,(m.bar+zf+.42)/2],[team?1.52:.74,.24,m.bar-zf-.42],'steer')
+    // One swingletree for the traces of each horse.
+    if (team) for (const s of signs) anchor('hitch.'+s,'mount',[s*m.trees[0],m.trees[1],m.trees[2]],'steer',Z,Y)
     anchor('load','cargo',[0,m.floor,0],'fixed',Y,Z)
     surface('floor',[0,m.floor,0],[m.bed[0]-.1,m.bed[1]-.1])
     box('floor',[0,m.floor-.03,0],[m.bed[0],.06,m.bed[1]])
     if (state.load) box('hay',[0,m.floor+m.heap*state.load/2,0],[1.3,m.heap*state.load,m.bed[1]])
-    box('travel',[0,1,0],[2.2,2,5.6],'fixed',spaces)
+    box('travel',[0,1,(m.bar-1.62)/2],[2.2,2,m.bar+3.15],'fixed',spaces)
     access(1,1.4)
     result.travel=turn*m.rear
     result.kilograms=state.load*m.capacity

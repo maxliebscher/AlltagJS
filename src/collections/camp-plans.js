@@ -16,12 +16,14 @@ export const specs = {
   // Cauldron on a three-pole tripod. raise takes up the chain.
   kettleTripod: {family:'garden',size:[1.717,2.01,1.514],state:{raise:0},
     measures:{apex:1.88,foot:.96,pot:[.31,.40],bottom:.46,travel:.42,capacity:55}},
-  logStack: {family:'garden',size:[1.55,1.097,1.97],measures:{length:1.5,radius:.10,rows:6,pitch:.205}},
+  // Split firewood in two rows, sawn ends to the front and back. split 0 stacks round logs along X.
+  logStack: {family:'garden',size:[1.55,1.097,1.97],measures:{length:1.5,radius:.10,rows:6,pitch:.205,split:1}},
   // Two forked posts with notched rails for tools, poles or staves.
   poleRack: {family:'garden',size:[1.88,1.307,.84],measures:{width:1.7,rail:1.15,slots:8,pitch:.19,sill:.10}},
   // Pennant on a socketed pole with a crossed foot.
   flagPole: {family:'garden',size:[1.84,4.04,1.16],measures:{height:4,cloth:[1.25,.72],top:3.86,foot:.58}},
 }
+export const adjust={logStack:{split:[0,1]}}
 const poses = {
   ridgeTent(m,state,{rigs,anchor,contact,surface,box,access,spaces,result}) {
     for (const s of signs) {
@@ -89,9 +91,9 @@ const poses = {
   logStack(m,s,{anchor,contact,surface,box,access}) {
     for (const x of signs) for (const z of signs) contact('row.'+x+'.'+z,[x*.7,0,z*.80],'fixed',.05)
     anchor('top','support',[0,m.rows*.175+.03,0],'fixed',Z,Y)
-    anchor('end','hand',[m.length/2,.6,0],'fixed',X,Y)
+    anchor('end','hand',m.split?[0,.6,.95]:[m.length/2,.6,0],'fixed',m.split?Z:X,Y)
     box('lower',[0,.28,0],[1.6,.56,1.86])
-    box('upper',[0,.82,0],[1.6,.60,1.3])
+    box('upper',[0,.82,0],[1.6,.60,m.split?1.86:1.3])
     access(.7,1)
   },
   poleRack(m,s,{anchor,contact,box,access}) {

@@ -128,6 +128,8 @@ const beam = planObject('hewnBeam', {
 })
 ```
 
+Farm objects stand in the open. `wear` sets how far their wood has greyed and their iron has rusted, from 0 (fresh) to 1; left out, the seed picks a used middle. From 0.8 on `handPump` has lost its paint. `ladderWagon` comes with a pole for a pair of horses, and `measures:{bar:2.45}` gives it the short cross-bar handle of a hand wagon. `logStack` is split firewood, or round logs with `measures:{split:0}`.
+
 State values are absolute. Setting the same pose twice keeps the same wheel angle, waterline and contact points. The host chooses how to handle `track`, `press` and `drip` events. See the [object catalogue](docs/catalog.md) for the core measurements, controls and scene links and the [collection index](docs/collections.md) for the supplemental kinds.
 
 `draughtHarness` is cut for a horse that faces +X with the origin on the ground below the middle of its barrel. It assumes 1.62 m at the withers and a girth of about 2.0 m, or 2.4 m with `measures:{build:1}` for a heavy horse. With `hitch:1` its `hitch` anchor meets the `hitch.-1` and `hitch.1` anchors of `drayCart`: move the horse and its harness together by the difference of the two positions.

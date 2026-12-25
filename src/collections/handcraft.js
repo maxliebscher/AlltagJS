@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, smooth, noise, limit } from '../skin.js'
 import { mortiseOf } from './handcraft-plans.js'
-import { crafted, beam, pole, cord, block, stone, sheet, log, tone, wobble, oak, pine, iron, linen } from '../craft.js'
+import { crafted, outdoor, beam, pole, cord, block, stone, sheet, log, tone, wobble, oak, pine, iron, linen } from '../craft.js'
 
 const {sin,cos}=Math,coal=[0x1f1c1a,0x2b2724,0x171514],rock=[0x8b867a,0x7b7568,0x99917f,0x6f6a60]
 // Flat top of a sawn or hewn stump with growth rings and axe marks.
@@ -324,5 +324,5 @@ const emitters={
   },
 }
 export function emit(b,plan) {
-  emitters[plan.kind](crafted(b),b,plan.measures)
+  emitters[plan.kind]((plan.kind==='choppingBlock'?outdoor:crafted)(b),b,plan.measures)
 }

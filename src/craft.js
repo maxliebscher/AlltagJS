@@ -1,15 +1,59 @@
 import { Color } from 'three'
+import { tint } from './materials.js'
 import { add, sub, mul, cross, dot, unit } from './math.js'
-import { Writer, TAU, mix, rnd, path } from './skin.js'
+import { Writer, TAU, mix, rnd, path, limit } from './skin.js'
 
 // Shared joinery for the collections built from hewn timber, poles, cloth,
 // rope and field stone. Every helper writes through a skin Writer.
 const metres=.28/.64
 const slots=Object.fromEntries(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth',
-  'glass','window','paper','lacquer'].map(k=>[k,[k,metres]]))
+  'glass','window','paper','lacquer','iron','timber'].map(k=>[k,[k,metres]]))
+// These tiles are laid out by the part itself, in tiles instead of metres.
+for (const k of ['endgrain','hay','wisp']) slots[k]=[k,1]
 /** Writer whose skins take UVs at .28 m per unit and gather grime near the ground. */
 export const crafted=b=>Object.assign(new Writer(b,{slots,wear:.22,
   dirt:(x,y)=>.12+.5*Math.exp(-Math.max(0,y)/.06)}),{floor:0})
+
+const rust=new Color(0x5f3e29),shadow=new Color(),still=new Set(['fixed','frame','prop'])
+/**
+ * Writer for things that live outdoors. The plan's wear sets their age: 0 is
+ * fresh from the workshop, from about .6 timber is silver-grey above, browner
+ * below and dark at the ground, and blackened iron has rusted. Parts with a
+ * high wear value are handled daily and stay pale and smooth.
+ */
+export function outdoor(b) {
+  const w=crafted(b),age=Math.min(1,b.plan.style.wear*1.8)
+  if (!age) return w
+  w.age=age
+  const skin=w.skin,add=b.add
+  const rusted=(name,color,k)=>name!=='steel'||shadow.set(color).getHSL({}).l>.22?0:
+    shadow.lerp(rust,.35+.45*age*(.6+.6*rnd(w.seed,k))).getHex()
+  w.skin=(id,name,color,...rest)=>{
+    const iron=rusted(name,color,w.parts.length)
+    return skin.call(w,id,iron?'iron':name==='wood'?'timber':name,iron||color,...rest)
+  }
+  // Pins and plates that go straight to the Builder age as a whole.
+  b.add=(id,slot,geo,o={})=>{
+    if (geo.attributes.color) return add.call(b,id,slot,geo,o)
+    const color=o.color??tint[slot],iron=rusted(slot,color,id.length)
+    if (slot==='wood') {const {r,g,b:s}=shadow.set(color),l=(.3*r+.59*g+.11*s)*1.4;shadow.lerp(new Color(l*1.05,l*.985,l*.88),age*.7)}
+    return add.call(b,id,iron?'iron':slot==='wood'?'timber':slot,geo,iron||slot==='wood'?{...o,color:iron||shadow.getHex()}:o)
+  }
+  w.patina=(part,g)=>{
+    if (part.name!=='timber'&&part.name!=='endgrain') return
+    const {position:p,normal:n,uv,color:c}=g.attributes,sawn=part.name==='endgrain'
+    const handled=typeof part.wear==='number'&&part.wear>=.4,own=.8+.4*rnd(w.seed,w.parts.length+7000)
+    for (let i=0;i<p.count;i++) {
+      const y=p.getY(i),up=still.has(part.rig)?limit(.42+.62*n.getY(i)):.5,streak=.12*Math.sin(p.getX(i)*9+p.getZ(i)*7+y*5+own*40)
+      const k=limit(age*own*(handled?.42:.45+.5*up+streak)),r=c.getX(i),q=c.getY(i),s=c.getZ(i),L=.3*r+.59*q+.11*s
+      // Washed grey on top, tanned by light below, damp and dark over the ground.
+      const l=L*mix(1.15,1.75,up),wet=still.has(part.rig)&&y<.24?1-.45*age*(1-y/.24)**1.4:1,f=wet*(handled?1.25:1.12)
+      c.setXYZ(i,mix(r,l*1.05,k)*f,mix(q,l*.985,k)*f,mix(s,l*.88,k)*f)
+      if (!sawn) uv.setY(i,uv.getY(i)*2)
+    }
+  }
+  return w
+}
 export const wobble=(seed,k,t,n=3)=>Math.sin(n*t*TAU+TAU*rnd(seed,k))*.6+Math.sin((2*n+1)*t*TAU+TAU*rnd(seed,k+1))*.4
 /** One of the given tones, lightened or darkened a little, stable per seed and key. */
 export function tone(w,k,tones) {
@@ -106,7 +150,8 @@ export function log(w,id,a,b,r,{key=1,n=w.detail(14,9,6),skinTone,flare=0,rings=
   const L=Math.hypot(...sub(b,a)),m=flare?w.detail(10,6,4):w.detail(5,2,1)
   w.skin(id,'wood',skinTone??tone(w,key,bark),n,m,(f,t)=>[...at(f,t),t*L/.28,f*TAU*r/.12,.8+.25*Math.abs(Math.sin(TAU*f*n/2+t*7))],
     {seam:true,wear:.05,...o})
-  for (const t of [0,1]) w.skin(id+(t?'.end':'.start'),'wood',tone(w,key+5,pine),n,rings,(f,k)=>
+  for (const t of [0,1]) w.skin(id+(t?'.end':'.start'),w.age?'endgrain':'wood',tone(w,key+5,pine),n,rings,(f,k)=>w.age?
+    [...at(f,t,k),.5+.49*k*Math.cos(TAU*f),.5+.49*k*Math.sin(TAU*f),k>.99?.7:1]:
     [...at(f,t,k),k*Math.cos(TAU*f)*r/.28,k*Math.sin(TAU*f)*r/.28,k>.99?.6:.86+.14*Math.cos(k*(rings>4?44:26))],
     {seam:true,centre:true,reverse:t===1,...o})
 }
@@ -186,13 +231,17 @@ export function cargo(w,b,items) {
   })
 }
 
-/** One flat tapered lock of hay or straw that hangs down the slope from p on a surface with normal n. */
-export function lock(w,id,p,n,{name='paper',color,length:l,width:W,angle:a=0,lift=.02,root=lift,shade=1,key=0,sag=.12,bound=q=>q,...o}) {
-  const t=unit(cross(n,Math.abs(n[1])<.95?[0,1,0]:[Math.cos(key),0,Math.sin(key)])),down=cross(n,t),k=down[1]>0?-1:1
-  const go=add(mul(down,k*Math.cos(a)),mul(t,Math.sin(a))),side=cross(n,go)
-  w.skin(id,name,color,2,3,(x,y)=>{
-    const h=-root*.35+lift*Math.sin(Math.PI*Math.min(1,y*.9+.08))+root*.18*(1-(2*x-1)**2),r=(x-.5)*W*(.35+1.5*y*(1-y)+.3*(1-y))
-    const q=add(add(p,mul(go,l*(y-.35))),add(mul(side,r),mul(n,h)))
-    return [...bound([q[0],q[1]-sag*l*y*y,q[2]]),x+key,y*3,shade*mix(.72,1.08,y)*(.86+.28*((x*2)%2))]
-  },{dirt:0,wear:0,...o})
+/**
+ * One tuft of thin stalks, cut out of a card, that hangs down the slope from p
+ * on a surface with outward normal n. angle turns it off the fall line, lift
+ * raises its frayed end, along lays it in a given direction. Far cards taper instead, since they carry no tile.
+ */
+export function wisp(w,id,p,n,{color,length:l,width:W,angle:a=0,lift=.02,root=lift,shade=1,key=0,sag=.12,rows=w.detail(3,2,2),bound=q=>q,along}) {
+  const t=unit(along?cross(along,n):cross(n,Math.abs(n[1])<.95?[0,1,0]:[Math.cos(key),0,Math.sin(key)])),down=cross(n,t),k=along?(dot(down,along)<0?-1:1):down[1]>0?-1:1
+  const go=add(mul(down,k*Math.cos(a)),mul(t,Math.sin(a))),side=cross(n,go),far=w.lod==='far',tilt=rnd(w.seed,key+5500)-.5
+  w.skin(id,'wisp',color,1,rows,(x,y)=>{
+    const h=-root*.5+lift*1.5*y**.8*(1-.45*y),r=(x-.5)*W*(far?mix(.75,.16,y):mix(.72,1.05,y))
+    const q=add(add(p,mul(go,l*(y-.32))),add(mul(side,r),mul(n,h+r*tilt*.5)))
+    return [...bound([q[0],q[1]-sag*l*y*y,q[2]]),key%2?x:1-x,.01+.98*y,shade*mix(.70,1.06,y)]
+  },{dirt:0,wear:0,reverse:true,normal:unit(add(n,mul(side,tilt*.7)))})
 }

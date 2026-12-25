@@ -1,7 +1,7 @@
 {
   "ladderWagon": {
     "name": "Ladder wagon",
-    "use": "A four-wheeled hay wagon. Roll turns all wheels at their own rate, load heaps the hay.",
+    "use": "A four-wheeled hay wagon with a pole for a pair of horses. Roll turns all wheels at their own rate, turn swings the fore-carriage, load heaps the hay.",
     "view": [
       0.72,
       0.4,
