@@ -161,6 +161,15 @@
       0.72
     ]
   },
+  "strawSheaf": {
+    "name": "Tied straw sheaves",
+    "use": "Three bundles of threshed straw under straw bands, two on the floor and one on top. Lay them in the barn or beside a chopping bench.",
+    "view": [
+      0.62,
+      0.5,
+      0.62
+    ]
+  },
   "dryingRack": {
     "name": "Hay drying tripod",
     "use": "Three lashed poles with rungs hold hay off the wet ground. Load sets how high it is heaped.",

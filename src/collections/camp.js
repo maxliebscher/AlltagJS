@@ -1,6 +1,6 @@
 import { signs, paintOf } from '../geometry.js'
 import { TAU, mix, rnd, path, limit } from '../skin.js'
-import { crafted, beam, pole, cord, stone, sheet, log, tone, oak, pine, iron, wobble } from '../craft.js'
+import { crafted, outdoor, beam, pole, cord, stone, sheet, log, tone, oak, pine, iron, wobble } from '../craft.js'
 
 const {sin,cos,abs}=Math,canvas=0xd6cbb0,rock=[0x8b867a,0x7b7568,0x99917f,0x6f6a60],char=[0x241f1b,0x33291f,0x1a1715]
 // Seams every half metre, damp hem and weather streaks on canvas.
@@ -19,6 +19,47 @@ function ashBed(w,r,y,n) {
     const a=i*2.39996,q=r*.72*Math.sqrt((i+.5)/n),s=.018+.022*rnd(w.seed,i+100)
     stone(w,'coal.'+i,[q*cos(a),y*(1-(q/r)**2)+.012,q*sin(a)],[s*1.2,s*.7,s],{name:'earth',key:i+120,turn:a,color:i%4?tone(w,i,char):0xb84f1f,rough:.22,n:w.detail(7,6,4),dirt:0})
   }
+}
+
+// Cross-sections of cleft wood in a unit cell: where the pith was, then the bark
+// from angle to angle round it. Corners and flats between are split faces.
+const cleft={
+  round:{pith:[0,0],arc:[0,TAU],reach:[.5,.5]},
+  half:{pith:[0,-.5],arc:[0,TAU/2],reach:[.5,1]},
+  quarter:{pith:[-.5,-.5],arc:[0,TAU/4],reach:[1,1]},
+  wedge:{pith:[0,-.5],arc:[TAU*.10,TAU*.40],reach:[.62,1]}
+}
+/** Two rows of billets, cleft into halves, quarters and wedges and laid with their sawn ends outwards. */
+function cordwood(w,m) {
+  const X=m.length/2-.03,Z=.985,heights=[.172,.150,.166,.148,.160,.150,.139],bark=[0x453a30,0x3a3027,0x524539],heart=[0xb3966f,0xa58860,0xc2a884,0x9a7d5a]
+  for (const s of signs) {
+    let y=0
+    heights.forEach((H,j)=>{
+      const n=9+(j*5+(s>0?1:0))%2,cuts=path(n,(t,i)=>i&&i<n?mix(-X,X,t)+.05*(rnd(w.seed,j*31+i+s*400)-.5):mix(-X,X,t)+.03*(rnd(w.seed,j*17+i+s*300)-.5))
+      for (let i=0;i<n;i++) {
+        const k=(s>0?1000:2000)+j*20+i,r=q=>rnd(w.seed,k*13+q),pick=r(0),kind=pick<.13?'round':pick<.45?'half':pick<.85?'quarter':'wedge',c=cleft[kind],id='billet.'+k
+        const W=(cuts[i+1]-cuts[i])*1.12,h=H*1.13*(kind==='round'?.98:1),fx=r(1)<.5?-1:1,fy=j&&r(2)<.45?-1:1,turn=(kind==='round'?TAU*r(3):(r(3)-.5)*.16)*(j?1:.2),cx=(cuts[i]+cuts[i+1])/2,cy=y+H/2
+        const N=kind==='round'?w.detail(12,7,5):w.detail(7,4,2),out=s*(i===3&&j===2?Z:Z-.09*r(4)),drift=[.02*(r(5)-.5),.012*(r(6)-.5)]
+        const place=([p,q],t)=>{
+          const e=(p*Math.cos(turn)-q*Math.sin(turn))*W*fx,f=(p*Math.sin(turn)+q*Math.cos(turn))*h*fy,k=1-.05*t
+          return [Math.max(-X-.03,Math.min(X+.03,cx+e*k+drift[0]*t)),Math.max(0,Math.min(1.094,cy+f*k+drift[1]*t)),mix(out,s*.02,t)]
+        }
+        const rim=path(N,t=>{const a=mix(...c.arc,t),b=1+(kind==='round'?.05:.035)*Math.sin(a*3+k);return [Math.max(-.5,Math.min(.5,c.pith[0]+c.reach[0]*b*Math.cos(a))),Math.max(-.5,Math.min(.5,c.pith[1]+c.reach[1]*b*Math.sin(a)))]})
+        const flat=kind==='round'?[]:kind==='half'?[rim.at(-1),rim[0]]:[rim.at(-1),c.pith,c.pith,rim[0]],turned=(s>0)===(fx*fy>0),steps=w.detail(3,2,1)
+        const long=(points,name,color,light,o)=>w.skin(name,'wood',color,points.length-1,steps,(_,t,a)=>[...place(points[a],t),t*3.4+r(7),a*.32+r(8),light(a,t)],{reverse:turned,...o})
+        long(rim,id+'.bark',tone(w,k,bark),(a,t)=>.72+.40*rnd(w.seed,k*7+a)+.10*Math.sin(t*9+a),{seam:kind==='round',wear:.05})
+        if (flat.length) long(flat,id+'.split',tone(w,k+3,heart),(a,t)=>.86+.22*rnd(w.seed,k*5+(a>>1)),{wear:.05})
+        // Growth rings run round the pith of the whole trunk.
+        const all=kind==='round'?rim:[...rim,...(kind==='half'?[]:[c.pith])],hub=kind==='half'?[0,-.499]:kind==='round'?c.pith:[c.pith[0]*.6,c.pith[1]*.6],R=Math.max(...rim.map(([p,q])=>Math.hypot((p-c.pith[0])*W,(q-c.pith[1])*h)))
+        const ring=[...all,all[0]]
+        w.skin(id+'.end','endgrain',tone(w,k+5,heart),ring.length-1,1,(_,v,a)=>{const g=ring[a],p=[mix(hub[0],g[0],v),mix(hub[1],g[1],v)];return [...place(p,0),.5+.48*(p[0]-c.pith[0])*W/R,.5+.48*(p[1]-c.pith[1])*h/R,.88+.24*r(9)]},{centre:true,seam:true,reverse:turned,wear:.05,dirt:.1})
+      }
+      y+=H
+    })
+  }
+  // No light passes between the two rows.
+  for (const s of signs) w.skin('shadow.'+s,'wood',0x1a1510,1,1,(u,v)=>[mix(-X,X,u)*.97,mix(.01,1.0,v),s*.035,u,v],{reverse:s<0,wear:0,dirt:0})
+  for (const x of signs) for (const z of signs) pole(w,'stake.'+x+'.'+z,[x*.715,0,z*.62],[x*(m.length/2+.003),1.09,z*(.60+.05*x)],[.024,.019],{color:tone(w,x+z*2+5,oak),key:x+z*2+6,steps:w.detail(4,3,1),bow:.006})
 }
 
 const emitters={
@@ -150,6 +191,7 @@ const emitters={
     w.rig='fixed'
   },
   logStack(w,b,m) {
+    if (m.split) return cordwood(w,m)
     for (let j=0;j<m.rows;j++) for (let i=0;i<9-j;i++) {
       const k=j*10+i,r=m.radius*(.93+.07*rnd(w.seed,k)),d=.05*(rnd(w.seed,k+200)-.5),z=(i-(8-j)/2)*m.pitch,y=.105+j*.177
       log(w,'log.'+k,[-m.length/2+d,y,z],[m.length/2+d,y+.004,z],r,{key:k+1,n:w.detail(12,8,8)})
@@ -190,5 +232,5 @@ const emitters={
   },
 }
 export function emit(b,plan) {
-  emitters[plan.kind](crafted(b),b,plan.measures)
+  emitters[plan.kind]((plan.kind==='logStack'?outdoor:crafted)(b),b,plan.measures)
 }

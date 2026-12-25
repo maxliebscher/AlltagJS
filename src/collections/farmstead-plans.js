@@ -49,6 +49,8 @@ export const specs = {
   beeSkeps: {family:'garden',size:[2.135,1.583,.972],measures:{bench:.46,pitch:.56,skeps:3,radius:.20,height:.37}},
   // Pole tripod. load heaps hay from the lowest rungs to the apex.
   sheafStook: {family:'garden',size:[1.69,1.418,1.098],measures:{sheaves:8,pitch:.36,foot:.40,ridge:1.18,band:.62,butt:.15,tie:.095,ears:.19}},
+  // Threshed straw in tied bundles, two on the floor and one across them.
+  strawSheaf: {family:'garden',size:[1.62,.565,.66],measures:{sheaves:3,length:1.34,radius:.155,tie:.122,pitch:.31}},
   // Stuffed clothes on a driven stake. They face +Z, the archer aims along +X.
   scarecrow: {family:'garden',size:[1.747,1.87,.456],measures:{pole:.026,shoulder:1.44,neck:1.52,hem:.74,head:1.665,reach:.74,bow:0}},
   archerScarecrow: {family:'garden',size:[1.24,2.143,.456],measures:{pole:.026,shoulder:1.44,neck:1.52,hem:.74,head:1.665,reach:.70,bow:1.36}},
@@ -355,6 +357,14 @@ const poses = {
       anchor('band.'+i+'.'+s,'hand',[x,m.band,s*(m.foot*(1-m.band/m.ridge)+m.tie)],'fixed',[0,0,s],Y)
     }
     box('stook',[0,.62,0],[n*m.pitch+.1,1.24,2*(m.foot+m.butt)])
+    access(.7,1.4)
+  },
+  strawSheaf(m,state,{anchor,contact,surface,box,access}) {
+    for (const x of signs) for (const z of signs) contact('sheaf.'+x+'.'+z,[x*.45,0,z*m.pitch/2],'fixed',.05)
+    for (const s of signs) anchor('band.'+s,'hand',[-.10,m.radius+m.tie,s*m.pitch/2],'fixed',Y,X)
+    anchor('top','hand',[-.10,.50,0],'fixed',Y,X)
+    box('floor',[0,m.radius,0],[1.5,2*m.radius,.64])
+    box('upper',[0,.42,0],[1.4,.26,.36])
     access(.7,1.4)
   },
   dryingRack(m,state,{rigs,anchor,contact,box,access,result}) {

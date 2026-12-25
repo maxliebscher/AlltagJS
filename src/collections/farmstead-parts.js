@@ -1,13 +1,13 @@
 import { add, sub, mul, cross, unit, dir, point, dot } from '../math.js'
 import { TAU, mix, rnd, noise, path } from '../skin.js'
-import { wobble, tone, iron, lock } from '../craft.js'
+import { wobble, tone, iron, wisp } from '../craft.js'
 
 // Timber, forged plate, chain and hay for the farmyard collection.
 export const weathered=[0x87745d,0x7b6a55,0x927e66],ash=[0xbd9c6a,0xb39162,0xc7a878],elm=[0x7a5f43,0x6d543b,0x866a4b]
 /** Oak that stood outdoors for years, between fresh and grey. */
 export const oak=[0x84684a,0x765b40,0x8f7353]
 export const straw=[0xcfb670,0x9a8045,0xdcc78a,0xb39650]
-const lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
+const {PI}=Math,lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t))
 
 /**
  * Sawn board between two long edges, each [start,end]. The edges need not be
@@ -117,10 +117,11 @@ export function links(points,count) {
 
 /**
  * Loose hay or dung over a closed surface f(u,v). Uneven tufts shade the mass
- * and single stalks break up its outline. Hay also carries wisps: flat locks
- * that hang down the slope, overlap and show at any distance.
+ * and single stalks break up its outline. Hay also carries wisps: tufts of thin
+ * stalks that hang down the slope and overlap. fibre lays the hay tile, as its
+ * repeats round and along the heap, fringe adds [count,v] tufts along its edge.
  */
-export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='cloth',rough=.05,length=[.06,.16],calm=()=>1,bound=p=>p,wisps=0,wisp=[.24,.44],...o}={}) {
+export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='cloth',rough=.05,length=[.06,.16],calm=()=>1,bound=p=>p,wisps=0,wisp:size=[.24,.44],fibre,fringe,...o}={}) {
   const e=.004,normal=(u,v)=>{
     const n=cross(sub(f((u+e)%1,v),f((u-e+1)%1,v)),sub(f(u,Math.min(1,v+e)),f(u,Math.max(0,v-e)))),l=Math.hypot(...n)
     return l>1e-12?mul(n,1/l):[0,1,0]
@@ -128,19 +129,19 @@ export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='clo
   const lumps=(u,v)=>.75*noise(u,v,14,11,31)+.6*noise(u,v,38,30,57)+.35*noise(u,v,90,70,91)
   w.skin(id,name,color,nu,nv,(u,v)=>{
     const g=lumps(u%1,v)*calm(u,v),p=bound(add(f(u,v),mul(normal(u%1,v),rough*g)))
-    return [...p,u*7,v*9,.80+.75*g+.42*noise(u%1,v,130,37,17)]
+    return fibre?[...p,u*fibre[0],v*fibre[1],.92+.55*g]:[...p,u*7,v*9,.80+.75*g+.42*noise(u%1,v,130,37,17)]
   },{seam:true,poles:true,dirt:0,wear:0,...o})
-  for (let i=0;i<wisps;i++) {
+  for (let i=0,edge=fringe?.[0]??0;i<wisps+edge;i++) {
     // Even cover: golden steps round the heap, jittered heights.
-    const d=k=>rnd(w.seed,52000+i*7+k),u=(i*.6180340+.03*d(0))%1,v=mix(.05,.91,(i+d(1))/wisps),n=normal(u,v),p=add(f(u,v),mul(n,rough*lumps(u,v)*calm(u,v)))
-    const l=mix(...wisp,d(3))
-    lock(w,id+'.wisp.'+i,p,n,{name,color:tones[i%tones.length],length:l,width:l*mix(.07,.17,d(4)),angle:(d(2)-.5)*1.5,lift:rough*(.25+.55*d(6)),root:rough,shade:mix(.74,1.16,d(5)),key:i,bound,...o})
+    const d=k=>rnd(w.seed,52000+i*7+k),u=(i*.6180340+.03*d(0))%1,v=i<wisps?mix(.05,.93,(i+d(1))/wisps):fringe[1]+.05*d(1),n=normal(u,v),p=add(f(u,v),mul(n,rough*lumps(u,v)*calm(u,v)))
+    const l=mix(...size,d(3))
+    wisp(w,id+'.wisp.'+i,p,n,{color:tones[i%tones.length],length:l,width:l*mix(.34,.56,d(4)),angle:(d(2)+d(1)-1)*1.1,lift:rough*(.35+.6*d(6)),root:rough,shade:mix(.80,1.14,d(5)),key:i,bound})
   }
   for (let i=0;i<stalks;i++) {
     const d=k=>rnd(w.seed,1800+i*7+k),u=d(0),v=mix(.06,.94,d(1)),n=normal(u,v),p=f(u,v)
-    const t=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0])),s=cross(n,t),a=TAU*d(2),l=mix(...length,d(3)**2)
+    const t=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0])),s=cross(n,t),a=fibre?-PI/2+(d(2)+d(6)-1)*1.5:TAU*d(2),l=mix(...length,d(3)**2)
     const go=add(mul(t,Math.cos(a)),mul(s,Math.sin(a))),q=(k,h)=>{const r=add(p,add(mul(go,l*k),mul(n,h)));return bound([r[0],r[1]-.25*l*k*k,r[2]])}
-    w.sweep(id+'.stalk.'+i,name,tones[i%tones.length],[q(0,-.006),q(.55,.012+rough*.45*d(4)),q(1,rough*(d(5)-.2))],.0024,{n:3,cap:false,dirt:0,wear:0})
+    w.sweep(id+'.stalk.'+i,name,tones[i%tones.length],[q(0,-.006),q(.55,.012+rough*.45*d(4)),q(1,rough*(d(5)-.2))],fibre?w.detail(.0014,.0021,.003):.0024,{n:3,cap:false,dirt:0,wear:0})
   }
 }
 /** Rewrites a rig from its full shape with map(point,t) as one control moves. */
@@ -154,7 +155,8 @@ export function reshape(b,rig,key,map) {
       last=state[key]
       for (let i=0;i<rest.length;i+=3) p.array.set(map([rest[i],rest[i+1],rest[i+2]],last),i)
       p.needsUpdate=true
-      g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+      if (mesh.userData.slot!=='wisp') g.computeVertexNormals()
+      g.computeBoundingBox();g.computeBoundingSphere()
     }
   })
 }

@@ -33,7 +33,7 @@ export function curve(points,n) {
  * slots maps the emitter's own finish names to [material slot, texture scale].
  * wear and dirt are defaults for Builder.add, a number or f(x,y,z,ny).
  * patina(part,geometry) may age the linear vertex colours before the skin is
- * placed. frame is an optional Matrix4 that seats the finished skin. floor
+ * placed; the part names its wear. frame is an optional Matrix4 that seats the finished skin. floor
  * trims standing parts flush with the ground.
  */
 export class Writer {
@@ -54,7 +54,7 @@ export class Writer {
   }
   detail(a,b,c){return this.b.detail(a,b,c)}
   /** at(u,v,i,j) returns x,y,z,u,v and optionally light, warmth and a Color. */
-  skin(id,name,color,nu,nv,at,{seam=false,loop=false,reverse=false,poles=false,centre=false,wear=this.wear,dirt=this.dirt}={}) {
+  skin(id,name,color,nu,nv,at,{seam=false,loop=false,reverse=false,poles=false,centre=false,wear=this.wear,dirt=this.dirt,normal:face}={}) {
     const p=[],uv=[],rgb=[],ix=[],weld=[],stride=nu+1,base=new Color(color)
     const [slot,scale]=this.slots[name]??[name,1]
     const triangle=(a,b,c)=>{
@@ -97,7 +97,9 @@ export class Writer {
       s.normalize()
       for (const i of row) normal.setXYZ(i,s.x,s.y,s.z)
     }
-    const part={id,name,rig:this.rig,nu,nv,p,offset:(this.b.batches.get(this.rig+'/'+slot)?.p.length??0)/3,count:p.length/3}
+    // Loose fibres take the light of the mass they lie on, not of their own twist.
+    if (face) for (let i=0;i<normal.count;i++) normal.setXYZ(i,...face)
+    const part={id,name,rig:this.rig,nu,nv,p,wear,offset:(this.b.batches.get(this.rig+'/'+slot)?.p.length??0)/3,count:p.length/3}
     this.parts.push(part)
     this.patina?.(part,g)
     if (this.frame) g.applyMatrix4(this.frame)

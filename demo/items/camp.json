@@ -45,8 +45,8 @@
     ]
   },
   "logStack": {
-    "name": "Stacked firewood logs",
-    "use": "Thirty-nine logs in six rows, held by four stakes. Take them from the upper end.",
+    "name": "Stacked firewood",
+    "use": "Halves, quarters and rounds in two rows between leaning stakes, sawn ends outwards. Take them from the top.",
     "view": [
       0.62,
       0.42,

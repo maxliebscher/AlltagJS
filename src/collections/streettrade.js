@@ -1,7 +1,7 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, noise } from '../skin.js'
-import { crafted, beam, block, pole, cord, lock, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
+import { crafted, outdoor, beam, block, pole, cord, wisp, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
 import { cansOf } from './streettrade-plans.js'
 
 const {sin,cos,abs}=Math,brass=0xb58f4a
@@ -22,27 +22,60 @@ function folded(w,id,y,h,[x,z],color,key) {
 }
 const emitters={
   ladderWagon(w,b,m) {
-    const [zr,zf]=m.axles,[bw,bl]=m.bed,F=m.floor
+    const [zr,zf]=m.axles,[bw,bl]=m.bed,F=m.floor,team=m.bar>=3
     for (const [rig,R] of [['rear',m.rear],['front',m.front]]) {
       w.rig=rig
       for (const s of signs) wheel(w,rig+'.wheel.'+s,[s*m.track,0,0],R,{spokes:rig==='rear'?12:10,key:R*100+s,hub:.12})
-      w.rig='fixed'
+      w.rig=rig==='rear'?'fixed':'steer'
       const z=rig==='rear'?zr:zf
       beam(w,rig+'.axle',[-m.track+.10,R,z],[m.track-.10,R,z],[.11,.10],{color:tone(w,R*10,oak),key:R*50,cut:.010})
       for (const s of signs) {
         turned(w,rig+'.journal.'+s,'steel',iron,[[.034,s>0?.09:-.16],[.034,s>0?.16:-.09]],{at:[s*m.track,R,z],axis:'x',n:w.detail(16,10,7)})
         pole(w,rig+'.linch.'+s,[s*(m.track+.140),R-.06,z],[s*(m.track+.140),R+.06,z],.008,{name:'steel',color:iron,bow:0,steps:1})
       }
-      beam(w,rig+'.bolster',[-.56,(R+F)/2+.012,z],[.56,(R+F)/2+.012,z],[.10,F-R-.125],{color:tone(w,R*11,oak),key:R*60,cut:.008})
+      // In front a block on the axle turns about the king pin below the fixed bolster.
+      if (rig==='front') {
+        beam(w,'turn.block',[-.42,.512,z],[.42,.512,z],[.11,.085],{color:tone(w,R*12,oak),key:R*61,cut:.008})
+        w.rig='fixed'
+        beam(w,'turn.plate',[-.40,.560,z],[.40,.560,z],[.07,.010],{name:'steel',color:iron,cut:.001,rough:0})
+        turned(w,'king.pin','steel',iron,[[.016,R-.09],[.016,R-.065],[.030,R-.062],[.030,R-.05]],{at:[0,0,z],n:w.detail(12,8,6)})
+      }
+      beam(w,rig+'.bolster',[-.56,rig==='front'?.605:(R+F)/2+.012,z],[.56,rig==='front'?.605:(R+F)/2+.012,z],[.10,rig==='front'?.08:F-R-.125],{color:tone(w,R*11,oak),key:R*60,cut:.008})
     }
-    // Perch, floor boards on two sills, and a forked drawbar.
-    beam(w,'perch',[0,m.rear-.09,zr],[0,m.front+.09,zf],[.09,.07],{side:[1,0,0],color:tone(w,31,oak),key:31})
+    beam(w,'perch',[0,m.rear-.09,zr],[0,.595,zf],[.09,.07],{side:[1,0,0],color:tone(w,31,oak),key:31})
+    // Pole of the fore-carriage between two hounds. A cross bar rubs below the perch.
+    w.rig='steer'
+    const Y=z=>mix(m.front+.02,team?.62:.50,(z-zf-.02)/(m.bar-zf-.02))
+    pole(w,'drawbar',[0,Y(zf+.02),zf+.02],[0,Y(m.bar-.012),m.bar-(team?.012:0)],team?[.048,.034]:[.045,.032],{color:tone(w,51,oak),key:51,bow:team?.004:.002,wear:.35})
+    for (const s of signs) pole(w,'hound.'+s,[s*.30,m.front+.02,team?zf-.40:zf],[s*(team?.055:.03),Y(zf+.62),zf+.62],.028,{color:tone(w,s+53,oak),key:s+53,bow:.001})
+    if (!team) {
+      // A small wagon is drawn by hand on a cross bar.
+      pole(w,'crossbar',[-.36,.50,m.bar-.05],[.36,.50,m.bar-.05],[.022,.022],{color:tone(w,56,oak),key:56,bow:.001})
+      turned(w,'drawbar.band','steel',iron,[[.036,-.03],[.040,-.03],[.040,.02],[.036,.02]],{at:[0,.502,m.bar-.12],axis:'z',n:w.detail(18,12,8)})
+    } else {
+      const [xs,ys,zs]=m.trees,z0=zs-.17,y0=Y(z0)+.075,link=(id,at,r,n=[1,0,0])=>w.sweep(id,'steel',iron,path(w.detail(14,8,5),t=>{const a=t*TAU;return n[0]?[at[0],at[1]+r*sin(a),at[2]+1.5*r*cos(a)]:[at[0]+r*cos(a),at[1]+1.4*r*sin(a),at[2]]}),.0055,{closed:true,n:w.detail(6,4,3)})
+      beam(w,'hound.rub',[-.36,m.front+.055,zf-.38],[.36,m.front+.055,zf-.38],[.055,.045],{color:tone(w,54,oak),key:54,cut:.006})
+      turned(w,'hound.band','steel',iron,[[.050,-.02],[.056,-.02],[.056,.02],[.050,.02]],{at:[0,Y(zf+.50),zf+.50],axis:'z',n:w.detail(16,10,7)})
+      beam(w,'splinter',[-.57,y0,z0],[.57,y0,z0],[.075,.055],{color:tone(w,57,oak),key:57,cut:.008,wear:.35})
+      turned(w,'splinter.pin','steel',iron,[[.010,-.06],[.010,.030],[.024,.032],[.022,.044],[0,.048]],{at:[0,y0,z0],n:w.detail(12,8,6)})
+      for (const s of signs) {
+        w.sweep('splinter.stay.'+s,'steel',iron,[[s*.50,y0-.02,z0-.02],[s*.56,m.front+.055,zf+.05]],.010,{n:w.detail(8,5,4)})
+        // Swingletrees hang on links and carry a trace hook at each end.
+        w.sweep('swingletree.'+s,'wood',tone(w,s+58,oak),path(w.detail(12,6,4),t=>[s*xs+(t-.5)*.68,ys,zs]),t=>.017+.013*sin(Math.PI*t),{n:w.detail(12,8,5),wear:.45})
+        link('tree.link.'+s,[s*xs,(y0+ys)/2,zs-.075],.040)
+        turned(w,'tree.band.'+s,'steel',iron,[[.030,-.02],[.0335,-.02],[.0335,.02],[.030,.02]],{at:[s*xs,ys,zs],axis:'x',n:w.detail(14,8,6)})
+        for (const e of signs) w.sweep('trace.hook.'+s+'.'+e,'steel',iron,[[0,.018,0],[0,-.022,.005],[0,-.036,.028],[0,-.022,.050],[0,.004,.054]].map(([x,y,z])=>[s*xs+e*.325+x,ys+y,zs+z]),.0055,{n:w.detail(6,4,3)})
+      }
+      // Shod tip with a ring and two breast chains.
+      turned(w,'pole.shoe','steel',iron,[[.0345,-.20],[.0385,-.20],[.0385,-.03],[.030,0],[0,.004]],{at:[0,Y(m.bar)-.001,m.bar-.004],axis:'z',n:w.detail(16,10,7),wear:.5})
+      link('pole.ring',[0,Y(m.bar-.08)-.012,m.bar-.08],.050,[0,0,1])
+      w.sweep('pole.hook','steel',iron,[[0,.030,-.17],[0,.062,-.150],[0,.074,-.115],[0,.060,-.085]].map(([x,y,z])=>[x,Y(m.bar)+y,m.bar+z]),.008,{n:w.detail(7,5,3)})
+      if (w.lod!=='far') for (const s of signs) for (let i=0;i<7;i++) {const o=.052+.003*i,q=Y(m.bar-.08)-.050-i*.043;w.sweep('breast.chain.'+s+'.'+i,'steel',iron,path(w.detail(10,6,5),t=>{const a=t*TAU,c=.013*cos(a);return [s*o+(i%2?c:0),q+.027*sin(a),m.bar-.08+(i%2?0:c)]}),.0042,{closed:true,n:w.detail(5,3,3)})}
+    }
+    // Floor boards on two sills.
+    w.rig='fixed'
     for (const s of signs) beam(w,'sill.'+s,[s*.40,F-.055,-bl/2],[s*.40,F-.055,bl/2],[.07,.06],{side:[1,0,0],color:tone(w,s+34,oak),key:s+34,cut:.007})
     for (let i=0;i<6;i++) beam(w,'board.'+i,[(i-2.5)*bw/6,F-.014,-bl/2-.03*rnd(w.seed,i)],[(i-2.5)*bw/6,F-.014,bl/2+.03*rnd(w.seed,i+9)],[bw/6-.005,.028],{side:[1,0,0],color:tone(w,i+40,pine),key:i+40,cut:.003})
-    pole(w,'drawbar',[0,m.front+.02,zf+.02],[0,.50,m.bar],[.045,.032],{color:tone(w,51,oak),key:51,bow:.002})
-    for (const s of signs) pole(w,'hound.'+s,[s*.30,m.front+.02,zf],[s*.03,m.front+.05,zf+.62],.026,{color:tone(w,s+53,oak),key:s+53,bow:.001})
-    pole(w,'crossbar',[-.36,.50,m.bar-.05],[.36,.50,m.bar-.05],[.022,.022],{color:tone(w,56,oak),key:56,bow:.001})
-    turned(w,'drawbar.band','steel',iron,[[.036,-.03],[.040,-.03],[.040,.02],[.036,.02]],{at:[0,.502,m.bar-.12],axis:'z',n:w.detail(18,12,8)})
     // Ladder sides lean outwards and are held by standards on both bolsters.
     for (const s of signs) {
       const at=(t,z)=>[s*mix(.50,.86,t),mix(F+.03,1.42,t),z]
@@ -53,23 +86,23 @@ const emitters={
     }
     // Hay keeps one buffer and settles towards the floor as it is unloaded.
     w.rig='load'
-    const tones=[0xb3a567,0x92864c,0xc4b47c,0x9b9457,0x837a42]
+    const tones=[0xbfb797,0xa3a284,0xcac1a2,0xaeac8f,0xb6a981]
     const top=(x,z)=>m.heap*(1-abs(x)**3.2)**.7*(1-abs(z)**4)**.8*(.90+.50*noise(x*.5+3,z*.5+3,5,8)+.16*noise(x*.5+3,z*.5+3,17,31))
-    w.skin('hay','cloth',0x978850,w.detail(44,26,14),w.detail(64,36,18),(u,v)=>{
+    w.skin('hay','hay',0xa8a386,w.detail(44,26,14),w.detail(64,36,18),(u,v)=>{
       const x=2*u-1,z=1-2*v,h=top(x,z),g=noise(u+3,v+3,60,90)
-      return [x*mix(.50,.78,Math.min(1,h/.7)),F+.004+h+.07*g*Math.min(1,h*4),z*(bl/2+.03),u*6,v*12,.80+.62*g+.35*noise(u+3,v+3,17,150)+.18*Math.min(1,h)]
+      return [x*mix(.50,.78,Math.min(1,h/.7)),F+.004+h+.07*g*Math.min(1,h*4),z*(bl/2+.03),u*3,v*7,.78+.45*g+.22*Math.min(1,h)]
     },{dirt:0,wear:0})
-    for (let i=0;i<w.detail(500,150,0);i++) {
+    for (let i=0;i<w.detail(420,150,0);i++) {
       const d=k=>rnd(w.seed,800+i*7+k),x=1.7*(d(0)-.5),z=1.8*(d(1)-.5),h=F+top(x,z)*.97,a=TAU*d(2),l=.06+.16*d(3)
       const X=x*mix(.50,.78,Math.min(1,top(x,z)/.7)),Z=z*(bl/2)
-      w.sweep('straw.'+i,'cloth',tones[i%5],[[X,h-.01,Z],[X+l*cos(a)*.6,h+.03*d(4)+.012,Z+l*sin(a)*.6],[X+l*cos(a),h+.05*(d(5)-.35),Z+l*sin(a)]],.0022,{n:3,cap:false,dirt:0,wear:0})
+      w.sweep('straw.'+i,'hay',tones[i%5],[[X,h-.01,Z],[X+l*cos(a)*.6,h+.03*d(4)+.012,Z+l*sin(a)*.6],[X+l*cos(a),h+.05*(d(5)-.35),Z+l*sin(a)]],w.detail(.0014,.0021,.003),{n:3,cap:false,dirt:0,wear:0})
     }
-    // Forked on in locks that overlap and hang over the rails.
+    // Forked on in tufts that overlap and hang over the rails.
     const face=(x,z)=>{const h=top(x,z);return [x*mix(.50,.78,Math.min(1,h/.7)),F+.004+h,z*(bl/2+.03)]}
-    for (let i=0,n=w.detail(1300,720,240);i<n;i++) {
+    for (let i=0,n=w.detail(2100,1080,320);i<n;i++) {
       const d=k=>rnd(w.seed,61000+i*7+k),x=1.9*(((i*.6180340+.04*d(0))%1)-.5),z=1.92*((i+d(1))/n-.5),e=.03,p=face(x,z),a=face(x+e,z),q=face(x,z+e),A=a.map((v,k)=>v-p[k]),B=q.map((v,k)=>v-p[k])
       const N=[B[1]*A[2]-B[2]*A[1],B[2]*A[0]-B[0]*A[2],B[0]*A[1]-B[1]*A[0]],L=Math.hypot(...N)||1,l=mix(.2,.42,d(2))*w.detail(1,1,1.4)
-      lock(w,'lock.'+i,p,N.map(v=>v/L),{name:'cloth',color:tones[i%5],length:l,width:l*mix(.08,.18,d(3)),angle:(d(4)-.5)*2.4,lift:.03+.035*d(5),root:.05,shade:mix(.7,1.16,d(5)),key:i,
+      wisp(w,'wisp.'+i,p,N.map(v=>v/L),{color:tones[i%5],length:l,width:l*mix(.34,.56,d(3)),angle:(d(4)-.5)*2,lift:.03+.05*d(5),root:.04,shade:mix(.8,1.14,d(5)),key:i,
         bound:v=>{const y=Math.max(F+.004,v[1]),m=mix(.50,.86,Math.min(1,(y-F)/.75));return [Math.max(-m,Math.min(m,v[0])),y,Math.max(-bl/2-.03,Math.min(bl/2+.03,v[2]))]}})
     }
     w.rig='fixed'
@@ -82,7 +115,8 @@ const emitters={
         last=state.load
         for (let i=1;i<rest.length;i+=3) p.array[i]=F+.004+(rest[i]-F-.004)*last
         p.needsUpdate=true
-        g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+        if (mesh.userData.slot!=='wisp') g.computeVertexNormals()
+        g.computeBoundingBox();g.computeBoundingSphere()
       }
     })
   },
@@ -260,5 +294,6 @@ const emitters={
   },
 }
 export function emit(b,plan) {
-  emitters[plan.kind](crafted(b),b,plan.measures)
+  // Wagon, wheel and ladder stand in the open, the other goods are looked after.
+  emitters[plan.kind]((['ladderWagon','spokedWheel','rungLadder'].includes(plan.kind)?outdoor:crafted)(b),b,plan.measures)
 }

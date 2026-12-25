@@ -357,16 +357,21 @@ function emitPhoneBooth(b,plan){
 
 function emitHandPump(b,plan){
   const green=finishes[plan.style.finish]??plan.style.finish
+  // With the paint gone only bare cast iron under a film of rust is left.
+  if (plan.style.wear>=.8) {
+    const add=b.add
+    b.add=(id,slot,geo,o)=>slot==='enamel'||slot==='steel'?add.call(b,id,'iron',geo,{...o,color:id==='outlet.bore'?0x231e14:0x584a3e}):add.call(b,id,slot,geo,o)
+  }
   b.box('foot.plate','steel',[0,.025,0],[.44,.05,.44],{radius:.03})
   for(const x of [-.17,.17])for(const z of [-.17,.17]){
     cyl(b,'mount.bolt','steel',[x,.049,z],[x,.071,z],.012,{n:6})
     if(!b.far)b.ring('mount.washer','brass',[x,.053,z],.014,.003,{n:12,sides:4})
   }
-  b.lathe('pump.body','enamel',[[0,.049],[.18,.049],[.205,.10],[.18,.16],[.125,.23],[.11,.35],[.105,1.12],[.13,1.20],[.16,1.24],[.15,1.45],[.11,1.50],[0,1.50]],{n:b.detail(60,34,14),color:green})
+  b.lathe('pump.body','enamel',[[0,.049],[.18,.049],[.205,.10],[.18,.16],[.125,.23],[.11,.35],[.105,1.12],[.13,1.20],[.16,1.24],[.15,1.45],[.10,1.47],[0,1.47]],{n:b.detail(60,34,14),color:green})
   b.ring('base.flange','steel',[0,.12,0],.195,.014)
   b.ring('barrel.rib.lower','steel',[0,.39,0],.108,.009)
   b.ring('barrel.rib.upper','steel',[0,1.11,0],.111,.010)
-  b.lathe('head.cap','enamel',[[0,1.44],[.15,1.44],[.155,1.48],[.13,1.52],[.09,1.55],[.04,1.56],[0,1.56]],{n:b.detail(44,24,12),color:green})
+  b.lathe('head.cap','enamel',[[0,1.452],[.1535,1.452],[.157,1.48],[.13,1.52],[.09,1.55],[.04,1.56],[0,1.56]],{n:b.detail(44,24,12),color:green})
   // Swan-neck outlet: pipe bore remains open at the projecting mouth.
   const at=plan.measures.spout,axis=[0,-.96,.28]
   b.tube('outlet.pipe','steel',[[0,1.08,0],[0,1.13,.15],[0,1.18,.29],[0,1.167,.388],[0,1.129,.4215],at],.024,

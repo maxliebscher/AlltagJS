@@ -1,12 +1,12 @@
 import { signs } from '../geometry.js'
 import { add, sub, mul, cross, unit, point, X, Y } from '../math.js'
 import { TAU, mix, rnd, noise, path, curve, limit } from '../skin.js'
-import { crafted, beam, pole, cord, sheet, block, stone, log, turned, wheel, tone, wobble, pine, iron } from '../craft.js'
+import { outdoor, crafted, beam, pole, cord, sheet, block, stone, log, turned, wheel, tone, wobble, pine, iron, wisp } from '../craft.js'
 import { plank, shell, nails, shingles, chain, links, heap, reshape, weathered, oak, ash, elm, straw } from './farmstead-parts.js'
 import { harrowFrame } from './farmstead-plans.js'
 
 // Meadow hay keeps some green, unlike threshed straw.
-const meadow=0x978850,grass=[0xb3a567,0x837a42,0xc4b47c,0x9b9457,0x756b3a]
+const meadow=0xa8a386,grass=[0xbfb797,0xa3a284,0xcac1a2,0xaeac8f,0xb6a981]
 const {sin,cos,abs,PI}=Math,forged=0x3d3a36,bright=0x77756d,hide=0x4c3324,rock=[0x8b867a,0x7b7568,0x99917f,0x6f6a60]
 const side={side:[1,0,0]}
 const rail=(w,id,a,b,size,k,tones,o={})=>beam(w,id,a,b,size,{color:tone(w,k,tones),key:k,...o})
@@ -587,7 +587,7 @@ const emitters={
       const [y,z]=q>.45?[mix(edge,y0,((q-.45)/.55)),W(mix(edge,y0,(q-.45)/.55))]:[edge+(yt-edge)*cos(q/.45*PI/2)**.8,W(edge)*sin(q/.45*PI/2)**.7]
       const c=y0+.30
       return [x,c+(y-c)*e,s*z*e]
-    },[w.detail(48,28,16),w.detail(60,30,14)],w.detail(800,240,0),{color:meadow,tones:grass,rough:.055,wisps:w.detail(850,450,150),wisp:w.lod==='far'?[.3,.48]:[.18,.36],length:[.07,.24],calm:(u,v)=>limit((.5-abs(u%1-.5))*14)*limit(end(v)[1]*2-.8),
+    },[w.detail(48,28,16),w.detail(60,30,14)],w.detail(700,240,0),{name:'hay',fibre:[10,2],color:meadow,tones:grass,rough:.055,wisps:w.detail(1500,700,230),wisp:w.lod==='far'?[.3,.48]:[.18,.36],length:[.07,.24],calm:(u,v)=>limit((.5-abs(u%1-.5))*14)*limit(end(v)[1]*2-.8),
       bound:([x,y,z])=>[Math.max(-F-.05,Math.min(F+.05,x)),y,z]})
     reshape(b,'hay','fill',([x,y,z],t)=>{const q=y0+(Math.min(y,yt)-y0)*t;return [x,q,z*Math.max(.3,W(Math.max(y0,q))/W(Math.max(y0,y)))]})
     w.rig='fixed'
@@ -738,6 +738,27 @@ const emitters={
       }
     }
   },
+  strawSheaf(w,b,m) {
+    const gold=[0xd0b87c,0xc0a468,0xdcc78e,0xb79c62],L=m.length,r=m.radius
+    // butt end at 0, frayed heads at 1, laid out as [foot, head, height] in XZ
+    for (const [i,[a,e,y]] of [[[-.70,-.150],[.62,-.165],r*.90],[[-.68,.160],[.64,.150],r*.90],[[.66,-.055],[-.62,.05],.408]].entries()) {
+      const o=[a[0],y,a[1]],d=unit([e[0]-a[0],0,e[1]-a[1]]),s=[-d[2],0,d[0]],id='sheaf.'+i
+      const R=t=>t<.42?mix(r,m.tie,sin(t/.42*PI/2)**1.8):mix(m.tie,r*1.08,limit((t-.42)/.58)**1.3)
+      const at=(u,t,q=1)=>{const c=R(t)*q,n=add(mul(s,c*cos(u)),[0,c*sin(u)*.94,0]),p=add(add(o,mul(d,t*L)),n);return [p[0],Math.max(0,p[1]),p[2]]}
+      const N=w.detail(28,14,9)
+      w.skin(id,'hay',tone(w,i+610,gold),N,w.detail(12,7,4),(u,v,h)=>[...at(u*TAU,v*.94,1+.07*(rnd(w.seed,i*50+h%N)-.5)),u*3,v*3,.98+.26*rnd(w.seed,i*90+h%N)-.30*limit(1-abs(v*.94-.42)*16)],{seam:true,wear:0,dirt:.1})
+      w.skin(id+'.butt','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,0,v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.55+.25*v],{seam:true,centre:true,reverse:false,wear:0,dirt:0})
+      w.skin(id+'.heads','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,mix(1.0,.94,v),v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.60],{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+      for (let j=0,n=w.detail(230,115,34);j<n;j++) {
+        const q=k=>rnd(w.seed,41000+i*4000+j*6+k),head=j%5>1,u=j*2.39996,t=head?mix(.47,.94,q(0)):mix(.04,.37,q(0)),l=mix(.34,.58,q(1))*w.detail(1,1,1.2),out=add(mul(s,cos(u)),[0,sin(u),0])
+        wisp(w,id+'.wisp.'+j,at(u,t),out,{along:head?d:mul(d,-1),color:gold[(i+j)%4],length:l,width:l*mix(.20,.32,q(2)),angle:(q(3)-.5)*.16,lift:.010+.022*q(4),root:.012,shade:mix(.84,1.14,q(5)),key:j,sag:.03,
+          bound:([x,h,z])=>[Math.max(-.80,Math.min(.80,x)),Math.max(0,Math.min(.562,h)),Math.max(-.330,Math.min(.330,z))]})
+      }
+      // Tied with a twisted rope of the same straw, its ends tucked under.
+      cord(w,id+'.band',path(w.detail(30,18,10),t=>at(t*TAU,.42+.006*sin(t*TAU),1.05)),.013,{color:0xa8894a,closed:true,n:w.detail(7,5,3)})
+      cord(w,id+'.knot',[.9,1.15,1.5,1.8].map((u,k)=>add(at(u,.42+.05*(k-1)*(k>1?1:.4),1.10),[0,.006,0])),t=>mix(.015,.008,t),{color:0xb39452,n:w.detail(6,5,3)})
+    }
+  },
   dryingRack(w,b,m) {
     const A=m.apex,foot=[0,1,2].map(i=>PI/2+i*TAU/3),R=m.foot
     const at=(i,y,out=0)=>{const a=foot[i],r=R*(1-y/A)+out;return [r*cos(a)+.030*sin(a)*(y/A),y,r*sin(a)-.030*cos(a)*(y/A)]}
@@ -754,8 +775,8 @@ const emitters={
     heap(w,'hay',(u,v)=>{
       const a=u*TAU,h=limit((v-.2)/.8),r=v<.2?E(0)*(v/.2)**.8:E(h),sag=(.07*sin(a*3+1)+.014*sin(a*11)+.010*sin(a*19+2))*(1-h)
       return [r*cos(a),y0+(v<.2?.10*(1-v/.2):0)+sag+(Yt-y0)*h,-r*sin(a)]
-    },[w.detail(72,40,20),w.detail(50,25,15)],w.detail(1100,320,0),{color:meadow,tones:grass,rough:.095,wisps:w.detail(1500,800,280),wisp:w.lod==='far'?[.46,.7]:[.28,.52],length:[.10,.32],calm:(u,v)=>limit(abs(v-.2)*40),
-      bound:([x,y,z])=>{const k=Math.min(1,E(0)/Math.max(1e-6,Math.hypot(x,z)));return [x*k,Math.max(.16,y),z*k]}})
+    },[w.detail(72,40,20),w.detail(50,25,15)],w.detail(1100,320,0),{name:'hay',fibre:[13,5],fringe:w.detail([260,.205],[150,.205],[50,.205]),color:meadow,tones:grass,rough:.095,wisps:w.detail(2600,1300,420),wisp:w.lod==='far'?[.46,.7]:[.26,.48],length:[.10,.32],calm:(u,v)=>limit(abs(v-.2)*40),
+      bound:([x,y,z])=>{const k=Math.min(1,(E(0)+.010)/Math.max(1e-6,Math.hypot(x,z)));return [x*k,Math.max(.16,y),z*k]}})
     reshape(b,'hay','load',([x,y,z],t)=>{
       // A small load is a low dome on the bottom rungs.
       const q=y0+(y-y0)*t,h=limit((y-y0)/(Yt-y0)),e=E(h),k=mix(E(0)*(1-h**3)**.6,e,t**.7)/Math.max(.05,e)
@@ -785,5 +806,6 @@ function pail(w,b,id,r,h,bail) {
   for (const s of signs) b.box(id+'.ear.'+s,'steel',[s*(r+.001),h-.020,0],[.006,.060,.030],{rig:w.rig,color:forged,radius:.001})
 }
 export function emit(b,plan) {
-  emitters[plan.kind](crafted(b),b,plan.measures)
+  // Stuffed clothes and rags are not timber. Everything else stands in the yard all year.
+  emitters[plan.kind]((/crow$|^ragLine$/i.test(plan.kind)?crafted:outdoor)(b),b,plan.measures)
 }
