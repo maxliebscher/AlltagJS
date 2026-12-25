@@ -19,6 +19,7 @@ export default {
   'excavation':()=>import('../collections/excavation.js'),
   'exhibition':()=>import('../collections/exhibition.js'),
   'farmstead':()=>import('../collections/farmstead.js'),
+  'hall':()=>import('../collections/hall.js'),
   'handcraft':()=>import('../collections/handcraft.js'),
   'hardware':()=>import('../collections/hardware.js'),
   'irrigation':()=>import('../collections/irrigation.js'),

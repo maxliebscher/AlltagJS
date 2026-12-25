@@ -1,0 +1,9 @@
+{
+  "ticketWindow": { "name": "Ticket window", "use": "Oak office front with a round-headed pane, brass grille, turned dish and a blank name board. Blind lowers the roller blind.", "view": [0.35, 0.12, 0.93] },
+  "timetableFrames": { "name": "Timetable frames", "use": "Two or three glazed frames set at an angle between turned posts, with printed sheets whose names stay unreadable.", "view": [0.3, 0.12, 0.95] },
+  "ribRadiator": { "name": "Cast-iron radiator", "use": "Column radiator with cast ribs, claw feet and an optional pierced cover. Valve turns the handwheel.", "view": [0.45, 0.35, 0.82] },
+  "barCounter": { "name": "Buffet counter", "use": "Panelled counter with a marble slab and brass foot rail. Shelves and drawers face the staff.", "view": [0.4, 0.3, 0.87] },
+  "wheelChandelier": { "name": "Wheel chandelier", "use": "Iron wheel on chains with opal globes. Light switches the lamps on one after the other.", "view": [0.4, 0.1, 0.9] },
+  "ticketCupboard": { "name": "Ticket cupboard", "use": "Sixty slots of card tickets above a cupboard, with a dating press. Open swings the doors, date rocks the press.", "view": [0.35, 0.2, 0.92] },
+  "goodsLift": { "name": "Goods lift", "use": "Platform with a counterweight in a latticed shaft. Gate only opens the landing where the platform stands.", "view": [0.5, 0.15, 0.85] }
+}
