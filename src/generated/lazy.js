@@ -27,6 +27,7 @@ export default {
   'mailroom':()=>import('../collections/mailroom.js'),
   'motorcab':()=>import('../collections/motorcab.js'),
   'motoring':()=>import('../collections/motoring.js'),
+  'newsstand':()=>import('../collections/newsstand.js'),
   'orangery':()=>import('../collections/orangery.js'),
   'packing':()=>import('../collections/packing.js'),
   'pastime':()=>import('../collections/pastime.js'),
