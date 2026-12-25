@@ -56,13 +56,13 @@ function ticketWindow(w,b,m) {
   for (let i=1;i<4;i++) {const a=i*PI/4;sash('fan.'+i,[hub*cos(a),m.spring+hub*sin(a)],[(A+.002)*cos(a),m.spring+(A+.002)*sin(a)],i+57,.013)}
   // Brass grille with a ring frieze and an arched pay opening above the turned dish.
   const z=.050,gate=.135,rise=.045,o={n:w.detail(10,6,4),wear:.1,dirt:.05},count=14,p=2*A/count,cap=x=>Math.abs(x)<gate?T+.105+rise*Math.sqrt(1-(x/gate)**2):T+.012
-  for (const [id,y,r] of [['sill',T+.006,.006],['frieze',G-.092,.0045],['top',G-.030,.006]]) for (const s of id==='sill'?signs:[0]) rod(w,'grille.'+id+'.'+s,'brass',brass,s?[s*gate,y,z]:[-A-.004,y,z],s?[s*(A+.004),y,z]:[A+.004,y,z],r,o)
+  for (const [id,y,r] of [['sill',T+.006,.006],['frieze',G-.078,.0045],['top',G-.016,.006]]) for (const s of id==='sill'?signs:[0]) rod(w,'grille.'+id+'.'+s,'brass',brass,s?[s*gate,y,z]:[-A-.004,y,z],s?[s*(A+.004),y,z]:[A+.004,y,z],r,o)
   w.sweep('grille.gate','brass',brass,[[-gate,T,z],[-gate,T+.105,z],...path(w.detail(18,10,5),t=>[-gate*cos(PI*t),T+.105+rise*sin(PI*t),z]).slice(1,-1),[gate,T+.105,z],[gate,T,z]],[.008,.006],{...o,normal:Z})
   for (let i=1;i<count;i++) {
-    const x=-A+i*p;rod(w,'grille.bar.'+i,'brass',brass,[x,cap(x),z],[x,G-.030,z],.0042,o)
-    if (!far) spun(w,'grille.knop.'+i,'brass',brass,[[.0042,-.010],[.0085,-.004],[.0085,.004],[.0042,.010]],{at:[x,(T+.17+G-.092)/2,z],n:w.detail(12,8,5)})
+    const x=-A+i*p;rod(w,'grille.bar.'+i,'brass',brass,[x,cap(x),z],[x,G-.016,z],.0042,o)
+    if (!far) spun(w,'grille.knop.'+i,'brass',brass,[[.0042,-.010],[.0085,-.004],[.0085,.004],[.0042,.010]],{at:[x,(T+.17+G-.078)/2,z],n:w.detail(12,8,5)})
   }
-  if (!far) for (let i=0;i<count;i++) ring(w,'grille.ring.'+i,'brass',brass,[-A+(i+.5)*p,G-.061,z],.0215,.003,{axis:'z',n:w.detail(22,12,6),sides:w.detail(6,4,3)})
+  if (!far) for (let i=0;i<count;i++) ring(w,'grille.ring.'+i,'brass',brass,[-A+(i+.5)*p,G-.047,z],.0215,.003,{axis:'z',n:w.detail(22,12,6),sides:w.detail(6,4,3)})
   spun(w,'dish','wood',tinge(w,64,dark),[[.070,T],[.088,T+.004],[.100,T+.016],[.104,T+.022],[.102,T+.026],[.096,T+.025],...flow([[.092,T+.020],[.075,T+.011],[.045,T+.007],[0,T+.006]],w.detail(8,4,2))],{at:[0,0,.125],n:w.detail(48,24,12),wear:.45})
   // Entablature: architrave strip, frieze with a blank name board, dentils and cornice.
   const H=m.head,F=m.height-.115,zf=.125
