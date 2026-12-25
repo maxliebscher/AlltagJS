@@ -61,5 +61,14 @@
       0.25,
       0.86
     ]
+  },
+  "rangeHood": {
+    "name": "Hood over a kitchen range",
+    "use": "A sheet-metal hood with a gutter, a stub for the flue pipe and four hanging rods. Its lower rim lies at y 0; hang it 1.8 to 1.9 m above the floor.",
+    "view": [
+      0.5,
+      0.3,
+      0.8
+    ]
   }
 }

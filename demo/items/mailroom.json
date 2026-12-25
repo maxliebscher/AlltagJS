@@ -1,0 +1,11 @@
+{
+  "sortingFrame": {
+    "name": "Letter sorting frame",
+    "use": "Sixty pigeonholes with label rails on a sorting table. The seed decides which of them hold letters.",
+    "view": [
+      0.45,
+      0.35,
+      0.82
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import * as c_carting from '../collections/carting.js'
 import * as c_cellar from '../collections/cellar.js'
 import * as c_enamel from '../collections/enamel.js'
 import * as c_laundry from '../collections/laundry.js'
+import * as c_mailroom from '../collections/mailroom.js'
 import * as c_packing from '../collections/packing.js'
 import * as c_pastime from '../collections/pastime.js'
 import * as c_pottery from '../collections/pottery.js'
@@ -22,6 +23,7 @@ export default {
   'cellar':c_cellar,
   'enamel':c_enamel,
   'laundry':c_laundry,
+  'mailroom':c_mailroom,
   'packing':c_packing,
   'pastime':c_pastime,
   'pottery':c_pottery,

@@ -1,0 +1,11 @@
+{
+  "motorLandaulet": {
+    "name": "Motor cab with landaulet body",
+    "use": "A brass-radiatored cab of about 1908 with an open driver's seat and a taximeter. Roll turns the wheels, open swings the near door, flag tips the meter arm.",
+    "view": [
+      0.7,
+      0.32,
+      0.7
+    ]
+  }
+}
