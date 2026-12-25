@@ -35,6 +35,7 @@ const collections={
   croft:['garden',['hayRick','faggotStack','dungHeap','pigSty']],
   bailey:['garden',['fieldGun','shotPile','gabion','budgeBarrel','fireBasket','mountingBlock','stoneSledge','masonBanker','hitchingRail']],
   farmstead:['garden',['woodenBarrow','dungCart','swingPlough','plankPlough','pegHarrow','tineHarrow','dungFork','hayRake','scythe','flail','sawBuck','grindstone','waterTrough','drawWell','hayRack','chickenCoop','beeSkeps','sheafStook','scarecrow','archerScarecrow','ragLine','dryingRack']],
+  tramway:['street',['tramMotorCar','tramTrailer']],
   basement:['market',['sectionalBoiler','kitchenRange','stoneSink','beerFont','bottleRack','coalHeap','noticeStand']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
@@ -55,7 +56,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill'],
-  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull']}
+  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
