@@ -4,7 +4,7 @@ import { X, Y } from '../math.js'
 const signs=[-1,1]
 export const specs = {
   // Flat-bottomed plank boat with rising ends, three thwarts and a small foredeck.
-  riverBoat: {family:'street',size:[7.44,1.007,1.956],measures:{length:7.4,beam:1.9,side:.62,draught:.20,thwart:.40,capacity:1200}},
+  riverBoat: {family:'street',size:[7.475,1.067,1.956],measures:{length:7.4,beam:1.9,side:.62,draught:.20,thwart:.40,capacity:1200}},
   // Pair of sweep oars and a boat hook lying on two billets.
   // One oar ready to use: place `pivot` on the thole and turn it. The grip points to -X, the blade stands on edge.
   sweepOar: {family:'street',size:[3.4,.15,.066],measures:{inboard:.79,pivot:.075,blade:[.72,.15]}},

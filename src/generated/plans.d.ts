@@ -382,6 +382,7 @@ export interface CollectionSpecs {
   rowingBoat: ['street', {}, {draught: number, floor: number, seat: number, seats: [number, number, number], beam: number}]
   cargoPunt: ['street', {load: number}, {light: number, laden: number, floor: number, hold: [number, number], capacity: number}]
   riverBarge: ['street', {mast: number, load: number}, {light: number, laden: number, floor: number, hold: [number, number], capacity: number}]
+  towBarge: ['street', {load: number}, {light: number, laden: number, floor: number, mast: [number, number], hold: [number, number], capacity: number}]
   coastalSailer: ['street', {}, {draught: number, deck: number, masts: [number, number], beam: number}]
   foldingRule: ['garden', {open: number}, {links: number, length: number, width: number, thickness: number, gap: number, joint: number}]
   spiritLevel: ['garden', {}, {length: number, height: number, thickness: number, plate: number, vial: [number, number, number], plumb: [number, number, number], grip: [number, number]}]

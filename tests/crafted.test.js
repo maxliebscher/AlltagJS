@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Box3, BufferGeometry, Color, Matrix4 } from 'three'
+import { Box3, BufferGeometry, Color, Matrix4, Raycaster, Vector3 } from 'three'
 import { planObject, checkPlan, describeObject, buildObject, createMaterials, kinds, familyOf, collectionOf } from 'alltagjs'
 import { Writer } from '../src/skin.js'
 import { gear } from '../src/collections/exhibition.js'
@@ -25,7 +25,7 @@ const collections={
   seafaring:['street',['corkJacket','ringBuoy','handLantern','binoculars','sextant','chartSet','speakingTrumpet','boatswainsCall','signalFlag','deckMop','holystone','tackleBlock','heavingLine']],
   stokehold:['garden',['stokerShovel','sliceBar','fireRake','coalBarrow','oilCan','cottonWaste','openSpanner','teaCan','logBoard']],
   service:['market',['typewriter','telegraphKey','headphones','messagePad','deskBell','roomKey','clocheTray','sodaSiphon','decanter','flowerVase','teaService']],
-  watercraft:['street',['rowingBoat','cargoPunt','riverBarge','coastalSailer']],
+  watercraft:['street',['rowingBoat','cargoPunt','riverBarge','towBarge','coastalSailer']],
   carting:['market',['canvasBooth','barrowWood','handDray','drayCart','draughtHarness']],
   shopfront:['street',['signBoard','enamelSign','noticeCase','bellPull','bootScraper','roadsterBicycle','cartonPyramid','sugarLoaves']],
   antique:['market',['amphoraStand','amphoraRack','dolium','lampStand','curvedStool','marbleBench']],
@@ -52,7 +52,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   sodaSiphon:['press'],decanter:['stopper'],teaService:['lid'],
   cityCar:['roll','turn'],parcelVan:['roll','turn'],townBus:['roll','turn'],signalPost:['aspect','walk','side'],woodenBarrow:['lift','roll'],dungCart:['tip','load','roll','hitched'],swingPlough:['roll'],plankPlough:['roll'],tineHarrow:['stand'],dungFork:['stand'],hayRake:['stand'],scythe:['hang'],
   flail:['swing'],sawBuck:['cut'],grindstone:['turn'],waterTrough:['fill'],drawWell:['wind'],hayRack:['fill'],chickenCoop:['door'],dryingRack:['load'],
-  cargoPunt:['load'],riverBarge:['mast','load'],
+  cargoPunt:['load'],riverBarge:['mast','load'],towBarge:['load'],
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill'],
@@ -465,6 +465,14 @@ test('boats report their waterline and keep their floors above it',()=>{
   }
 })
 
+test('hull skins of the river boat face the right way',()=>{
+  withModel('riverBoat',{},({group})=>{
+    group.updateMatrixWorld(true)
+    const hit=(from,to)=>Math.abs(new Raycaster(new Vector3(-.7,.45,from),new Vector3(0,0,to)).intersectObject(group,true)[0].point.z)
+    for (const z of [-1,1]) assert.ok(hit(2*z,-z)-hit(0,z)>.015,'the planking lies outside of the lining')
+  })
+})
+
 test('the barge lowers its mast between shelter and rails with taut stays',()=>{
   withModel('riverBarge',{},object=>{
     const top=()=>find(object,'anchors','masthead').position
@@ -485,7 +493,7 @@ test('the barge lowers its mast between shelter and rails with taut stays',()=>{
 })
 
 test('cargo appears in steps without rebuilding the vehicle',()=>{
-  for (const kind of ['cargoPunt','riverBarge','handDray','drayCart']) withModel(kind,{lod:'mid'},object=>{
+  for (const kind of ['cargoPunt','riverBarge','towBarge','handDray','drayCart']) withModel(kind,{lod:'mid'},object=>{
     const count=()=>object.group.children.filter(m=>m.name.startsWith('load/')&&m.visible).reduce((n,m)=>n+Math.min(m.geometry.index.count,m.geometry.drawRange.count),0)
     const steps=[0,.25,.5,.75,1].map(load=>{object.setState({load});return count()})
     assert.equal(steps[0],0,kind+' starts empty')

@@ -20,6 +20,9 @@ export const specs = {
   // Long river barge. mast 1 stands, mast 0 lies aft over the hold.
   riverBarge: {family:'street',size:[19.393,10.18,3.39],state:{mast:1,load:0},
     measures:{light:.26,laden:.48,floor:.50,hold:[-4.4,6.4],capacity:10000}},
+  // Open clinker barge of an older build, towed from the bank or steered with the stream.
+  towBarge: {family:'street',size:[18.325,6.67,3.095],state:{load:0},
+    measures:{light:.20,laden:.40,floor:.44,mast:[.95,6.6],hold:[-3.9,4.2],capacity:9000}},
   // Round-bowed coaster with gaff sails on two masts, both furled.
   coastalSailer: {family:'street',size:[26.921,19.98,5.544],
     measures:{draught:2,deck:2.85,masts:[2.6,-5.9],beam:5.4}},
@@ -80,6 +83,21 @@ const poses = {
     box('shelter',[-5.6,1.7,0],[2.45,1.35,2.5])
     box('mast',[0,4,0],[.3,9,.5],'mast')
     box('mooring',[0,1.4,0],[20.4,2.8,4.4],'fixed',spaces)
+    access(.8,4)
+  },
+  towBarge(m,s,{anchor,contact,box,surface,access,spaces,rigs}) {
+    rigs.load=rigs.fixed
+    for (const x of signs) for (const z of signs) contact('bottom.'+x+'.'+z,[x*3.6,0,z*.9],'fixed',.1)
+    anchor('towline','mount',[m.mast[0],m.mast[1]-.39,.08],'fixed',X,Y)
+    anchor('helm','hand',[-5.45,2.51,0],'fixed',Y,X)
+    for (const z of signs) { anchor('bitt.bow.'+z,'mount',[6.12,1.75,z*.5],'fixed',Y,X); anchor('bitt.stern.'+z,'mount',[-5.62,1.45,z*.5],'fixed',Y,X) }
+    anchor('load','cargo',[0,m.floor,0],'fixed',Y,Z)
+    surface('floor',[0,m.floor,0],[m.hold[1]-m.hold[0],1.9])
+    box('hull',[0,.65,0],[14.6,1.3,2.9])
+    if (s.load) box('load',[0,m.floor+.55*s.load+.02,0],[8,1.1*s.load+.04,2.1])
+    box('mast',[m.mast[0],m.mast[1]/2,0],[.3,m.mast[1],.3])
+    box('sweep',[-8,1.45,0],[5.3,2.5,.2])
+    box('mooring',[0,1.4,0],[18.4,2.8,4.2],'fixed',spaces)
     access(.8,4)
   },
   coastalSailer(m,s,{anchor,contact,box,surface,access,spaces}) {

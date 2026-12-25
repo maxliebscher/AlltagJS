@@ -245,6 +245,59 @@ const emitters={
       bags(29,1.18,F+.68,.9,5),bags(30,5.7,F+.41,.72,4)])
   },
 
+  towBarge(w,b,m) {
+    // Open clinker hull without a cabin: raised ends, cross beams, a towing mast and a steering sweep.
+    const E=7.5,q=x=>max(0,(abs(x)-3)/(E-3)),sheer=x=>1.02+(x>0?1.0:.85)*q(x)**2.2,rise=x=>1.02*max(0,(abs(x)-4)/(E-4))**1.9
+    const h=flat({ends:[-E,E],bottom:rise,top:sheer,chine:x=>.16+1.02*(1-q(x)**2.2),rail:x=>.24+1.24*(1-q(x)**2.6)})
+    const us=stations(w,34,18,10),color=coat(w,{line:m.light+.30,side:0x6d563b}),T=.034
+    planking(w,'side',h,{us,strakes:6,coarse:[6,2],split:1,thick:T,lap:.022,color,inner:0x77634a})
+    floors(w,h,us)
+    const width=(x,v)=>h.off(h.station(x,v),v,-T)[2],edge=v=>u=>max(.02,h.off(u,v,-T)[2]+.012)
+    ceiling(w,h,us,10,m.floor,T,0x7d6a50)
+    strake(w,'rail',h,us,1,[.11,.055],{level:true,shift:-.02,lift:.022,color:0x75614a,wear:.4})
+    if (w.lod!=='far') strake(w,'rub',h,us,.74,[.045,.09],{shift:.03,color:0x4a3b2b})
+    for (const s of signs) {
+      const id=s>0?'bow':'stern',p=[0,.5,1].map(v=>h.at(s>0?1:0,v)),x0=s>0?5.5:5.0
+      bar(w,'head.'+id,p.map((c,i)=>[[c[0]+s*.02,c[1]+(i-1)*.03,0],[0,0,c[2]+.03],[.055,0,0]]),{color:0x5b4834})
+      stick(w,'post.'+id,[s*(E-.02),p[1][1],0],[s*(E+.05),p[2][1]+.28,0],[.07,0,0],[0,0,.07],{color:0x4b3c2c,wear:.4})
+      const run=path(w.detail(7,4,2),t=>h.station(s*mix(x0,E-.12,t),.9)),y=x=>sheer(x)-.13
+      decking(w,'deck.'+id,s>0?run:run.reverse(),7,edge(.9),(u,z)=>{const x=h.at(u,.9)[0];return [x,y(x),z]},{color:0x86745a})
+      stick(w,'beam.'+id,[s*(x0-.02),y(x0)-.09,-width(s*x0,.86)],[s*(x0-.02),y(x0)-.09,width(s*x0,.86)],[.06,0,0],[0,.08,0],{color:0x5f4c37})
+      if (w.lod!=='far') for (const k of signs) chest(w,'bitt.'+id+'.'+k,[s*(x0+.62)-.055,s*(x0+.62)+.055],[y(x0+.62)-.05,y(x0+.62)+.36],[k*.5-.055,k*.5+.055],{color:0x54432f,wear:.5})
+    }
+    // Beams across the hold sit on the rail and tie the sides together.
+    for (const [i,x] of [-2.9,m.mast[0]-.17].entries()) stick(w,'cross.'+i,[x,sheer(x)+.03,-width(x,1)-.10],[x,sheer(x)+.03,width(x,1)+.10],[.075,0,0],[0,.06,0],{color:tone(w,i+3,old),wear:.4})
+    if (w.lod!=='far') for (const [i,x] of [-4.3,-3.5,-2.7,-1.9,-1.1,-.3,.5,1.3,2.1,2.9,3.7,4.5].entries()) for (const s of signs) {
+      const at=v=>{const p=h.off(h.station(x,v),v,-T-.03);return [p[0],p[1],s*p[2]]}
+      stick(w,'frame.'+i+'.'+s,at(.13),at(.96),[.045,0,0],[0,0,.034],{color:tone(w,i+7,old)})
+    }
+    // The tow rope leaves the masthead high above the bank. Two shrouds and a forestay hold the mast.
+    const [xm,H]=m.mast,X=E-.02
+    spar(w,'mast',[xm,m.floor-.02,0],[xm,H,0],[.10,.095,.055],{color:0x94754a})
+    turned(w,'tow.collar','steel',iron,[[.062,H-.42],[.080,H-.42],[.080,H-.36],[.060,H-.36]],{at:[xm,0,0],n:w.detail(12,8,4)})
+    turned(w,'truck','wood',0x94754a,[[.05,H-.02],[.072,H],[.072,H+.05],[0,H+.07]],{at:[xm,0,0],n:w.detail(12,8,4)})
+    for (const s of signs) line(w,'shroud.'+s,[xm,H-.40,s*.05],[xm-1.1,sheer(xm-1.1)+.03,s*(width(xm-1.1,1)+.01)],w.detail(.014,.014,.018))
+    line(w,'forestay',[xm+.04,H-.40,0],[X,sheer(E)+.20,0],w.detail(.014,.014,.018))
+    // Steering sweep on the sternpost, blade in the wake.
+    const grip=[-5.35,2.55,0],blade=[-10.6,.34,0],dir=mul(sub(blade,grip),1/Math.hypot(blade[0]-grip[0],blade[1]-grip[1])),along=(t,o=0)=>add(add(grip,mul(dir,t)),[dir[1]*o,-dir[0]*o,0]),L=Math.hypot(blade[0]-grip[0],blade[1]-grip[1])
+    spar(w,'sweep',grip,along(L-1.3),[.028,.058,.045],{color:0xa2865a})
+    slab(w,'sweep.blade',[along(L-1.75,.045),along(L-1.2,.17),along(L-.02,.19),along(L,-.19),along(L-1.2,-.17),along(L-1.75,-.045)].map(p=>[p[0],p[1]]),.022,0x8d7048)
+    const cross=(-E-.03-grip[0])/dir[0],lash=along(cross)
+    if (near(w)) for (const k of [-.05,0,.05]) w.sweep('lashing.'+k,'cloth',standing,path(12,t=>add(lash,[k+.02*cos(t*TAU),-.03+.115*sin(t*TAU),.095*cos(t*TAU)])),.014,{n:4,closed:true})
+    if (near(w)) flake(w,'rope',[6.35,sheer(6.35)-.12,0],.17,.018,3)
+    // Casks lie aft of the mast, sacks before it.
+    const R=.29,F=m.floor+.004,row=(i,x,y,zs)=>()=>{
+      if (w.lod==='far') cask(w,'cask.'+i,[x,y,0],R,2*max(...zs)+.86)
+      else zs.forEach((z,k)=>cask(w,'cask.'+i+'.'+k,[x+.02*(rnd(w.seed,i*3+k)-.5),y,z],R,.80,{tone:tone(w,i*3+k,oak)}))
+    }
+    const bags=(i,x,y,z0,count)=>()=>{
+      if (w.lod==='far') return chest(w,'sack.'+i,[x-.33,x+.33],[y-.14,y+.13],[-z0-.2,z0+.2],{name:'cloth',color:0xb8a67e})
+      for (let k=0;k<count;k++) sack(w,'sack.'+i+'.'+k,[x+.05*(rnd(w.seed,i*7+k)-.5),y,mix(-z0,z0,k/(count-1))],[.35,.145,.23],i*7+k)
+    }
+    cargo(w,b,[...path(6,(_,i)=>row(i,-3.55+i*.605,F+R,[-.42,.42])),bags(20,1.65,F+.14,.72,4),bags(21,2.40,F+.14,.72,4),bags(22,3.15,F+.14,.68,4),
+      ...path(5,(_,i)=>row(i+10,-3.25+i*.605,F+R+.515,[-.42,.42])),bags(23,3.85,F+.14,.5,3),bags(24,2.02,F+.41,.66,4),bags(25,2.77,F+.41,.62,4)])
+  },
+
   coastalSailer(w,b,m) {
     const rail=t=>3.55+1.02*limit((t-.45)/.55)**2+.95*limit((.45-t)/.45)**2.2,D=.74
     const h=rounded({half:2.66,heel:.12,keel:.26,rail,full:3,

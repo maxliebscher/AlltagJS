@@ -382,6 +382,7 @@ export default {
   "rowingBoat": {"name":"Clinker rowing boat","use":"A five-metre open boat of lapped strakes with three thwarts. Its oars lie ready inside.","view":[0.55,0.42,0.72]},
   "cargoPunt": {"name":"Cargo punt","use":"A flat lighter with sloping ends, moved with a pole. Load stacks billets in its hold.","view":[0.55,0.42,0.72]},
   "riverBarge": {"name":"River barge","use":"A long flat barge with a stern shelter. Mast lowers it aft for bridges, load fills the hold.","view":[0.62,0.34,0.7]},
+  "towBarge": {"name":"Open tow barge","use":"A clinker barge without a cabin, with a towing mast and a long steering sweep. Load fills the hold with casks and sacks.","view":[0.62,0.34,0.7]},
   "coastalSailer": {"name":"Two-masted coaster","use":"A round-bowed galiot with furled gaff sails, battened hatches and standing rigging.","view":[0.62,0.2,0.75]},
   "foldingRule": {"name":"Folding rule","use":"Two-metre wooden rule with brass spring joints and millimetre marks. Open swings the top link through 180 degrees about its joint.","view":[0.6,0.9,1]},
   "spiritLevel": {"name":"Spirit level","use":"600 mm pearwood level with a recessed level vial, a plumb vial in a brass-bezelled window and a ruled front edge. It stands on its sole.","view":[0.9,0.6,1.2]},
