@@ -41,6 +41,7 @@ const collections={
   mailroom:['market',['sortingFrame']],
   newsstand:['market',['bookRow','paperBoard','magazineSteps','postcardStand','cigarBoxes']],
   hall:['market',['ticketWindow','timetableFrames','ribRadiator','barCounter','wheelChandelier','ticketCupboard','goodsLift']],
+  avenue:['street',['dialClock','arcLamp','newsKiosk']],
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
@@ -60,7 +61,7 @@ const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['
   handDray:['load','roll','hitched'],drayCart:['roll','turn','load'],draughtHarness:['hitch'],
   noticeCase:['door'],bellPull:['pull'],roadsterBicycle:['roll','turn'],
   openCab:['roll','hood'],closedCab:['roll','open'],iceCart:['roll','lid'],coinAutomat:['pull'],personScale:['load'],rainBarrel:['fill'],
-  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll'],postcardStand:['spin'],ticketWindow:['blind'],ribRadiator:['valve'],wheelChandelier:['light'],ticketCupboard:['open','date'],goodsLift:['lift','gate'],motorLandaulet:['roll','open','flag']}
+  sectionalBoiler:['open'],kitchenRange:['open'],beerFont:['pull'],tramMotorCar:['roll','pole'],tramTrailer:['roll'],postcardStand:['spin'],ticketWindow:['blind'],ribRadiator:['valve'],wheelChandelier:['light'],ticketCupboard:['open','date'],goodsLift:['lift','gate'],dialClock:['time'],arcLamp:['light'],newsKiosk:['open'],motorLandaulet:['roll','open','flag']}
 const slots=new Set(['wood','zinc','steel','enamel','paint','rubber','cloth','brass','clay','earth','glass','window','water','paper','lacquer','iron','timber','endgrain','hay','wisp','glow'])
 const useful=new Set(['hand','mount','cargo','fill','outlet','support','joint','edge'])
 const all=Object.values(collections).flatMap(c=>c[1])
@@ -687,4 +688,61 @@ test('the chandelier lights lamp after lamp',()=>{
     const full=glowing(1)
     assert.ok(full>0);assert.equal(glowing(0),0,lod+' is dark');close(glowing(.5),full/2,1e-9,lod)
   })
+})
+
+test('town square pieces take their measures and reject what cannot be built',()=>{
+  const sizes=[['dialClock',{radius:.15}],['dialClock',{mount:1,faces:2,numerals:1}],['dialClock',{mount:1,radius:1.2,reach:1.5}],['dialClock',{mount:2,faces:2,drop:4}],
+    ['arcLamp',{height:5,reach:2.2,arms:2}],['arcLamp',{height:16,reach:.7}],['newsKiosk',{sides:6}],['newsKiosk',{sides:7,roof:.5}],['newsKiosk',{sides:16,diameter:4,height:5}],['newsKiosk',{diameter:1.9,height:3.4,roof:0,stock:0,words:0}]]
+  for (const [kind,measures] of sizes) for (const lod of ['near','far']) withModel(kind,{lod,plan:{measures}},object=>{
+    const box=boundsOf(object)
+    assert.ok(Math.abs(box[1])<.0015,kind+' '+JSON.stringify(measures)+' stands on its lowest point')
+    object.plan.size.forEach((v,i)=>close(box[i+3]-box[i],v,.02,kind+' '+JSON.stringify(measures)+' '+lod+' axis '+i))
+  })
+  for (const [kind,measures] of [['dialClock',{faces:2}],['dialClock',{mount:.5}],['dialClock',{radius:2}],['arcLamp',{arms:3}],['newsKiosk',{sides:7.5}],['newsKiosk',{sides:16,diameter:1.9}]])
+    assert.throws(()=>planObject(kind,{measures}),RangeError,kind+' '+JSON.stringify(measures))
+})
+
+test('dial clocks read clockwise on every mount and face',()=>{
+  // Half past four, read by someone who faces the dial.
+  for (const measures of [{},{mount:1,faces:2},{mount:2,faces:2}]) {
+    const plan=planObject('dialClock',{measures}),pose=describeObject(plan,{time:4.5/12})
+    close(pose.hours,4.5)
+    for (const side of ['front','rear'].slice(0,plan.measures.faces)) {
+      const {direction:n}=find(pose,'anchors','dial.'+side),right=[n[2],0,-n[0]]
+      if (measures.mount===1) close(Math.abs(n[0]),1,1e-9,'a projecting dial faces along the wall')
+      for (const [hand,turns] of [['Hour',4.5/12],['Minute',.5]]) {
+        const tip=pose.rigs[side+hand].y,a=turns*2*Math.PI
+        close(dot(tip,right),Math.sin(a),1e-9,side+hand);close(tip[1],Math.cos(a),1e-9,side+hand)
+      }
+    }
+  }
+})
+
+test('the arc lamp fills its globes with light and names their centres',()=>{
+  for (const arms of [1,2]) {
+    const plan=planObject('arcLamp',{measures:{arms}}),pose=describeObject(plan,{light:.5})
+    close(pose.brightness,.5);assert.equal(pose.anchors.filter(a=>a.id.startsWith('lamp.')).length,arms)
+    for (const lod of ['near','mid','far']) withModel('arcLamp',{lod,plan:{measures:{arms}}},object=>{
+      const lit=light=>{object.setState({light});return object.group.children.filter(c=>c.isMesh&&c.visible&&c.userData.rig?.startsWith('lit.')).map(c=>Math.min(c.geometry.drawRange.count,c.geometry.index.count))}
+      assert.deepEqual(lit(0),[],lod+' is dark')
+      const full=lit(1),half=lit(.5);assert.equal(full.length,arms)
+      full.forEach((n,i)=>assert.ok(Math.abs(half[i]/n-.5)<.08,lod+' half light'))
+      for (let i=0;i<arms;i++) {const globe=object.parts.find(p=>p.id==='globe.'+i),a=find(pose,'anchors','lamp.'+i).position;assert.ok(a.every((v,k)=>v>globe.min[k]&&v<globe.max[k]),'the anchor sits inside globe '+i)}
+    })
+  }
+})
+
+test('kiosk stays keep their length and slide on the rails',()=>{
+  for (const sides of [6,8,12]) {
+    const plan=planObject('newsKiosk',{measures:{sides}}),wall=plan.measures.diameter/2*Math.cos(Math.PI/sides)
+    let rod
+    for (const open of [0,.3,.7,1]) {
+      const pose=describeObject(plan,{open}),{y,origin}=pose.rigs['stay.0'],free=find(pose,'anchors','shutter.0').position
+      // The lower end returns to the plane of the rail, whatever the angle of the shutter.
+      const length=(origin[2]-(wall-.004))/(y[2]||1)
+      if (open) {rod??=length;close(length,rod,1e-9,'open '+open)}
+      assert.ok(free[1]>plan.measures.counter-.001,'the shutter clears the counter')
+      if (open===1) assert.ok(free[1]>1.8,'people pass below the raised shutter')
+    }
+  }
 })

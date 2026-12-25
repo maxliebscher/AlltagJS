@@ -1,0 +1,5 @@
+{
+  "dialClock": { "name": "Dial clock", "use": "Enamel dial in a moulded rim, flat on a wall, on a bracket or hung from a ceiling. Time moves both spade hands.", "view": [0.4, 0.05, 0.92] },
+  "arcLamp": { "name": "Crook arc lamp", "use": "Ten-metre mast with one or two scrolled crooks. Light fills the opal globe, the host scene adds the lamp.", "view": [0.35, 0.1, 0.93] },
+  "newsKiosk": { "name": "Refreshment kiosk", "use": "Panelled kiosk with a bell roof and a counter hatch. Open swings three shutters up into awnings.", "view": [0.45, 0.12, 0.88] }
+}
