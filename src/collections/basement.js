@@ -90,6 +90,24 @@ const emitters={
     leaf('fire',-.20,.47,.20,y0+oh,F-.005); leaf('ash',-.20,y0,.20,.43,F-.005)
     w.rig='oven'; leaf('oven.left',-ow/2,-.01,ow/2,oh-.01,.002); w.rig='fixed'
   },
+  rangeHood(w,b,m) {
+    const [X,D]=m.rim,[nx,nz]=m.neck,S=m.skirt,H=m.shoulder,zinc=tone(w,1,[0x8d9190,0x9a9c97,0x83888a])
+    // Concave sides run from the skirt to the neck; the lining follows on the inside.
+    const n=w.detail(10,6,2),rows=g=>[[0,X-g,D-g],[S,X-g,D-g],...path(n,t=>{const q=1-(1-t)**1.7;return [mix(S,H,t),mix(X,nx,q)-g,mix(D,nz,q)-g]}).slice(1)]
+    const wall=(id,color,list,flip,o={})=>w.skin(id,'zinc',color,7,2*list.length-3,(u,v,i,j)=>{const [y,x,z]=list[(j+1)>>1],k=(i+1)>>1,[p,q]=[[x,-z],[x,z],[-x,z],[-x,-z],[x,-z]][k];return [p,y,q,(k%2?p:q)/.28,y/.28,1]},{reverse:!flip,wear:.12,...o})
+    wall('skin',zinc,rows(0),false);wall('lining',0x6c6e6b,rows(.006),true,{dirt:.35})
+    // Flanged rim, riveted seams and a gutter for the condensate.
+    const ring=(x,z,y)=>[[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z],[-x,y,-z]]
+    for (const [id,y,r] of [['rim',.014,[.014,.010]],['seam',S,[.011,.007]]]) for (const [k,p] of ring(X,D,y).slice(0,4).entries()) beam(w,id+'.'+k,p,ring(X,D,y)[k+1],[2*r[0],2*r[1]],{side:[0,1,0],name:'steel',color:id==='rim'?cast:zinc,rough:0,cut:.003})
+    for (const s of signs) {beam(w,'gutter.z'+s,[-X+.01,.018,s*(D-.030)],[X-.01,.018,s*(D-.030)],[.05,.006],{side:[0,0,1],name:'zinc',color:zinc,rough:0});beam(w,'gutter.x'+s,[s*(X-.030),.018,-D+.01],[s*(X-.030),.018,D-.01],[.05,.006],{side:[1,0,0],name:'zinc',color:zinc,rough:0})}
+    if (w.lod==='near') for (const s of signs) for (let i=0;i<17;i++) turned(w,'rivet.'+s+'.'+i,'steel',cast,s>0?[[.008,.007],[.005,.012],[0,.013]]:[[0,-.013],[.005,-.012],[.008,-.007]],{at:[(i-8)*.145,S,s*D],axis:'z',n:6})
+    for (const [k,sx] of [-.42,.42].entries()) for (const s of signs) {const l=rows(-.004).slice(1);w.sweep('rib.'+k+'.'+s,'steel',zinc,l.map(([y,x,z])=>[sx*mix(1,nx/X*1.2,limit((y-S)/(H-S))),y,s*z]),[.012,.006],{normal:[1,0,0],n:4})}
+    turned(w,'collar','steel',cast,[[m.pipe+.05,H-.004],[m.pipe+.05,H+.012],[m.pipe+.012,H+.020],[m.pipe+.012,H+.09],[m.pipe,H+.095]],{n:w.detail(32,20,12)});w.skin('crown','zinc',zinc,4,1,(u,v,i)=>{const [x,z]=[[nx,-nz],[nx,nz],[-nx,nz],[-nx,-nz],[nx,-nz]][i];return [x*v,H,z*v,x*v/.28,z*v/.28,1]},{centre:true})
+    turned(w,'pipe','zinc',zinc,[[m.pipe,H],[m.pipe,m.top]],{n:w.detail(32,20,12)});for (const y of [1.18,1.60]) turned(w,'pipe.ring.'+y,'steel',cast,[[m.pipe,y-.018],[m.pipe+.012,y-.014],[m.pipe+.012,y+.014],[m.pipe,y+.018]],{n:w.detail(32,20,12)})
+    // Damper key and the four hanging rods with turnbuckles.
+    bar(w,'damper.stem',[m.pipe-.01,1.0,0],[m.pipe+.07,1.0,0],.006,cast);b.box('damper.key','brass',[m.pipe+.075,1.0,0],[.008,.024,.09],{color:brass,radius:.003})
+    for (const i of signs) for (const j of signs) {const x=i*m.rods[0],z=j*m.rods[1],id=i+'.'+j,t=1-(1-limit(Math.min((X-m.rods[0])/(X-nx),(D-m.rods[1])/(D-nz))))**(1/1.7),y=mix(S,H,t);bar(w,'rod.'+id,[x,y-.01,z],[x,m.top,z],.007,cast);turned(w,'buckle.'+id,'steel',cast,[[.007,1.10],[.016,1.12],[.016,1.22],[.007,1.24]],{at:[x,0,z],n:w.detail(10,8,6)});turned(w,'eye.'+id,'steel',cast,[[.03,y-.02],[.03,y+.012],[.010,y+.024]],{at:[x,0,z],n:w.detail(12,8,6)})}
+  },
   stoneSink(w,b,m) {
     const L=m.length/2,D=m.depth/2,z=.03,R=m.rim,t=m.wall,stoneTone=0x9a948a,o={name:'clay',color:stoneTone,rough:.0012,cut:.012,wear:.3}
     for (const s of signs) for (let i=0;i<8;i++) {const y=i*.0775,split=i%2;for (const [j,[a,c]] of (split?[[-.20,.02],[.02,.24]]:[[-.20,-.08],[-.08,.14],[.14,.24]]).entries()) block(w,'brick.'+s+'.'+i+'.'+j,'clay',tone(w,i*7+j+(s>0?90:40),[0x8d4c38,0x7c4131,0x9a5a43]),[[y,.115,(c-a)/2-.004,s*.44,(a+c)/2],[y+.0715,.115,(c-a)/2-.004,s*.44,(a+c)/2]],{cut:.003});block(w,'joint.'+s+'.'+i,'clay',0x8f897d,[[y,.110,.212,s*.44,.02],[y+.0775,.110,.212,s*.44,.02]],{cut:0})}

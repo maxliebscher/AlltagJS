@@ -23,6 +23,8 @@ import * as c_hardware from '../collections/hardware-plans.js'
 import * as c_irrigation from '../collections/irrigation-plans.js'
 import * as c_laundry from '../collections/laundry-plans.js'
 import * as c_luggage from '../collections/luggage-plans.js'
+import * as c_mailroom from '../collections/mailroom-plans.js'
+import * as c_motorcab from '../collections/motorcab-plans.js'
 import * as c_motoring from '../collections/motoring-plans.js'
 import * as c_orangery from '../collections/orangery-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
@@ -68,6 +70,8 @@ export default {
   'irrigation':c_irrigation,
   'laundry':c_laundry,
   'luggage':c_luggage,
+  'mailroom':c_mailroom,
+  'motorcab':c_motorcab,
   'motoring':c_motoring,
   'orangery':c_orangery,
   'packing':c_packing,

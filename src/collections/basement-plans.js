@@ -10,6 +10,8 @@ export const specs = {
   // Free-standing range, fired from the front. open lowers the left oven door.
   kitchenRange: {family:'market',size:[2.30,.856,1.10],state:{open:0},
     measures:{length:2.10,depth:.90,plate:.82,front:.45,oven:[.52,.36],ovens:[-.62,.62],sill:.24,travel:1.5}},
+  // Sheet-metal hood that hangs over a range on four rods. y = 0 is its lower rim, the pipe leaves at the top.
+  rangeHood: {family:'market',size:[2.50,1.62,1.325],measures:{rim:[1.24,.65],skirt:.16,neck:[.42,.22],shoulder:.72,pipe:.13,top:1.62,rods:[1.05,.46]}},
   // Stone trough on two piers with a slab and a tap behind.
   stoneSink: {family:'market',size:[1.20,1.34,.61],
     measures:{length:1.20,depth:.56,rim:.84,bowl:.17,wall:.07,spout:[0,1.09,-.06]}},
@@ -50,6 +52,14 @@ const poses = {
     box('body',[0,.41,0],[m.length,.82,m.depth])
     access(.9,2)
     result.doorAngle=a
+  },
+  rangeHood(m,state,{anchor,contact,box,access}) {
+    const [x,z]=m.rods
+    for (const i of signs) for (const j of signs) {contact('rim.'+i+'.'+j,[i*(m.rim[0]-.02),0,j*(m.rim[1]-.02)],'fixed',.02);anchor('rod.'+i+'.'+j,'mount',[i*x,m.top,j*z],'fixed',Y,Z)}
+    anchor('pipe','joint',[0,m.top,0],'fixed',Y,Z)
+    anchor('range','mount',O,'fixed',[0,-1,0],Z)
+    box('skirt',[0,.18,0],[2*m.rim[0],.36,2*m.rim[1]]);box('neck',[0,(m.shoulder+.36)/2,0],[1.4,m.shoulder-.36,.8]);box('pipe',[0,(m.shoulder+m.top)/2,0],[.3,m.top-m.shoulder,.3])
+    access(.9,2)
   },
   stoneSink(m,state,{anchor,contact,surface,box,access}) {
     for (const x of signs) for (const s of signs) contact('pier.'+x+'.'+s,[x*.44,0,s*.17],'fixed',.03)
