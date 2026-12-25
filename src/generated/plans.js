@@ -2,6 +2,7 @@
 // Three-free plan modules by collection slug, read by src/plan.js.
 import * as c_alley from '../collections/alley-plans.js'
 import * as c_antique from '../collections/antique-plans.js'
+import * as c_avenue from '../collections/avenue-plans.js'
 import * as c_bailey from '../collections/bailey-plans.js'
 import * as c_basement from '../collections/basement-plans.js'
 import * as c_boats from '../collections/boats-plans.js'
@@ -51,6 +52,7 @@ import * as c_workshop from '../collections/workshop-plans.js'
 export default {
   'alley':c_alley,
   'antique':c_antique,
+  'avenue':c_avenue,
   'bailey':c_bailey,
   'basement':c_basement,
   'boats':c_boats,
