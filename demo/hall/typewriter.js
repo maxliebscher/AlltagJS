@@ -1,4 +1,4 @@
-import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import { lightFinish } from './light.js'
 import { lettering } from '../../src/still.js'
 
@@ -66,30 +66,45 @@ export function typewriter({model,group,probe}) {
   lightFinish(ink.material,probe)
   ink.name='typed line'
   ink.userData.actor='typewriter'
+  // Use one page buffer from the very first compile. With empty geometry
+  // Three selects flat shading and links a different program at first strike.
+  const angle=.61,[,py,pz]=platen
+  const strokes=Math.max(...Array.from(keys.keys(),s=>lettering(s,.005).length))
+  const capacity=8*columns*strokes*6
+  const position=new BufferAttribute(new Float32Array(3*capacity),3).setUsage(DynamicDrawUsage)
+  const normal=new BufferAttribute(new Float32Array(3*capacity),3)
+  for (let i=0;i<capacity;i++) normal.setXYZ(i,0,Math.sin(angle),Math.cos(angle))
+  ink.geometry.setAttribute('position',position)
+  ink.geometry.setAttribute('normal',normal)
+  ink.geometry.setDrawRange(0,0)
+  ink.frustumCulled=false
   ink.visible=false
   ink.receiveShadow=true
   group.add(ink)
   let stroke
-  function redraw() {
+  function redraw(rows=lines) {
     // Letters follow the flat tangent of the paper leaving the platen.
-    const positions=[],angle=.61,[,py,pz]=platen
-    for (let j=0;j<lines.length;j++) {
-      const line=lines[lines.length-1-j]
+    let count=0
+    for (let j=0;j<rows.length;j++) {
+      const line=rows[rows.length-1-j]
       for (let i=0;i<line.length;i++) {
         const x=travel*(start-.5)+i*step
         const quads=lettering(line[i],.005,{weight:.147,map:(u,v)=>{
           const y=.202+j*.009+v
           return [x+u,y,pz+(.02096-(y-py)*Math.sin(angle))/Math.cos(angle)]
         }})
-        for (const [a,b,c,d] of quads) positions.push(...a,...b,...c,...a,...c,...d)
+        for (const [a,b,c,d] of quads) {
+          for (const p of [a,b,c,a,c,d]) position.setXYZ(count++,...p)
+        }
       }
     }
-    ink.geometry.dispose()
-    ink.geometry=new BufferGeometry()
-    ink.visible=positions.length>0
-    if (!ink.visible) return
-    ink.geometry.setAttribute('position',new Float32BufferAttribute(positions,3))
-    ink.geometry.computeVertexNormals()
+    ink.geometry.setDrawRange(0,count)
+    ink.visible=count>0
+    if (count) {
+      position.clearUpdateRanges()
+      position.addUpdateRange(0,count*3)
+      position.needsUpdate=true
+    }
   }
   function type(key) {
     const symbol=key.length===1?key.toUpperCase():key
@@ -126,6 +141,6 @@ export function typewriter({model,group,probe}) {
     if (u===1) stroke=null
     return true
   }
-  return {keys,type,tick,get text(){return lines.join('\n')},get active(){return !!stroke||queue.length>0},
+  return {keys,type,tick,proof(on){redraw(on?['H']:lines)},get text(){return lines.join('\n')},get active(){return !!stroke||queue.length>0},
     dispose(){ink.geometry.dispose();ink.material.dispose();ink.removeFromParent()}}
 }

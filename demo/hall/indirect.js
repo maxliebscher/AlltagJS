@@ -1,4 +1,4 @@
-import { BufferAttribute, DataTexture, LinearFilter } from 'three'
+import { BufferAttribute, DataTexture, DoubleSide, LinearFilter } from 'three'
 import { dimensions, parts, probeSites, propWidth } from './charts.js'
 
 export function decodeLight(bytes,part,stamp) {
@@ -14,6 +14,10 @@ export function decodeLight(bytes,part,stamp) {
     let count=0
     for (const [offset,n] of Object.values(info.ranges)) {
       if (offset!==count||!Number.isInteger(n)||n<1) throw Error('Misaligned prop lightmap')
+      count+=n
+    }
+    for (const [key,[offset,n]] of Object.entries(info.rear??{})) {
+      if (offset!==count||info.ranges[key]?.[1]!==n) throw Error('Misaligned reverse lightmap')
       count+=n
     }
     if (Math.ceil(count/width)!==height) throw Error('Incomplete prop lightmap')
@@ -32,10 +36,10 @@ export function decodeLight(bytes,part,stamp) {
 export function loadLight() {
   if (typeof HALL_LIGHT==='undefined'||!HALL_LIGHT||typeof DecompressionStream==='undefined'||
       new URLSearchParams(location.search).get('lighting')==='fallback') return
-  const {stamp,available}=HALL_LIGHT
+  const {stamp,available,revision}=HALL_LIGHT
   return Promise.all(available.map(async part=>{
     try {
-      const file=await fetch('./demo/hall/baked/'+part+'.bin?v='+stamp)
+      const file=await fetch('./demo/hall/baked/'+part+'.bin?v='+(revision?.[part]??stamp))
       if (!file.ok) throw Error(file.statusText)
       const stream=file.body.pipeThrough(new DecompressionStream('gzip'))
       const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
@@ -70,21 +74,27 @@ export function assignLight(scene,maps={}) {
     } else textures[part]=atlas(record)
   }
   const fixed=scene.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.material.transparent&&!m.name.startsWith('room/'))
-  if (textures.props&&fixed.some(m=>maps.props.ranges[m.name]?.[1]!==m.geometry.attributes.position.count)) {
+  const {ranges,rear}=maps.props??{}
+  const mismatch=m=>ranges[m.name]?.[1]!==m.geometry.attributes.position.count||
+    (rear&&Boolean(rear[m.name])!==(m.material.side===DoubleSide))
+  if (textures.props&&fixed.some(mismatch)) {
     console.warn('Prop lightmap does not match packed vertices')
     textures.props.map.dispose()
     delete textures.props
   }
   for (const mesh of fixed) {
     if (!textures.props) break
-    const {width,height,ranges}=maps.props
-    const [start,n]=ranges[mesh.name]
-    const uv=new BufferAttribute(new Float32Array(2*n),2)
-    for (let i=0;i<n;i++) {
-      const k=start+i
-      uv.setXY(i,(k%width+.5)/width,(Math.floor(k/width)+.5)/height)
+    const {width,height}=maps.props
+    function chart(attribute,[start,n]) {
+      const uv=new BufferAttribute(new Float32Array(2*n),2)
+      for (let i=0;i<n;i++) {
+        const k=start+i
+        uv.setXY(i,(k%width+.5)/width,(Math.floor(k/width)+.5)/height)
+      }
+      mesh.geometry.setAttribute(attribute,uv)
     }
-    mesh.geometry.setAttribute('bounceUv',uv)
+    chart('bounceUv',ranges[mesh.name])
+    if (rear?.[mesh.name]) chart('rearUv',rear[mesh.name])
   }
   return {
     probes,parts:[...Object.keys(textures),...(maps.probes?['probes']:[])],
@@ -92,7 +102,9 @@ export function assignLight(scene,maps={}) {
       if (mesh.userData.actor) return probes[mesh.userData.actor]
       if (!mesh.geometry.attributes.bounceUv) return
       if (mesh.name==='room/boards') return textures.floor
-      return mesh.name.startsWith('room/')?textures.shell:textures.props
+      if (mesh.name.startsWith('room/')) return textures.shell
+      if (mesh.geometry.attributes.rearUv) return {...textures.props,mode:'sheets'}
+      return rear?textures.props:{...textures.props,mode:'legacy'}
     },
     dispose(){for (const {map} of Object.values(textures)) map.dispose()}
   }
@@ -111,12 +123,18 @@ export function indirectShader(shader,light) {
       hallNormal.z*hallNormal.z*(hallNormal.z>0.0?hallProbe[4]:hallProbe[5]))`
   }
   shader.uniforms.hallMap={value:light.map}
-  const vertices=light.mode==='props'
-  const varying=vertices?'varying vec3 vBounce;\n':'varying vec2 vBounceUV;\n'
+  const vertices=light.mode!=='surface',sheets=light.mode==='sheets'
+  const varying=vertices?'varying vec3 vBounce;\n'+(sheets?'varying vec3 vRear;\n':''):'varying vec2 vBounceUV;\n'
   const sampler='uniform sampler2D hallMap;\n'
-  const assign=vertices?'vec3 b = texture2D(hallMap,bounceUv).rgb; vBounce = 3.0*b*b;':'vBounceUV = bounceUv;'
-  shader.vertexShader='attribute vec2 bounceUv;\n'+varying+(vertices?sampler:'')+
+  let assign=vertices?'vec3 b = texture2D(hallMap,bounceUv).rgb; vBounce = 3.0*b*b;':'vBounceUV = bounceUv;'
+  if (sheets) assign+=' b = texture2D(hallMap,rearUv).rgb; vRear = 3.0*b*b;'
+  shader.vertexShader='attribute vec2 bounceUv;\n'+(sheets?'attribute vec2 rearUv;\n':'')+varying+(vertices?sampler:'')+
     shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+assign)
   shader.fragmentShader=varying+(vertices?'':sampler)+shader.fragmentShader
+  if (sheets) return '(gl_FrontFacing ? vBounce : vRear)'
+  // Older returns sampled the wrong side of cloth and placed board samples
+  // inside end rails. Bound only those old dark values with aperture fill.
+  if (light.mode==='legacy') return `max(vBounce, windowFill(hallPoint,hallNormal) *
+    (gl_FrontFacing ? 0.38 : 0.68) * mix(0.35,1.0,smoothstep(0.0,0.22,hallPoint.y)))`
   return vertices?'vBounce':'3.0 * pow(texture2D(hallMap,vBounceUV).rgb,vec3(2.0))'
 }

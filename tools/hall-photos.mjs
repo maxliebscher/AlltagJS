@@ -4,16 +4,19 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { serve } from './server.mjs'
+import { installTiming, timingReport } from './hall-timing.mjs'
 import { kinds } from '../src/plan.js'
 import { views as hallViews } from '../demo/hall/camera.js'
 import { views as streetViews } from '../demo/direction.js'
-import './build.mjs'
+import { auditBuild } from './hall-irradiance.mjs'
+import { hallPieces, light } from './build.mjs'
 
 const fallback=process.argv.includes('--fallback')
 const destination='test-results/hall-photos/'+(fallback?'fallback/':'')
 const folder=new URL('../'+destination,import.meta.url)
 const report={screens:[],messages:[],errors:[],actions:{},sites:{}}
 await mkdir(folder,{recursive:true})
+if (!fallback&&light?.available.includes('props')) report.irradiance=await auditBuild(hallPieces,light.stamp)
 const server=await serve({dist:true})
 let browser
 function listen(page) {
@@ -63,15 +66,43 @@ async function visit(page,site) {
   return stats
 }
 const idle=page=>page.waitForFunction(()=>study.idle&&!study.route.moving)
+const phase=(page,label)=>page.evaluate(name=>study.profile.phase(name),label)
+
+// An uninterrupted first interaction, before any screenshots, viewport
+// changes or manually advanced poses. Return to the exact opening state.
+async function firstAction(page) {
+  const click=async label=>{
+    await phase(page,'first/'+label)
+    const p=await page.evaluate(()=>study.point('pocketWatch'))
+    await page.mouse.click(...p)
+    await idle(page)
+  }
+  await click('approach')
+  assert.equal(await page.evaluate(()=>study.route.name),'pocketWatch')
+  await click('open')
+  assert.equal(await page.evaluate(()=>study.actors.get('pocketWatch').model.state.lid),1)
+  await click('close')
+  assert.equal(await page.evaluate(()=>study.actors.get('pocketWatch').model.state.lid),0)
+  await phase(page,'first/return')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>study.route.name==='hall'&&study.idle)
+  await phase(page,'opening photos')
+}
+
 async function photoAction(page,name) {
+  await phase(page,name+'/approach')
   const before=await page.evaluate(()=>[study.times.length,study.renderer.info.programs.length])
   const centre=await page.evaluate(id=>study.point(id),name)
   await page.mouse.click(...centre)
   await page.waitForFunction(id=>study.route.name===id&&study.idle,name)
   await page.mouse.move(8,8)
+  await idle(page)
+  const arrived=await page.evaluate(()=>study.times.length)
+  await phase(page,name+'/before photo')
   await photograph(page,name+'-before')
   // Hold a contact for the shutter. Use real pointer/keyboard events and
   // advance the same controller at 120 Hz, independent of GPU latency.
+  await phase(page,name+'/action')
   await page.evaluate(()=>study.hold(true))
   const part=name==='balanceScale'?'left':undefined
   const p=await page.evaluate(([id,part])=>study.point(id,part),[name,part])
@@ -93,17 +124,21 @@ async function photoAction(page,name) {
     return {state:study.actors.get(id).model.state,text:study.work.writer.text}
   },name)
   report.actions[name]=pose
+  await phase(page,name+'/during photo')
   await photograph(page,name+'-during')
   if (name==='pocketWatch') assert.ok(pose.state.lid>.7)
   if (name==='gearPair') assert.ok(pose.state.turn>.05&&pose.state.turn<.97)
   if (name==='balanceScale') assert.ok(pose.state.tilt<.45)
   if (name==='typewriter') assert.ok(pose.text.startsWith('HAL')&&pose.state.key>.4)
+  await phase(page,name+'/settle')
   await page.evaluate(()=>study.hold(false))
   await idle(page)
-  const timing=await page.evaluate(([i,n])=>({
-    maxFrameMs:Math.max(0,...study.times.slice(i)),newPrograms:study.renderer.info.programs.length-n
-  }),before)
+  const timing=await page.evaluate(([i,n,j])=>({
+    maxFrameMs:Math.max(0,...study.times.slice(i)),newPrograms:study.renderer.info.programs.length-n,
+    approachMaxMs:Math.max(0,...study.times.slice(i,j)),motionMaxMs:Math.max(0,...study.times.slice(j))
+  }),[...before,arrived])
   Object.assign(report.actions[name],timing)
+  await phase(page,name+'/return')
   await page.keyboard.press('Escape')
   await page.waitForFunction(()=>study.route.name==='hall'&&study.idle)
 }
@@ -165,37 +200,33 @@ async function extremes(page,site) {
 
 async function benchmark(page) {
   return page.evaluate(async()=>{
-    const {renderer,route}=study,gl=renderer.getContext(),timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+    const {renderer,route}=study,gl=renderer.getContext()
     const next=()=>new Promise(resolve=>requestAnimationFrame(resolve))
-    const timings=[],queries=[],gpu=[],shadowStart=study.shadows
+    const timings=[],shadowStart=study.shadows
     const initial=study.frames
     await new Promise(resolve=>setTimeout(resolve,450))
     const idleFrames=study.frames-initial
-    let last
+    const control=[]
+    let last=await next()
+    for (let i=0;i<64;i++) {
+      const now=await next()
+      control.push(now-last)
+      last=now
+    }
     for (let i=0;i<80;i++) {
       const now=await next()
+      const frame={raf:now,start:performance.now(),interval:i?now-last:0}
       if (i>=16) timings.push(now-last)
       last=now
-      const q=timer&&i>=16?gl.createQuery():null
-      if (q) gl.beginQuery(timer.TIME_ELAPSED_EXT,q)
-      study.extreme('hall',{yaw:.15*Math.sin(i/17),pitch:.04*Math.cos(i/15)})
-      if (q) {gl.endQuery(timer.TIME_ELAPSED_EXT);queries.push(q)}
+      study.extreme('hall',{yaw:.15*Math.sin(i/17),pitch:.04*Math.cos(i/15)},frame)
     }
-    for (let i=0;queries.length&&i<60;i++) {
-      await next()
-      if (gl.getQueryParameter(queries.at(-1),gl.QUERY_RESULT_AVAILABLE)) break
-    }
-    const disjoint=timer&&gl.getParameter(timer.GPU_DISJOINT_EXT)
-    for (const q of queries) {
-      if (!disjoint&&gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)) gpu.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6)
-      gl.deleteQuery(q)
-    }
+    const gpu=(await study.profile.gpuTimes('camera')).slice(16).filter(Number.isFinite)
     const stats=a=>{
       if (!a.length) return null
       a.sort((a,b)=>a-b)
       return {n:a.length,median:a[Math.floor(a.length*.5)],p95:a[Math.floor(a.length*.95)],max:a.at(-1)}
     }
-    return {idleFrames,cameraShadowUpdates:study.shadows-shadowStart,displayIntervalMs:stats(timings),
+    return {idleFrames,cameraShadowUpdates:study.shadows-shadowStart,displayIntervalMs:stats(timings),noDrawIntervalMs:stats(control),
       gpuTimeMs:stats(gpu),actionFrameMs:stats(study.times.slice()),qualityTier:study.quality.tier,
       drawingBuffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],view:route.name}
   })
@@ -203,8 +234,10 @@ async function benchmark(page) {
 try {
   browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--disable-software-rasterizer','--force-high-performance-gpu']})
   const page=await browser.newPage({viewport:{width:1920,height:1080}})
+  await page.addInitScript(installTiming)
   listen(page)
   report.sites.hall=await visit(page,'hall')
+  await firstAction(page)
   await photograph(page,'start-1920x1080')
   await page.setViewportSize({width:1366,height:768})
   await page.waitForFunction(()=>study.camera.aspect===1366/768&&study.idle)
@@ -212,7 +245,9 @@ try {
   await page.setViewportSize({width:1920,height:1080})
   await page.waitForFunction(()=>study.camera.aspect===1920/1080&&study.idle)
   for (const name of hallViews.slice(1)) await photoAction(page,name)
+  await phase(page,'camera')
   report.performance=await benchmark(page)
+  report.timing=timingReport(await page.evaluate(()=>study.profile.finish()))
   report.collection=await collection(page)
   assert.ok(report.collection.restored)
   assert.ok(report.collection.transferBytes<14e6)
@@ -246,6 +281,7 @@ try {
   await photograph(phone,'phone-open')
   await phone.touchscreen.tap(22,Math.round(844*.45))
   await phone.waitForFunction(()=>study.route.name==='hall'&&study.idle)
+  if (report.irradiance) assert.ok(report.sites.hall.lighting.includes('props'),'The packed prop atlas did not load')
   assert.equal(report.performance.idleFrames,0)
   assert.equal(report.performance.cameraShadowUpdates,0)
   assert.ok(report.sites.hall.transferBytes<12e6,'First transfer exceeds 12 MB')
@@ -254,6 +290,10 @@ try {
   const {pictureMs,readyMs,transferBytes,lighting}=report.sites.hall
   console.log({pictureMs,readyMs,transferBytes,lighting,actions:report.actions})
   console.log(report.sites.hall.renderer,report.performance)
+  console.log('First watch opening',report.timing.phases['first/open'])
+  for (const {phase,frame,interval,waitMs,previous} of report.timing.gaps) {
+    console.log('Slow interval',{phase,frame,interval,waitMs,renderMs:previous.renderMs,gpuMs:previous.gpuMs})
+  }
 } catch (error) {
   report.failure=String(error)
   throw error

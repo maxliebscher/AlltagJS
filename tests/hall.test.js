@@ -1,6 +1,8 @@
 import test,{after} from 'node:test'
 import assert from 'node:assert/strict'
-import { PerspectiveCamera, Vector2 } from 'three'
+import { BufferGeometry, PerspectiveCamera, Vector2 } from 'three'
+import { WebGLPrograms } from 'three/src/renderers/webgl/WebGLPrograms.js'
+import { rehearse } from '../demo/hall/warm.js'
 import { tour, views } from '../demo/hall/camera.js'
 import { targets } from '../demo/hall/picking.js'
 import { workings } from '../demo/hall/actions.js'
@@ -18,6 +20,41 @@ function viewer(width=1920,height=1080) {
   const {project,pick}=targets(actors,camera,work,()=>({width,height}))
   return {camera,route,project,pick,point:(id,part)=>project(work.point(id,part))}
 }
+
+test('the loader draws real lettering, reuses the first-strike program and restores the hall',()=>{
+  const models=[...actors.values()].map(a=>a.model)
+  const ink=actors.get('typewriter').group.getObjectByName('typed line')
+  const snapshot=JSON.stringify(models.map(m=>m.state))
+  // Use the installed renderer's actual key builder, without a GPU context.
+  const programs=WebGLPrograms({getRenderTarget:()=>null,state:{buffers:{depth:{getReversed:()=>false}}},
+    shadowMap:{enabled:true}},{get:()=>null},{has:()=>false},{precision:'highp'},{},{})
+  const lights={directional:[{}],point:[{},{}],spot:[],spotLightMap:[],rectArea:[],hemi:[],
+    directionalShadowMap:[{}],spotShadowMap:[],pointShadowMap:[]}
+  const cacheKey=object=>programs.getProgramCacheKey(programs.getParameters(
+    ink.material,lights,[{}],set.scene,object,[]))
+  const key=cacheKey(ink),geometry=ink.geometry
+  const empty=new BufferGeometry()
+  assert.notEqual(cacheKey({geometry:empty}),key,'an untyped empty buffer selects a different shader')
+  empty.dispose()
+  let draws=0
+  rehearse(actors,work.writer,()=>{
+    draws++
+    assert.ok(ink.visible&&ink.geometry.drawRange.count>0)
+    assert.equal(cacheKey(ink),key)
+    assert.notEqual(JSON.stringify(models.map(m=>m.state)),snapshot)
+  })
+  assert.equal(draws,1)
+  assert.equal(ink.geometry,geometry)
+  assert.equal(ink.geometry.drawRange.count,0)
+  assert.equal(ink.visible,false)
+  assert.equal(work.writer.text,'')
+  assert.equal(work.active,false)
+  assert.equal(JSON.stringify(models.map(m=>m.state)),snapshot)
+  const fail=()=>{throw Error('lost context')}
+  assert.throws(()=>rehearse(actors,work.writer,fail),/lost context/)
+  assert.equal(ink.visible,false)
+  assert.equal(JSON.stringify(models.map(m=>m.state)),snapshot)
+})
 
 test('the first shot picks every mechanism and every approach returns to the same eye',()=>{
   const {camera,route,pick,point}=viewer()
@@ -86,6 +123,7 @@ test('typing prints actual input, depresses its key, moves the carriage and retu
   const id='typewriter',{route,point,pick,project}=viewer()
   route.focus(id,0,true)
   const {model}=actors.get(id)
+  const ink=model.group.getObjectByName('typed line'),buffer=ink.geometry.attributes.position
   assert.equal(work.writer.keys.size,41)
   const a=work.writer.keys.get('A'),start=model.state.carriage
   const p=point(id,'A')
@@ -101,7 +139,8 @@ test('typing prints actual input, depresses its key, moves the carriage and retu
   step(200)
   assert.equal(work.writer.text,'AB\nGO')
   assert.equal(model.state.key,0)
-  assert.ok(model.group.getObjectByName('typed line').geometry.attributes.position.count>20)
+  assert.equal(ink.geometry.attributes.position,buffer)
+  assert.ok(ink.geometry.drawRange.count>20&&ink.geometry.drawRange.count<=buffer.count)
   assert.ok(!work.active)
 })
 
@@ -154,4 +193,12 @@ test('loose fruit transfers onto moving pans, balances and goes back home',()=>{
   assert.ok(fruit.every(f=>f.group.position.equals(f.home)))
   assert.equal(model.state.tilt,.5)
   assert.ok(!work.active)
+})
+
+test('finder rows keep the height of their pictures',async()=>{
+  const {readFile}=await import('node:fs/promises')
+  const css=await readFile(new URL('../demo/hall.css',import.meta.url),'utf8')
+  const rule=css.match(/#matches\{([^}]*)\}/)[1]
+  // Buttons have min-height:0, so automatic rows would collapse to fit the box.
+  assert.match(rule,/grid-auto-rows:max-content/)
 })

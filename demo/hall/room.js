@@ -93,10 +93,11 @@ export function buildRoom(scene,charted=false) {
       new T.MeshStandardMaterial({color,roughness,metalness,vertexColors:true,
         ...(map?{map,bumpMap:map,bumpScale:name==='boards'?.0018:.00085}:{})})
     material.name='hall.'+name
-    if (name==='boards') material.color.setHex(0xb6a48c)
+    // Oiled boards and worktops share a yellow oak ground under the grain.
+    if (name==='boards') material.color.setHex(0xb69d75)
     if (name==='brick') material.color.setHex(0x936354)
     if (wood.has(name)) material.color.multiplyScalar(name==='joist'?.89:1.27)
-    if (['oak','ash','chestnut','stained'].includes(name)) material.color.lerp(new T.Color(0xb7a998),.33)
+    if (['oak','ash','chestnut','stained'].includes(name)) material.color.lerp(new T.Color(0xbd9f69),.46)
     materials.set(name,material)
   }
   const matrix=new T.Matrix4(),rotation=new T.Euler(0,0,0,'YXZ')

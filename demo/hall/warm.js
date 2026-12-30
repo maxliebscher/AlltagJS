@@ -12,6 +12,25 @@ export async function prime(renderer,scene,camera,root=scene) {
   await ready
 }
 
+// Submit a real shadow and colour pass in motion while #still hides the
+// canvas. No visitor commands, sounds, camera changes or RAF are involved.
+export function rehearse(actors,writer,draw) {
+  const poses={pocketWatch:{lid:.8},gearPair:{turn:.23},typewriter:{key:1},balanceScale:{tilt:.35}}
+  const saved=[]
+  try {
+    for (const [name,pose] of Object.entries(poses)) {
+      const {model}=actors.get(name)
+      saved.push([model,{...model.state}])
+      model.setState(pose)
+    }
+    writer.proof(true)
+    draw()
+  } finally {
+    writer.proof(false)
+    for (const [model,state] of saved) model.setState(state)
+  }
+}
+
 // A GL draw returns before the driver has consumed the uploads. Yield to
 // the poster while the first shadow and colour passes finish, then stop.
 export async function presented(gl) {

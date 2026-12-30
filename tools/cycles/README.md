@@ -88,11 +88,17 @@ blender --background --factory-startup --python-exit-code 1 --python bake.py -- 
 blender --background --factory-startup --python-exit-code 1 --python bake.py -- probes
 ```
 
-Each command writes one file in `output/`. The two UV maps cover the floor and the structure, including walls, roof, beams and benches. The prop atlas stores a value per packed vertex. Each of the four mechanisms and the display stand has six directional samples. Cycles contributes direct sky and indirect sky and sun. Direct sun, local lamps, reflections and the display transform stay live.
+Each command writes one file in `output/`. The two UV maps cover the floor and the structure, including walls, roof, beams and benches. Each of the four mechanisms and the display stand has six directional samples. Cycles contributes direct sky and indirect sky and sun. Direct sun, local lamps, reflections and the display transform stay live.
 
-Copy completed `.bin` files back to `test-results/hall-bake/output/` for local review. Files in `demo/hall/baked/` take precedence for publication. The build rejects a mismatched scene fingerprint. Keep the four files together with the version of the demo that produced them.
+The prop job samples inside each triangle, clear of joints where a vertex can sit inside another part. The original mesh still casts shadows and reflects light. Paper, cloth and fine fibres carry separate front and back values. The renderer picks the visible side. For an older one-sided return it estimates missing fill from the windows.
+
+Copy completed `.bin` files back to `test-results/hall-bake/output/` for local review. To replace just the prop atlas, run `node tools/bake-hall.mjs --props`. Copy `test-results/hall-bake-props/` to the render machine, run the props command there and return `output/props.bin` to that same subfolder locally. This separate return takes precedence over the full local job. Files in `demo/hall/baked/` still take precedence for publication. The build rejects a mismatched scene fingerprint.
+
+Run `node tools/hall-irradiance.mjs` to audit the active return, or append the path to an output folder. The command lists outliers and writes all placements to `test-results/hall-irradiance.json`. It integrates linear luminance over triangle area before tint and sun. For a two-sided face it uses the brighter side, and for moving objects it takes the six-direction probe mean. A difference over 1.5 stops from the median of the eight nearest fixed props merits a look. A finish is also flagged if it covers over 10% of the prop and more than 70% of its area falls below 0.005. Legitimate shadows and direct views of sky can also trigger a flag.
 
 Run `node tools/hall-photos.mjs` to rebuild and photograph the page in Chrome. Check `test-results/hall-photos/report.json` for the installed parts, picture and ready times, GPU time, action delays and transfers. Missing jobs use window light. Use `?lighting=fallback` on the built page or pass `--fallback` to the photo command to compare the same view without the maps. The latter saves a separate set in `test-results/hall-photos/fallback/`. The unbundled development page always uses the fallback.
+
+The photo command audits the packed prop map automatically when present and includes the outliers in its report. Before taking pictures the photographer approaches, opens and closes the watch at normal speed and returns to the hall. The `timing` section separates that visit from the posed photographs. It records input to draw submission, CPU work in the update and draw, shader and upload calls, shadow passes, and GPU timers where available. For intervals over 100 ms, `gaps` pairs the previous draw with the wait until the next callback and overlapping long tasks. The camera benchmark includes a no-draw control. These measurements run only in the photo command.
 
 ## Checks
 

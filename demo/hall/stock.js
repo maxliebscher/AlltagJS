@@ -28,11 +28,11 @@ export async function makeProp(row,materials,lod) {
 // Static parts are merged by finish within a depth band. This preserves the
 // public builders' vertex colours, transforms, nested instances and draw ranges.
 // The four working objects keep their original rigs and full material maps.
-export async function staticStock(materials,yieldToPage) {
+export async function staticStock(materials,yieldToPage,recordPiece) {
   const groups=new Map()
   const matrix=new Matrix4(),cell=new Matrix4(),p=new Vector3()
   let slice=performance.now()
-  for (const row of props) {
+  for (const [placement,row] of props.entries()) {
     const [kind,x,,z]=row
     if (mechanisms.includes(kind)||looseFruit(row)) continue
     const band=z>6?'bench':z< -3?'back':'aisle'
@@ -60,7 +60,7 @@ export async function staticStock(materials,yieldToPage) {
           const key=band+'/'+finish
           if (!groups.has(key)) groups.set(key,{band,finish,pieces:[],points:0,indices:0})
           const batch=groups.get(key)
-          batch.pieces.push({g,m:matrix.clone(),first,length})
+          batch.pieces.push({g,m:matrix.clone(),first,length,placement})
           batch.indices+=length
           batch.points+=g.attributes.position.count
         }
@@ -74,7 +74,8 @@ export async function staticStock(materials,yieldToPage) {
     const positions=new Float32Array(points*3),normals=new Int8Array(points*3),colors=new Uint8Array(points*3)
     const index=new Uint32Array(indices)
     let vertex=0,offset=0
-    for (const {g,m,first,length} of pieces) {
+    for (const {g,m,first,length,placement} of pieces) {
+      const start=vertex
       const {position,normal,color}=g.attributes
       const remap=new Uint32Array(position.count)
       for (let i=first;i<first+length;i++) {
@@ -89,6 +90,8 @@ export async function staticStock(materials,yieldToPage) {
         }
         index[offset++]=remap[k]-1
       }
+      // Keep attribution for the offline light audit only, outside stock.bin.
+      recordPiece?.({placement,batch:band+'/'+finish,start,count:vertex-start,first:offset-length,length})
     }
     batches.push({band,finish,position:positions.subarray(0,vertex*3),normal:normals.subarray(0,vertex*3),
       color:colors.subarray(0,vertex*3),index})

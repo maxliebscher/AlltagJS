@@ -14,9 +14,9 @@ import { staticStock } from '../demo/hall/stock.js'
 
 // A small demo asset, generated entirely from the library. One local grid
 // per batch keeps the depth steps on a key or a book much finer than 1 mm.
-export async function hallStock() {
+export async function hallStock(recordPiece) {
   const materials=createMaterials({size:0})
-  const batches=await staticStock(materials)
+  const batches=await staticStock(materials,undefined,recordPiece)
   const scene=new Scene()
   const shell=buildRoom(scene)
   furnish(scene,batches,materials,materials.get('glass'))
@@ -54,8 +54,8 @@ export async function hallStock() {
   return {bytes:gzipSync(raw,{level:6}),stamp,triangles,records,raw}
 }
 
-export async function packHall(folder) {
-  const {bytes,triangles,records,stamp}=await hallStock()
+export async function packHall(folder,recordPiece) {
+  const {bytes,triangles,records,stamp}=await hallStock(recordPiece)
   await mkdir(join(folder,'demo/hall'),{recursive:true})
   await writeFile(join(folder,'demo/hall/stock.bin'),bytes)
   console.log('Hall · '+triangles+' fixed triangles in '+records.length+' batches · '+bytes.length+' bytes')

@@ -1,8 +1,7 @@
 import * as T from 'three'
 import { indirectShader } from './indirect.js'
 
-// Linear radiance of a white diffuse surface. The same sun and white point
-// are used by the portable bake. Only this room uses the lighting override.
+// The portable bake takes this incident sun before the live colour grade.
 export const sunDirection=[-1,.397,-.213],sunColour=[1,.872,.714],sunPower=6.12
 export const exposure=1.46
 
@@ -43,24 +42,50 @@ vec3 windowFill(vec3 p, vec3 n) {
   fill += vec3(0.206, 0.145, 0.101) * bounce * (0.43 + 0.57 * nearDoor);
   return fill * (0.36 + 0.64 * smoothstep(-26.0, -4.0, p.z));
 }
+// The upper timbers see the lit boards, the far brickwork the sky through
+// the roof slots. Keep both terms off the bench and the contact shadows.
+vec3 roomBounce(vec3 p, vec3 n, vec3 light) {
+  float upper = smoothstep(2.4, 6.8, p.y);
+  float west = 1.0 - smoothstep(-8.0, 14.0, p.x);
+  float rear = 1.0 - smoothstep(-33.0, -8.0, p.z);
+  vec3 boards = vec3(0.103, 0.083, 0.057) * upper * (0.50 + 0.50 * west) * (0.60 - 0.40*n.y);
+  vec3 sky = vec3(0.023, 0.030, 0.044) * rear * (0.65 + 0.35*n.z);
+  // Slightly less overhead fill keeps the long pattern on the boards.
+  return light * vec3(0.762, 0.90, 1.155) * (1.0 - 0.095*max(n.y,0.0)) + boards + sky;
+}
+
+// A broad aperture mask for a short path integral of suspended dust.
+// The window spacing and the slope of each shaft match throughWindows.
+float sunDust(vec3 p) {
+  float reach = max(0.0, p.x + 11.02);
+  vec2 hit = p.zy + reach * vec2(-0.213, 0.397);
+  vec2 offset = vec2(abs(mod(hit.x, 5.0) - 2.5), abs(hit.y - 5.46));
+  vec2 pane = 1.0 - smoothstep(vec2(1.05, 2.95), vec2(2.45, 4.1), offset);
+  return pane.x * pane.y * exp2(-0.32*reach) * smoothstep(-18.0, -10.0, p.z);
+}
 `
 
-// A very light veil along the west bays. No transparent polygons or
-// animated noise. At a workbench the path through the air tends to zero.
 const air=/* glsl */`
-  vec3 shaft = mix(cameraPosition, hallPoint, 0.76);
-  float glassZ = shaft.z - 0.213 * (shaft.x + 11.09);
-  float beam = 1.0 - smoothstep(0.84, 2.5, abs(mod(glassZ, 5.0) - 2.5));
-  float pathLight = smoothstep(1.0, 25.0, length(vViewPosition)) *
-    (1.0 - smoothstep(-11.0, 4.0, shaft.x));
-  // A slightly steeper middle section to match the contrast of the film.
-  float mid = max(0.035, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / 0.18);
-  outgoingLight *= pow(mid, 0.155);
-  outgoingLight += vec3(0.007, 0.008, 0.009) * pathLight * (0.55 + 0.45 * beam);
+  float Y = max(0.0, dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)));
+  // Half a stop at middle grey. Roll off before the white paper and the
+  // reflection of the windows. Leave the deepest contact blacks in place.
+  float gain = 1.0 + 0.414214 * smoothstep(0.0, 0.054, Y) * (1.0 - smoothstep(0.20, 1.0, Y));
+  outgoingLight *= gain * pow(max(0.035, Y / 0.18), 0.155);
+  vec3 ray = hallPoint - cameraPosition;
+  float shaft = sunDust(cameraPosition + ray * 0.35)
+              + sunDust(cameraPosition + ray * 0.67)
+              + sunDust(cameraPosition + ray * 0.91);
+  outgoingLight += vec3(0.00068, 0.00063, 0.00053) * min(26.0, length(ray)) * shaft;
+  // Late sun on oiled boards: warmer, with a little more colour.
+  float grey = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+  outgoingLight = max(vec3(0.0), mix(vec3(grey), outgoingLight, 1.32)) * vec3(1.07, 1.0, 0.80);
 `
+
+const polish={'alltag.brass':.29,'alltag.enamel':.235,'alltag.glass':.145,'alltag.window':.115}
 
 export function lightFinish(material,bounce,focus) {
   if (!material.isMeshStandardMaterial) return
+  if (polish[material.name]) material.roughness=Math.min(material.roughness,polish[material.name])
   // Keep the room capture for specular highlights. Adding its diffuse
   // convolution as well as the aperture lighting bleaches the entire hall.
   if (bounce?.map) material.userData.bounceMap=bounce.map
@@ -70,11 +95,11 @@ export function lightFinish(material,bounce,focus) {
       'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= windowLight;')
     shader.fragmentShader=roomLight+shader.fragmentShader
       .replace('#include <lights_fragment_begin>',
-        'vec3 hallPoint = cameraPosition - vViewPosition * mat3(viewMatrix);\nfloat windowLight = throughWindows(hallPoint);\n'+light)
+        'vec3 hallPoint = cameraPosition - vViewPosition * mat3(viewMatrix);\nvec3 windowLight = vec3(1.48,1.224,0.936) * throughWindows(hallPoint);\n'+light)
       .replace('#include <lights_fragment_maps>',`
         #include <lights_fragment_maps>
         vec3 hallNormal = normal * mat3(viewMatrix);
-        iblIrradiance = PI * ${indirect};
+        iblIrradiance = PI * roomBounce(hallPoint, hallNormal, ${indirect});
       `)
       .replace('#include <opaque_fragment>',air+'\n#include <opaque_fragment>')
     focus?.install(shader)
@@ -101,12 +126,22 @@ function reflection(renderer,scene) {
     }
     mesh.material=finishes.get(mat)
   })
+  // The pane seen in the opening view is exposed for the eye. Preserve
+  // greater sky radiance in the HDR capture for brass, enamel and glass.
+  const pane=scene.getObjectByName('room/pane').material
+  const sky=pane.color.clone(),outside=scene.background
+  if (fp16) {
+    pane.color.multiplyScalar(2.35)
+    scene.background=outside.clone().multiplyScalar(1.9) // open entrance, opposite the gears
+  }
   try {probe.update(renderer,scene)} finally {
+    pane.color.copy(sky)
+    scene.background=outside
     for (const [mesh,mat] of originals) mesh.material=mat
     for (const m of finishes.values()) m.dispose()
   }
   scene.environment=target.texture
-  scene.environmentIntensity=fp16?1.03:1.28
+  scene.environmentIntensity=fp16?1.12:1.38
   return target
 }
 

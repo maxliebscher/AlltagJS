@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { hallKeys } from './keys.js'
 import { loadLight } from './hall/indirect.js'
-import { prime, presented } from './hall/warm.js'
+import { prime, presented, rehearse } from './hall/warm.js'
 import { exposure } from './hall/light.js'
 import { buildHall } from './hall/scene.js'
 import { tour } from './hall/camera.js'
@@ -59,11 +59,14 @@ export async function start(canvas,gl) {
   let raf=0,frames=0,shadows=0,previous=0,due=0,dirty=false,dead=false,frozen=false
   const times=[]
   const inspect=params.has('inspect')
+  const profile=inspect?window.traceHall?.(renderer):null
   const picking=mouseAndTouch({canvas,actors,camera,tour:route,work,request,select,sound,closeSearch:search.close,signal})
-  function draw() {
+  function draw(frame) {
     if (search.showing&&!route.moving&&set.focus.capture(renderer,scene,camera,search.table.root)) {dirty=true;shadows++}
     if (dirty) {renderer.shadowMap.needsUpdate=true;dirty=false;shadows++}
+    const finish=profile?.begin(frame,route.name)
     renderer.render(scene,camera)
+    finish?.()
     frames++
   }
   function request(geometry=false) {
@@ -76,6 +79,7 @@ export async function start(canvas,gl) {
     if (dead) return
     if (now+.65<due) {request();return}
     const elapsed=previous?now-previous:0
+    const frame=profile?{raf:now,start:performance.now(),interval:elapsed,travel:route.moving,active:work.active}:null
     const busy=route.moving||work.active
     if (previous&&busy) quality.sample(elapsed)
     previous=now
@@ -89,7 +93,7 @@ export async function start(canvas,gl) {
       work.tick(Math.min(.05,elapsed*.001))
       dirty=true
     }
-    draw()
+    draw(frame)
     if (inspect&&elapsed>0&&busy) {
       times.push(elapsed)
       if (times.length>1800) times.shift()
@@ -183,8 +187,11 @@ export async function start(canvas,gl) {
   performance.mark('hall-reflection')
   await prime(renderer,scene,camera)
   performance.mark('hall-programs')
+  rehearse(actors,work.writer,()=>{dirty=true;draw()})
+  performance.mark('hall-motion-pass')
   dirty=true
   draw()
+  performance.mark('hall-opening-pass')
   await presented(gl)
   if (dead||gl.isContextLost()) return
   sync()
@@ -193,7 +200,7 @@ export async function start(canvas,gl) {
   performance.mark('hall-ready')
   canvas.dataset.ready='true'
   if (inspect) window.study={
-    renderer,scene,camera,route,actors,work,times,quality,select,table:search.table,lighting:set.bounce.parts,
+    renderer,scene,camera,route,actors,work,times,profile,quality,select,table:search.table,lighting:set.bounce.parts,
     get frames(){return frames},get shadows(){return shadows},get idle(){return !raf&&!route.moving&&!work.active},
     hold(on) {frozen=on;if (!on&&work.active) request()},
     advance(steps) {
@@ -203,12 +210,12 @@ export async function start(canvas,gl) {
       draw()
     },
     point:(kind,part)=>picking.project(work.point(kind,part)).toArray(),
-    extreme(kind,change) {
+    extreme(kind,change,frame) {
       if (route.name!=='hall') route.focus('hall',0,true)
       if (kind!=='hall') route.focus(kind,0,true)
       route.resize(camera.aspect)
       route.move(change)
-      sync();draw()
+      sync();draw(frame)
     }
   }
 }

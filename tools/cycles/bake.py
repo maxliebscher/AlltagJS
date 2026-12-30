@@ -19,6 +19,7 @@ def encode(part, meta, rgb):
     header = dict(version=1, stamp=meta["stamp"], part=part, size=shape)
     if part == "props":
         header["ranges"] = meta["ranges"]
+        header["rear"] = meta["rear"]
     elif part == "probes":
         header["sites"] = meta["sites"]
         header["size"] = [6, len(meta["sites"])]
@@ -59,24 +60,98 @@ def vertex_atlas(values, index, vertices, width, height):
     return result.reshape(height, width, 3)
 
 
-def receiver(bpy, obj, part, width, height):
-    """Return a reader for a float image or the fixed props' corner colours."""
-    mesh = obj.data
+def sample_faces(points, faces, ranges, rear):
+    """Build little inward-set receivers. The original mesh remains the occluder.
+
+    A corner can be inside an adjoining piece (all four corners of each
+    trolley plank sit inside end rails). Sample at barycentrics .8/.1/.1
+    instead, preserving each face's winding and each packed vertex address.
+    """
+    lookup = np.full(len(points), -1, dtype=np.int32)
+    count = len(points)
+    for name, (dst, size) in rear.items():
+        first, n = ranges[name]
+        if n != size or dst != count:
+            raise ValueError(f"{name}: misaligned reverse chart")
+        lookup[first:first+n] = np.arange(dst, dst+n, dtype=np.int32)
+        count += n
+    reverse = faces[lookup[faces[:, 0]] >= 0, ::-1]
+    indices = np.concatenate((faces, lookup[reverse]))
+    if np.any(indices < 0):
+        raise ValueError("A face spans two hall batches")
+    tri = points[np.concatenate((faces, reverse))]
+    normal = np.cross(tri[:, 1]-tri[:, 0], tri[:, 2]-tri[:, 0])
+    length = np.linalg.norm(normal, axis=1)
+    if np.any(length == 0):
+        raise ValueError("Degenerate prop receiver")
+    normal /= length[:, None]
+    # Lift 0.1 mm into the sampled hemisphere to clear the original surface.
+    centre = tri.mean(axis=1)
+    tri += (centre[:, None] - tri) * .30
+    tri += normal[:, None] * .0001
+    return tri.reshape(-1, 3), indices.ravel(), count
+
+
+def prop_receiver(bpy, scene, obj, meta):
+    if "rear" not in meta:
+        raise ValueError("Re-export the props job with tools/bake-hall.mjs --props")
+    src = obj.data
+    points = np.empty(3 * len(src.vertices), dtype=np.float32)
+    src.vertices.foreach_get("co", points)
+    faces = np.empty(len(src.loops), dtype=np.int32)
+    src.loops.foreach_get("vertex_index", faces)
+    points, faces = points.reshape(-1, 3), faces.reshape(-1, 3)
+    # A reverse copy can own distinct vertices even though the archive
+    # stores one blocker. Recover those addresses, excluding zero-area tips.
+    if meta["omitted"]:
+        extra = np.asarray(meta["omitted"], dtype=np.int32)
+        a, b, c = points[extra].transpose(1, 0, 2)
+        valid = np.linalg.norm(np.cross(b-a, c-a), axis=1) > 1e-13
+        faces = np.concatenate((faces, extra[valid]))
+    corners, dest, count = sample_faces(points, faces, meta["ranges"], meta["rear"])
+    # Disconnected triangles prohibit smoothing across corners. They collect
+    # incident light only. They must neither cast shadows nor reflect light.
+    mesh = bpy.data.meshes.new("Prop samples")
+    mesh.vertices.add(len(dest))
+    mesh.loops.add(len(dest))
+    mesh.polygons.add(len(dest)//3)
+    mesh.vertices.foreach_set("co", corners.ravel())
+    mesh.loops.foreach_set("vertex_index", np.arange(len(dest), dtype=np.int32))
+    mesh.polygons.foreach_set("loop_start", np.arange(0, len(dest), 3, dtype=np.int32))
+    mesh.update(calc_edges=True)
+    mesh.materials.append(diffuse(bpy, "samples"))
+    receiver = bpy.data.objects.new("Prop samples", mesh)
+    scene.collection.objects.link(receiver)
+    receiver.matrix_world = obj.matrix_world.copy()
+    receiver.visible_shadow = False
+    receiver.visible_diffuse = False
+    receiver.visible_glossy = False
+    receiver.visible_transmission = False
+    receiver.visible_volume_scatter = False
+    obj.select_set(False)
+    receiver.select_set(True)
+    bpy.context.view_layer.objects.active = receiver
+    colours = mesh.color_attributes
+    attr = colours.new(name="Bounce", type="FLOAT_COLOR", domain="CORNER")
+    colours.active_color_index = colours.find(attr.name)
+    if colours.active_color.name != "Bounce":
+        raise RuntimeError("Could not activate bounce layer")
+    # Fetch the actual loop order rather than assuming it survived mesh.update.
+    order = np.empty(len(mesh.loops), dtype=np.int32)
+    mesh.loops.foreach_get("vertex_index", order)
+    index = dest[order]
+
+    def read():
+        pixels = np.empty(4 * len(index), dtype=np.float32)
+        mesh.color_attributes["Bounce"].data.foreach_get("color", pixels)
+        return vertex_atlas(pixels.reshape(-1, 4), index, count, *meta["sizes"]["props"])
+    return read, "VERTEX_COLORS"
+
+
+def receiver(bpy, scene, obj, part, meta):
     if part == "props":
-        colours = mesh.color_attributes
-        attr = colours.new(name="Bounce", type="FLOAT_COLOR", domain="CORNER")
-        colours.active_color_index = colours.find(attr.name)
-        if colours.active_color.name != "Bounce":
-            raise RuntimeError("Could not activate bounce layer")
-        index = np.empty(len(mesh.loops), dtype=np.int32)
-        mesh.loops.foreach_get("vertex_index", index)
-
-        def read():
-            pixels = np.empty(4 * len(index), dtype=np.float32)
-            mesh.color_attributes["Bounce"].data.foreach_get("color", pixels)
-            return vertex_atlas(pixels.reshape(-1, 4), index, len(mesh.vertices), width, height)
-        return read, "VERTEX_COLORS"
-
+        return prop_receiver(bpy, scene, obj, meta)
+    width, height = meta["sizes"][part]
     image = bpy.data.images.new("Bounce", width=width, height=height, alpha=True, float_buffer=True)
     image.colorspace_settings.name = "Non-Color"
     nodes = obj.active_material.node_tree.nodes
@@ -97,7 +172,7 @@ def diffuse(bpy, name):
     tree = material.node_tree
     tree.nodes.clear()
     matte = tree.nodes.new("ShaderNodeBsdfDiffuse")
-    if name != "probes":
+    if name not in ("probes", "samples"):
         tint = tree.nodes.new("ShaderNodeAttribute")
         tint.attribute_name = "pigment"
         tree.links.new(tint.outputs["Vector"], matte.inputs["Color"])
@@ -165,7 +240,7 @@ def run(part, samples):
     target = bpy.context.view_layer.objects.active
     if target is None or target.name != part:
         raise RuntimeError(f"No receiver for {part}")
-    read, mode = receiver(bpy, target, part, *meta["sizes"][part])
+    read, mode = receiver(bpy, scene, target, part, meta)
     scene.render.bake.target = mode
     scene.render.bake.use_clear = True
     scene.render.bake.margin = 1

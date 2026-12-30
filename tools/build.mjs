@@ -10,8 +10,11 @@ const out=resolve(root,'dist')
 if (dirname(out)!==root) throw Error('Unexpected build directory')
 await rm(out,{force:true,recursive:true})
 await mkdir(resolve(out,'demo/chunks'),{recursive:true})
-const stamp=await packHall(out)
-const light=await publishLight(root,out,stamp)
+// Keep the build's placement addresses available to the photo audit in
+// this process. No placement table or diagnostics are published to Pages.
+export const hallPieces=[]
+const stamp=await packHall(out,piece=>hallPieces.push(piece))
+export const light=await publishLight(root,out,stamp)
 // The CLI can inherit the terminal even on Windows hosts that do not
 // support anonymous service pipes. Its Windows entry is a Node launcher.
 const cli=fileURLToPath(import.meta.resolve('esbuild/bin/esbuild'))
