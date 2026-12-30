@@ -8,6 +8,8 @@ import { harnessOf, ringAt } from '../src/collections/carting-plans.js'
 
 // Collections whose surfaces are written through the shared skin Writer.
 const collections={
+  festival:['street',['poleLantern','paperLantern','lanternString','pennantGarland','festivalFlag','festivalCart','festivalTub']],
+  riverside:['street',['eelTrap','fykeNet','fishTrapStack','fishBasket','fishCrate','dryingNet','heapedNet','corkFloat','glassFloat','stockAnchor','grapnel','oarRack','washingPlank']],
   pottery:['market',['dryingBench','storageUrn','clayJug','turningBoard','wickerTray','potterTools']],
   excavation:['garden',['digBucket','trowel','dustBrush','findsTray','surveyStake','levelStaff','photoScale']],
   quay:['street',['appleBasket','apple','quayBollard','hempCoil','belayedLine']],
@@ -46,7 +48,10 @@ const collections={
   orangery:['garden',['treeTub','rainBarrel']],
   travel:['street',['openCab','closedCab','suitcase','hatBox','gladstoneBag','coinAutomat','personScale','coatStand']],
 }
-const controls={marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
+const controls={fishBasket:['lid'],washingPlank:['bail'],
+  poleLantern:['light'],paperLantern:['light'],lanternString:['light'],
+  pennantGarland:['wind'],festivalFlag:['wind'],festivalCart:['roll','turn','lift'],
+  marquetryCupboard:['open'],drawerCabinet:['open'],casketStand:['lid'],marbleCommode:['open'],
   travellingCoach:['roll','turn','open'],berlinCoach:['roll','turn','open'],postChaise:['roll','turn','open'],travellingGig:['roll','hitched'],
   turningBoard:['turn'],digBucket:['fill','bail','finds'],findsTray:['fill','finds'],appleBasket:['fill','bail'],
   handBellows:['open'],ridgeTent:['open'],kettleTripod:['raise'],ladderWagon:['roll','load','turn'],balanceScale:['tilt'],displayCase:['lid'],gearPair:['turn'],

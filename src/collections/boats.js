@@ -1,4 +1,5 @@
 import { signs } from '../geometry.js'
+import { pairSweep, boatHook } from '../boat-tools.js'
 import { mix, path, limit } from '../skin.js'
 import { crafted, beam, pole, turned, cord, tone, oak, pine, iron } from '../craft.js'
 
@@ -46,16 +47,8 @@ const emitters={
   },
   oarPair(w,b,m) {
     for (const x of signs) beam(w,'billet.'+x,[x*.95,.035,-.26],[x*.95,.035,.26],[.07,.07],{side:[1,0,0],color:tone(w,x+3,oak),key:x+3})
-    for (const z of signs) {
-      const y=.105,c=tone(w,z+6,pine)
-      pole(w,'loom.'+z,[-1.80,y,z*.12],[1.10,y-.002,z*.12],[.026,.024],{color:c,bow:.001,key:z+6,n:w.detail(14,10,6)})
-      const n=w.detail(14,8,5)
-      for (const f of signs) w.skin('blade.'+z+'.'+f,'wood',c,w.detail(6,4,2),n,(u,v)=>{const x=mix(1.02,1.82,v),h=mix(.024,.078,limit(v*2.4))*(v>.94?1-.25*(v-.94)/.06:1);return [x,y+f*mix(.024,.007,limit(v*2.4))*(1-(2*u-1)**2*.6),z*.12+(2*u-1)*h,x/.3,u,.98]},{reverse:f>0,wear:.3})
-      turned(w,'leather.'+z,'cloth',0x5a3a26,[[.0275,-.11],[.031,-.10],[.031,.10],[.0275,.11]],{at:[-.62,y,z*.12],axis:'x',n:w.detail(14,10,6)})
-    }
-    pole(w,'hook.pole',[-1.45,.092,0],[1.45,.092,0],[.017,.015],{color:tone(w,14,oak),bow:.002,key:14})
-    w.sweep('hook','steel',iron,[[1.42,.092,0],[1.56,.092,0],[1.60,.092,.030],[1.57,.092,.055],[1.53,.092,.050]],.007,{n:w.detail(8,6,4)})
-    b.rod('hook.tip','steel',[1.54,.092,0],[1.64,.092,0],.006,{color:iron})
+    for (const z of signs) pairSweep(w,z)
+    boatHook(w,b)
   },
 }
 const min1=v=>Math.min(1,v)

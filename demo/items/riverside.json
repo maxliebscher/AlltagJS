@@ -1,0 +1,119 @@
+{
+  "eelTrap": {
+    "name": "Willow eel trap",
+    "use": "A woven funnel leads into a metre-long pot. A cord holds the wooden stopper at the narrow end.",
+    "view": [
+      -0.91,
+      0.37,
+      1
+    ]
+  },
+  "fykeNet": {
+    "name": "Hooped fyke net",
+    "use": "Five hoops and two spreaders hold the net open. Two inner funnels lead to a bag gathered under a drawcord.",
+    "view": [
+      -0.93,
+      0.36,
+      1
+    ]
+  },
+  "fishTrapStack": {
+    "name": "Stack of eel traps",
+    "use": "Two lashings hold three willow pots together at the bearing hoops. Each mouth has a separate anchor.",
+    "view": [
+      -1.27,
+      0.44,
+      1
+    ]
+  },
+  "fishBasket": {
+    "name": "Fishing creel",
+    "use": "Lift the leather tab to open the hinged wicker lid. A bound slot takes the catch while the lid is closed.",
+    "view": [
+      0.6,
+      0.64,
+      1
+    ]
+  },
+  "fishCrate": {
+    "name": "Crate of river perch",
+    "use": "Three perch lie on damp straw. Gaps between the boards let water drain from the wooden crate.",
+    "view": [
+      0.39,
+      1.55,
+      1
+    ]
+  },
+  "dryingNet": {
+    "name": "Net on a drying rack",
+    "use": "A linen net hangs in three bays between braced posts. Cork discs lift the headrope and lead sleeves weight the foot.",
+    "view": [
+      0.5,
+      0.28,
+      1
+    ]
+  },
+  "heapedNet": {
+    "name": "Gathered fishing net",
+    "use": "The same three metres of net lie in loose folds, with the corks to one side and the weights to the other.",
+    "view": [
+      0.6,
+      0.64,
+      1
+    ]
+  },
+  "corkFloat": {
+    "name": "Cork net float",
+    "use": "A disc cut from cork bark, bored through the centre for the headrope.",
+    "view": [
+      1,
+      0.14,
+      0.19
+    ]
+  },
+  "glassFloat": {
+    "name": "Glass net float",
+    "use": "A knotted cover holds a green glass ball. The spliced eye above the glass takes a line.",
+    "view": [
+      0.74,
+      0.35,
+      1
+    ]
+  },
+  "stockAnchor": {
+    "name": "Small stock anchor",
+    "use": "An oak stock lies across the forged shank. The anchor rests on the stock and the tip of one palm.",
+    "view": [
+      -0.5,
+      0.82,
+      1
+    ]
+  },
+  "grapnel": {
+    "name": "Four-pronged grapnel",
+    "use": "The ring takes a line. Two of the four curved iron prongs bear on the ground.",
+    "view": [
+      0.65,
+      0.53,
+      1
+    ]
+  },
+  "oarRack": {
+    "name": "Oar rack",
+    "use": "Two sweeps, a boat hook and a four-metre punt pole lean against the pegged rail with their heels on a raised sill.",
+    "view": [
+      0.42,
+      0.25,
+      1
+    ]
+  },
+  "washingPlank": {
+    "name": "Washing plank and bucket",
+    "use": "Two cleats pitch the board towards the water. Use the edge anchor at the landing and raise the bail of the oak bucket.",
+    "view": [
+      -0.75,
+      0.71,
+      1
+    ]
+  }
+}

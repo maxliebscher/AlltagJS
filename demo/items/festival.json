@@ -1,0 +1,65 @@
+{
+  "poleLantern": {
+    "name": "Processional lantern",
+    "use": "Two leather grips carry a staff with a vented brass lantern. The flame position follows the candle behind the panes.",
+    "view": [
+      0.46,
+      0.17,
+      1
+    ]
+  },
+  "paperLantern": {
+    "name": "Paper lantern on a stick",
+    "use": "A wire handle hangs from the curved tip of the stick. Two bentwood rims hold the pleated paper around a candle.",
+    "view": [
+      0.37,
+      0.19,
+      1
+    ]
+  },
+  "lanternString": {
+    "name": "String of paper lanterns",
+    "use": "Seven paper lanterns hang on a line between two braced posts. The cord changes slope at each suspension ring.",
+    "view": [
+      0.28,
+      0.13,
+      1
+    ]
+  },
+  "pennantGarland": {
+    "name": "Pennant garland",
+    "use": "Thirteen cloth pennants hang from sewn sleeves on a rope. Wind lifts the points in different amounts.",
+    "view": [
+      0.38,
+      0.16,
+      1
+    ]
+  },
+  "festivalFlag": {
+    "name": "Festival banner",
+    "use": "Six loops hold a forked banner on a crossbar. Wind lifts the folded cloth and its two tails.",
+    "view": [
+      0.43,
+      0.13,
+      1
+    ]
+  },
+  "festivalCart": {
+    "name": "Festival cart",
+    "use": "Four spoked wheels carry a canopied bed with garlands of cut leaves. The drawbar lifts and turns with the front axle.",
+    "view": [
+      1,
+      0.39,
+      0.61
+    ]
+  },
+  "festivalTub": {
+    "name": "Tub of cut boughs",
+    "use": "Tied boughs stand in a coopered tub with a ribbon and a pleated rosette. Two iron rings take carrying poles.",
+    "view": [
+      0.48,
+      0.33,
+      1
+    ]
+  }
+}
