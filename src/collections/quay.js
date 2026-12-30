@@ -143,7 +143,7 @@ function hawser(b,belayed) {
   b.base='hemp'
   // The slack run seats on the quay after the descending strand loses tension.
   const line=lay(seed,lod,belayed).map(([x,y,z])=>[x,Math.max(cordRadius,y),z])
-  tube(b,'three.lay',0xa17f53,line,cordRadius,{twist:.105,n:b.detail(21,15,9),
+  tube(b,'three.lay',belayed?0xa17f53:[0x987548,0xb19261,0x8c704e][seed%3],line,cordRadius,{twist:.105,n:b.detail(21,15,9),
     light:(t,u,s,p)=>.92+.072*Math.sin(18*s)+.045*Math.cos(39*s)-.16*limit((.011-p.y)*73)})
   for(const e of [0,1]){
     const first=e?line.at(-1):line[0],next=e?line.at(-2):line[1]

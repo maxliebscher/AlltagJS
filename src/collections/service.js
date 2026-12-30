@@ -304,7 +304,11 @@ const emitters={
   },
   teaService(w,b,m) {
     const china=0xf1ecde,line=tone(w,1,[0x2f4670,0x8a3a3a,0x3c5c48]),gold=0xc7a24e,n=w.detail(48,26,14),fine=k=>w.detail(k,Math.ceil(k*.55),Math.ceil(k*.3))
-    const at=(p,draw)=>placed(w,p,[0,0,0],draw)
+    if (m.tray) {
+      loft(w,'tray','wood',tone(w,12,[0x704327,0x563925]),[[0,.208,.193,.033],[.005,.217,.199,.04],[.028,.217,.199,.04],[.029,.212,.194,.039],[.008,.208,.19,.035]])
+      for (const s of signs) wire(w,'ear.'+s,'brass',gold,[[s*.213,.017,-.064],[s*.246,.036,-.055],[s*.253,.04,0],[s*.246,.036,.055],[s*.213,.017,.064]],.005,polished)
+    }
+    const at=([x,y,z],draw)=>placed(w,[x,y+(m.tray?.008:0),z],[0,0,0],draw)
     const bands=(id,list)=>{for (const [i,[r,y,t,g]] of list.entries()) ring(w,id+'.line.'+i,g?'brass':'paint',g?gold:line,[0,y,0],r,t,{n,sides:4,...quiet})}
     const wreath=(id,r,y,count)=>{if (w.lod==='far') return;for (let i=0;i<count;i++) for (const q of w.lod==='near'?[-1,1]:[1]) {const a=(i+.25*q)/count*TAU;placed(w,[(r)*sin(a),y+.0022*q,r*cos(a)],[0,a,q*.7],()=>pad(w,id+'.leaf.'+i+'.'+q,'paint',line,[0,0,0],[.0040,.0016,.0007],{edge:1,n:w.detail(7,5,4),...quiet}))}}
     at(m.pot,()=>{

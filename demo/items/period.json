@@ -1,0 +1,137 @@
+{
+  "umbrellaStand": {
+    "name": "Umbrella stand",
+    "use": "Eight scrolled ribs surround a removable drip tray.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "spittoon": {
+    "name": "Enamel spittoon",
+    "use": "A flared funnel returns into a low chamber with a blue rim.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "stationBell": {
+    "name": "Station handbell",
+    "use": "Swing the clapper inside the cast bronze bell.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "mailBag": {
+    "name": "Mail bag",
+    "use": "A lead seal and docket hang below the gathered mouth.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "awningCrank": {
+    "name": "Awning crank",
+    "use": "Lean the hooked rod against a shop front on its rounded heel.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "displayRiser": {
+    "name": "Shop display riser",
+    "use": "A turned pedestal raises goods above the counter.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "flowerBasket": {
+    "name": "Flower seller’s basket",
+    "use": "Cut flowers under a bound willow bow.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "picnicBasket": {
+    "name": "Picnic basket",
+    "use": "Lift the strapped lid on two rear hinges.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "croquetSet": {
+    "name": "Croquet set",
+    "use": "A portable rack carries four mallets above matching balls.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "hoopToy": {
+    "name": "Rolling hoop",
+    "use": "A forked stick lies inside the bound wooden hoop.",
+    "view": [
+      0.46,
+      1.5,
+      0.86
+    ]
+  },
+  "saddleRack": {
+    "name": "Saddle on a rack",
+    "use": "A trestle supports the blanket and saddle with both irons hanging free.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "strigilSet": {
+    "name": "Strigils on a ring",
+    "use": "Three hollow scrapers fan out from a common ring.",
+    "view": [
+      0.46,
+      1.5,
+      0.86
+    ]
+  },
+  "oilFlask": {
+    "name": "Bath oil flask",
+    "use": "A stoppered bronze vessel with a small ear handle.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "bronzeBasin": {
+    "name": "Bronze bath basin",
+    "use": "Two raised handles flank a shallow bowl on a foot ring.",
+    "view": [
+      0.46,
+      0.48,
+      0.86
+    ]
+  },
+  "bathSandals": {
+    "name": "Wooden bath sandals",
+    "use": "Paired raised soles with leather straps keep feet off hot paving.",
+    "view": [
+      0.46,
+      1.5,
+      0.86
+    ]
+  }
+}

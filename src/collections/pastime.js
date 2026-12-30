@@ -281,14 +281,15 @@ const emitters={
     }
   },
   foldedNewspaper(w,b,m) {
-    // Half broadsheet folded once more, the fold towards the reader.
-    const X=.150,Z=.110,c=[0xe3d9c1,0xddd2b8],lay=w.detail(14,8,4)
-    for (let i=0;i<m.layers;i++) {
-      const y=.0011+i*.0027,q=.0014*(rnd(w.seed,i)-.5)
-      band(w,'fold.'+i,'paper',c[i%2],[[-Z+.002+i*.0012,y-.0004],...path(lay,t=>[mix(-Z*.9,Z-.004,t),y+.0006*sin(PI*t)]).slice(0,-1),[Z-.0045,y],...arc(Z-.0045,y+.0010,.0010,-PI/2,PI/2,w.detail(5,3,2)).slice(1),...path(lay,t=>[mix(Z-.006,-Z+.003+i*.0009,t),y+.0021+.0005*sin(PI*t)]).slice(1)],.0011,[-X+q,X-.001+q],{warp:([z,y,x],s)=>[x+.0006*sin(s*7+i),Math.max(0,y),z],reverse:true,...quiet,light:(s,q,e)=>e?.97:.82})
+    // Lower copies show the folded edges. Only the exposed copy needs type.
+    for (let j=1;j<m.copies;j++) {
+      const o=.004*(rnd(w.seed,70+j)-.5)
+      placed(w,[o,(j-1)*.012,0],[0,o*9,0],()=>{
+        const layers=w.detail(4,2,1),p=.012/layers
+        for (let i=0;i<layers;i++) slab(w,'copy.'+j+'.'+i,'paper',tone(w,j+i,[0xd8ceb4,0xe3dbc9]),[.149,.108],[i*p,(i+1)*p],{r:.003,ease:.0006})
+      })
     }
-    const top=.0011+3*.0027+.0021+.0006+.0003,lift=z=>top+.0005*sin(PI*limit((Z-.006-z)/(2*Z)))
-    newsprint(w,'front',[2*X-.004,2*Z-.010],(x,y)=>[-X+.002+x,lift(-Z+.005+y),-Z+.005+y],1,true)
+    placed(w,[0,(m.copies-1)*.012,0],[0,0,0],()=>drawPaper(w,m))
   },
   openNewspaper(w,b,m) {
     const [A,B]=m.sheet,f=(x,z)=>.0025+.010*smooth(.03,.17,abs(x))*(1-smooth(.20,.36,abs(x)))+.014*smooth(.26,.375,abs(x))*(.4+.6*abs(sin(z*5+x*3+1)))+.013*exp(-abs(x)/.012)+.004*noise(x*1.1+.5,z+.5,6,5,w.seed)+.004
@@ -473,4 +474,15 @@ const emitters={
 }
 export function emit(b,plan) {
   emitters[plan.kind](dressed(b),b,plan.measures)
+}
+
+function drawPaper(w,m) {
+  // Half broadsheet folded once more, the fold towards the reader.
+  const X=.150,Z=.110,c=[0xe3d9c1,0xddd2b8],lay=w.detail(14,8,4)
+  for (let i=0;i<m.layers;i++) {
+    const y=.0011+i*.0027,q=.0014*(rnd(w.seed,i)-.5)
+    band(w,'fold.'+i,'paper',c[i%2],[[-Z+.002+i*.0012,y-.0004],...path(lay,t=>[mix(-Z*.9,Z-.004,t),y+.0006*sin(PI*t)]).slice(0,-1),[Z-.0045,y],...arc(Z-.0045,y+.0010,.0010,-PI/2,PI/2,w.detail(5,3,2)).slice(1),...path(lay,t=>[mix(Z-.006,-Z+.003+i*.0009,t),y+.0021+.0005*sin(PI*t)]).slice(1)],.0011,[-X+q,X-.001+q],{warp:([z,y,x],s)=>[x+.0006*sin(s*7+i),Math.max(0,y),z],reverse:true,...quiet,light:(s,q,e)=>e?.97:.82})
+  }
+  const top=.0011+3*.0027+.0021+.0006+.0003,lift=z=>top+.0005*sin(PI*limit((Z-.006-z)/(2*Z)))
+  newsprint(w,'front',[2*X-.004,2*Z-.010],(x,y)=>[-X+.002+x,lift(-Z+.005+y),-Z+.005+y],1,true)
 }

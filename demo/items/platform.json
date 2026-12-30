@@ -28,7 +28,7 @@
   },
   "travelTrunk": {
     "name": "Travelling trunk",
-    "use": "A domed trunk with oak slats, brass corners and a leather handle at each end.",
+    "use": "A domed trunk with three ash slats, brass hinges and three travel labels.",
     "view": [
       0.5,
       0.4,

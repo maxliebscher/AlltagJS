@@ -57,6 +57,10 @@ const emitters={
       wheel(w,'wheel.'+s,[s*.50,ay,az],m.radius,{width:.05,spokes:10,hub:.09,key:s+3})
       beam(w,'side.'+s,[s*.31,.60,-1.13],[s*.31,.615,.70],[.055,.080],{side:[1,0,0],color:tone(w,s+7,oak),key:s+7})
       pole(w,'handle.'+s,[s*.31,.61,.62],[s*.29,.85,1.31],[.026,.019],{color:tone(w,s+9,oak),key:s+9})
+      if (!b.far) cord(w,'grip.'+s,path(w.detail(112,60,24),t=>{
+        const a=t*TAU*10
+        return [s*(.294-.003*t)+.020*cos(a),.799+.043*t+.019*sin(a),1.164+.124*t-.0066*sin(a)]
+      }),.006)
       beam(w,'prop.'+s,[s*.30,0,.62],[s*.31,.60,.52],[.045,.045],{side:[1,0,0],color:tone(w,s+11,oak),key:s+11})
       beam(w,'bolster.'+s,[s*.31,ay-.03,az],[s*.31,.58,az],[.07,.09],{side:[0,0,1],color:tone(w,s+13,oak),key:s+13})
       for (let i=0;i<4;i++) beam(w,'stake.'+s+'.'+i,[s*.355,.60,-1.02+i*.50],[s*.385,.95,-1.02+i*.50],[.030,.022],{side:[0,0,1],color:tone(w,i+s*4+20,oak),key:i+s*4+20})

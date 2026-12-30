@@ -1,7 +1,7 @@
 {
   "woodenBarrow": {
     "name": "Plank wheelbarrow",
-    "use": "A board-sided barrow with a spoked, iron-tyred wheel. Lift tilts it about the axle, roll turns the wheel.",
+    "use": "Lift the grips or roll the wheel. Load up to nine short planks in the sloped tray.",
     "view": [
       0.6,
       0.5,

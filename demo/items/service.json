@@ -91,7 +91,7 @@
   },
   "teaService": {
     "name": "Tea service",
-    "use": "Pot, milk jug, sugar bowl and two cups on saucers. The lid is set down behind the jug.",
+    "use": "Pot, jug, sugar and two cups. Set tray to 1 for a wooden tray with brass handles.",
     "view": [
       0.45,
       0.45,

@@ -34,6 +34,7 @@ export default {
   'orangery':()=>import('../collections/orangery.js'),
   'packing':()=>import('../collections/packing.js'),
   'pastime':()=>import('../collections/pastime.js'),
+  'period':()=>import('../collections/period.js'),
   'platform':()=>import('../collections/platform.js'),
   'pottery':()=>import('../collections/pottery.js'),
   'potting':()=>import('../collections/potting.js'),

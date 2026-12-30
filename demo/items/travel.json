@@ -11,7 +11,7 @@
   },
   "suitcase": {
     "name": "Leather suitcase",
-    "use": "A strapped case with stitched corners, brass locks and the labels of past journeys.",
+    "use": "A strapped leather case with brass locks. Set cane to 1 for woven panels.",
     "view": [0.45, 0.35, 0.82]
   },
   "hatBox": {

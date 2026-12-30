@@ -28,7 +28,7 @@
   },
   "foldedNewspaper": {
     "name": "Folded newspaper",
-    "use": "A broadsheet folded twice with the front page upwards.",
+    "use": "A twice-folded broadsheet with the front page up. Stack one to twelve copies.",
     "view": [
       0.2,
       0.75,

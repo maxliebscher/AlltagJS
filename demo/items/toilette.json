@@ -91,7 +91,7 @@
   },
   "foldedTowels": {
     "name": "Folded towels",
-    "use": "Three towels with woven stripes, stacked for a rail, a shelf or a washstand.",
+    "use": "One to six folded towels with woven stripes and slightly offset corners.",
     "view": [
       0.35,
       0.3,
