@@ -30,7 +30,7 @@ const poses = {
   drawerCabinet:{open:.23}, violinCase:{lid:.77}, ashBin:{lid:.15},
   dungFork:{stand:1}, hayRake:{stand:1}, tineHarrow:{stand:1}, awningCrank:{lean:1}
 }
-const measures = {
+export const measures = {
   ladderWagon:{bar:2.45}, suitcase:{cane:1}, teaService:{tray:1},
   foldedTowels:{towels:4}, foldedNewspaper:{copies:3}, washLine:{span:4.7}, newsKiosk:{words:0}
 }

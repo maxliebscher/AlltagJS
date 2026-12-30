@@ -166,12 +166,21 @@ export function courtyard(scene,bank,patterns,seed) {
   construction(b)
   const rafters=builder(seed)
   roof(rafters,0,3.55,wall,14,seed)
+  rafters.box('barn.back','plaster',[0,1.42,wall-4.82],[14,4.26,.224],{color:0xba9c79})
   for(const s of signs) {
     const x=s*7
+    rafters.box('barn.end','plaster',[x-s*.112,1.41,wall-2.48],[.224,4.28,4.92],{color:0xbba17d})
     rafters.box('return.wall','plaster',[x,1.428,1.61],[.269,4.27,6.687],{color:s<0?0xc2a582:0xcfa975})
     for(let i=0;i<5;i++){
       const z=-.87+i*1.25
       rafters.box('return.tie','wood',[x-s*.19,1.78,z],[.114,3.57,.108],{color:0x68442d})
+    }
+    for (const z of [.38,2.88]) {
+      rafters.box('wing.brace','wood',[x-s*.19,.797,z+.49],[.107,1.83,.106],
+        {rot:[s*.59,0,0],color:timber})
+      rafters.box('wing.recess','wood',[x-s*.163,2.38,z+.51],[.065,.714,.812],{color:0x382d24})
+      for (let j=-3;j<=3;j++) rafters.box('wing.louvre','wood',[x-s*.216,2.38+j*.092,z+.51],
+        [.086,.074,.826],{color:j%2?0x476953:0x3e5b46,rot:[0,0,s*.21]})
     }
     for (let k=0;k<2;k++) rafters.box('return.plate','wood',[x-s*.18,1.58+1.79*k,1.62],[.145,.198,6.718],{color:0x67452c})
   }
