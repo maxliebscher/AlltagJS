@@ -1,5 +1,16 @@
 <h1 align="center">AlltagJS</h1>
 
+<p align="center">
+  <a href="https://github.com/maxliebscher/AlltagJS/stargazers"><img src="https://img.shields.io/github/stars/maxliebscher/AlltagJS?style=flat-square&amp;labelColor=1e2433&amp;color=d9ae74" alt="GitHub stars"></a>
+  <a href="https://github.com/maxliebscher/AlltagJS/releases"><img src="https://img.shields.io/github/package-json/v/maxliebscher/AlltagJS?style=flat-square&amp;labelColor=1e2433&amp;color=434b63&amp;label=version" alt="Version"></a>
+  <a href="https://github.com/maxliebscher/AlltagJS/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-434b63?style=flat-square&amp;labelColor=1e2433" alt="License MIT"></a>
+  <a href="https://github.com/maxliebscher/AlltagJS/actions/workflows/pages.yml"><img src="https://img.shields.io/github/actions/workflow/status/maxliebscher/AlltagJS/pages.yml?style=flat-square&amp;labelColor=1e2433&amp;branch=main&amp;label=build" alt="Build status"></a>
+  <a href="https://threejs.org"><img src="https://img.shields.io/badge/three.js-r185%E2%80%93r188-434b63?style=flat-square&amp;labelColor=1e2433&amp;logo=threedotjs" alt="three.js r185 to r188"></a>
+  <a href="https://maxliebscher.github.io/AlltagJS/"><img src="https://img.shields.io/badge/WebGL%202%20%2B%20WebGPU-434b63?style=flat-square&amp;labelColor=1e2433" alt="WebGL 2 and WebGPU"></a>
+  <a href="https://maxliebscher.github.io/AlltagJS/"><img src="https://img.shields.io/badge/live-demo-434b63?style=flat-square&amp;labelColor=1e2433" alt="Live demo"></a>
+  <a href="https://github.com/sponsors/maxliebscher"><img src="https://img.shields.io/badge/%E2%99%A5-sponsor-d9ae74?style=flat-square&amp;labelColor=1e2433" alt="Sponsor"></a>
+</p>
+
 [![A tram, a carriage, a rowing boat and two workbenches in a sunlit prop store](docs/media/overview.webp)](https://maxliebscher.github.io/AlltagJS/)
 
 AlltagJS generates **495 objects** for Three.js, from a pocket watch with a hinged lid to a full-size tram.
