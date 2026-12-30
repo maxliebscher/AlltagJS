@@ -85,11 +85,11 @@ export function daylight(stage) {
       .applyMatrix4(desk.copies[0].matrix).toArray())
   assert.equal(bulbs.length,2)
   return sunlight([-1,.397,-.213],{
-    color:[1,.846,.665], energy:8.45, angularDiameter:.054, clouds:.16,
+    color:[1,.846,.665], energy:10.8, angularDiameter:.054, clouds:.16,
     turbidity:2.65, clear:.355, skyStrength:1.28,
     interior:{
       min:[room.west,0,room.back], max:[room.east,room.high,room.front],
-      scatter:.0045, anisotropy:.31, openings, skyColor:[.72,.86,1], bulbs
+      scatter:.0011, anisotropy:.31, openings, skyColor:[.9,.95,1], bulbs
     }
   })
 }
@@ -128,7 +128,7 @@ export function exportView({view,time}) {
     exportScene(directory,{
       root:stage.root, view:shots[0].view, lens:shots[0].lens, animation,
       batch:view==='all' ? shots : undefined, time:time ?? film.duration,
-      material:surface, light:daylight(stage), grade:{exposure:.92,kelvin:5450,haze:0},
+      material:surface, light:daylight(stage), grade:{exposure:.86,kelvin:5450,haze:0},
       weather:{rain:0,moss:0}, inventory:stage.props.map(({id,kind,surface})=>({id,kind,support:surface.id}))
     })
   } finally {
