@@ -100,6 +100,8 @@ export interface Contact extends Orientation { radius: number, active: boolean, 
 export interface Surface extends Orientation { size: Pair }
 export interface Box extends Orientation { size: Point }
 export interface Liquid { up: Point, level: number, radius: number, taper: number, base: number, litres: number, overflow: number }
+/** A candle in the requested frame. Colour is sRGB and strength is relative to one candle. */
+export interface Flame { id: string, position: Point, color: number, strength: number }
 export interface PoseData<K extends Kind = Kind> {
   state: State<K>
   rigs: Record<string, Frame>
@@ -121,8 +123,15 @@ export interface PoseData<K extends Kind = Kind> {
   strokeAngle?: number
   /** Height of the water surface above the keel of a boat. */
   draught?: number
+  flames?: Flame[]
+  travel?: number
+  bailAngle?: number
+  resting?: boolean
 }
 export type Pose<K extends Kind = Kind> = PoseData<K> & (
+  K extends 'poleLantern' | 'paperLantern' | 'lanternString' ? { flames: Flame[] } :
+  K extends 'festivalCart' ? { travel: number, turnRadius: number | null } :
+  K extends 'washingPlank' ? { bailAngle: number, resting: boolean } :
   K extends 'wateringCan' ? { water: Liquid & { outletHead: number } } :
   K extends 'bucket' ? { water: Liquid } :
   K extends 'handcart' ? { wheelAngle: number, turnRadius: number | null } :
