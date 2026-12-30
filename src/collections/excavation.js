@@ -684,6 +684,15 @@ function photoScale(w){
     },{centre:true,reverse:x>0})
   }
 
+  // Coarser reverse for long shots. Keep both zero edges coincident.
+  for(let i=0;i<6;i++){
+    const x=-.15+i*.05
+    rectXZ(w,'photoScale.reverse.'+i,'paint',i%2?cream:red,x,x+.05,-.014,.014,-.00006,{reverse:false})
+  }
+  for(let i=1;i<60;i+=2){
+    const x=-.15+i*.005
+    rectXZ(w,'photoScale.half.'+i,'paint',dark,x-.00013,x+.00013,.0162,.01715,.004)
+  }
   // One-centimetre alternating blocks and a narrow ivory rail for the digits.
   for(let cm=0;cm<30;cm++){
     const x0=-.15+cm*.01,x1=x0+.01
@@ -706,6 +715,27 @@ function photoScale(w){
     const cx=limit((center+.142)/.284)*.284-.142
     for(let i=0;i<label.length;i++)topDigit(w,
       'photoScale.label.'+cm+'.'+i,label[i],cx-span/2+i*step,.01092,dark)
+  }
+  // Short perpendicular subdivisions at the zero end for millimetre work.
+  if(w.lod!=='far') for(let i=1;i<50;i++){
+    if(i%5===0)continue
+    const x=-.15+i*.001
+    rectXZ(w,'photoScale.mm.'+i,'paint',dark,x-.00008,x+.00008,.01655,.01715,.004)
+  }
+  // Folded metal shoes protect the measuring ends. Only the return
+  // projects onto the painted face, clear of the terminal numerals.
+  for(const s of [-1,1]) for(let i=0;i<8;i++){
+    if(i===2)continue
+    const a=profile[i],b=profile[(i+1)%8]
+    w.skin('photoScale.shoe.'+s+'.'+i,'steel',0x82766a,1,1,(u,v)=>[
+      s*(.15-.003*u),.002+1.035*(mix(a[0],b[0],v)-.002),mix(a[1],b[1],v)*1.006,u*.01,v*.08
+    ],{reverse:s<0,wear:.56})
+  }
+  if(w.lod!=='far') for(const s of [-1,1]) for(const side of [-1,1]){
+    w.skin('photoScale.pin.'+s+'.'+side,'steel',0xc7baa0,10,1,(u,v)=>[
+      s*.1485+.00065*v*Math.cos(u*TAU),.002+.00065*v*Math.sin(u*TAU),
+      side*(width/2+.00018),u,v
+    ],{centre:true,reverse:side>0,wear:.65})
   }
   // Short red end slashes remain within the 300 mm span.
   for(const [i,x] of [-.15,.147].entries())

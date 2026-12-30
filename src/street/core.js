@@ -165,11 +165,29 @@ function emitBikeRack(b,plan){
 
 function emitBikeHoop(b,plan){
   const width=plan.measures.width
-  const path=[[-width/2,.018,0],[-width/2,.68,0],[-width/2+.015,.76,0],[-width/2+.06,.80,0],[-width/2+.13,.82,0],[0,.82,0],[width/2-.13,.82,0],[width/2-.06,.80,0],[width/2-.015,.76,0],[width/2,.68,0],[width/2,.018,0]]
-  b.tube('sheffield.hoop','steel',path,plan.measures.pipeRadius,{steps:b.detail(42,24,12),sides:b.detail(14,9,6)})
+  // Constant-radius mandrel bends leave a straight, level locking rail.
+  const path=[[-width/2,.018,0]]
+  const steps=b.detail(12,7,4)
+  for(const s of both) for(let j=0;j<=steps;j++){
+    const a=(s<0?j:steps-j)*Math.PI/(2*steps)
+    path.push([s*(width/2-.14+.14*Math.cos(a)),.68+.14*Math.sin(a),0])
+  }
+  path.push([width/2,.018,0])
+  b.tube('sheffield.hoop','steel',path,plan.measures.pipeRadius,{steps:b.detail(64,36,22),sides:b.detail(14,10,6),wear:(x,y)=>y>.68?.49:.18,dirt:(x,y)=>y<.15?.54:.12})
   for(const s of both){
-    b.box('foot.plate','steel',[s*width/2,.018,0],[.14,.036,.16],{radius:.012})
-    for(const z of [-.045,.045])b.rod('mount.bolt','brass',[s*width/2,.037,z],[s*width/2,.044,z],.009,{n:8})
+    const x=s*width/2
+    for(const y of [.57,.625]) b.lathe('reflector.'+y,'enamel',
+      [[.018,y],[.0195,y+.002],[.0195,y+.039],[.018,y+.041]],
+      {at:[x,0,0],color:y===.57?0xb34827:0xe9e4ca,n:b.detail(20,12,8),wear:.27})
+    b.box('foot.plate','steel',[x,.009,0],[.14,.018,.16],{radius:.006,dirt:.35})
+    b.lathe('weld.socket','steel',[[.035,.017],[.035,.023],[.026,.029],[.024,.082],[.021,.086],[.017,.086]],
+      {at:[x,0,0],n:b.detail(24,14,8),dirt:.32})
+    b.ring('weld.bead','steel',[x,.025,0],.032,.003,{n:b.detail(24,12,8),sides:5,dirt:.48})
+    for(const z of [-.055,.055]) {
+      b.rod('washer','zinc',[x,.018,z],[x,.022,z],.016,{n:b.detail(18,10,6)})
+      b.rod('mount.bolt','steel',[x,.022,z],[x,.034,z],.011,{n:6,wear:.41})
+      if(!b.far)b.rod('stud','zinc',[x,.034,z],[x,.037,z],.006,{n:10,wear:.47})
+    }
   }
 }
 
