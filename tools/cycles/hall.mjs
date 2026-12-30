@@ -4,18 +4,33 @@ import { frame, offset, rad, transform } from './stage.mjs'
 
 // The fly loft at the far end takes the coaster's two standing masts.
 export const room = { west:-10.8, east:33.2, back:-35, front:20, loft:-20, eaves:10.45, high:22 }
+// Dimensions of the actual apertures. The sky lights are outside the
+// building, looking through these openings and the timber roof frame.
+const strips = [-7.5, 2.5, 7.5, 12.5]
+const roof = {left:-8.65, right:9.25, depth:2.84}
+const gate = {left:-4.8, right:8.6, height:6.62}
+export const openings = [
+  ...strips.map((z,i)=>({
+    position:[(roof.left+roof.right)/2,room.eaves+.39,z], normal:[0,-1,0],
+    size:[roof.right-roof.left,roof.depth], watts:[122,155,175,206][i]
+  })),
+  {position:[(gate.left+gate.right)/2,gate.height/2,room.front+.56], normal:[0,0,-1],
+    size:[gate.right-gate.left,gate.height], watts:410}
+]
+
 const finishes = {
-  joist:   [0x634733, 'timber', .8],
-  pine:    [0x896344, 'timber', .71],
-  beech:   [0xb78859, 'timber', .61],
-  shelf:   [0x906846, 'timber', .7],
-  board:   [0x41554c, 'timber', .78],
+  joist:   [0x685748, 'timber', .8],
+  pine:    [0x8d7964, 'timber', .75],
+  beech:   [0xb8a58d, 'timber', .72],
+  shelf:   [0xa49078, 'timber', .73],
+  board:   [0x4c5d54, 'timber', .8],
+  toolboard:[0x879a91, 'timber', .81],
   iron:    [0x363732, 'standard', .56, .57],
   brass:   [0xa67946, 'standard', .46, .71],
   stone:   [0x918675, 'plaster', .9],
   brick:   [0x99624a, 'brick', .9],
   pane:    [0xd1dad8, 'pane', .08],
-  boards:  [0x946749, 'boards', .57]
+  boards:  [0xa38c75, 'boards', .73]
 }
 
 export function carpentry(stage) {
@@ -97,15 +112,34 @@ export function hall({block,beam}) {
   const centre = (west+east)/2, span = east-west
   const floor = block(frame(centre,(back+front)/2),span,front-back,-.18,0,'boards')
   const box = (x,z,...args) => block(frame(x,z),...args)
-  for (const [a,b,height] of [[back,loft,high],[loft,front,eaves]]) {
+  for (const [a,b,height] of [[back,loft,high],[loft,front,eaves]])
     box(east+.22,(a+b)/2,.44,b-a,0,height,'brick')
-    box(centre,(a+b)/2,span,b-a,height,height+.3,'joist')
+
+  // Four bands of roof glass between the trusses. The low sun still
+  // comes through the high windows. Cool diffuse light reaches both
+  // sides of the tool wall and the shadow side of the garden cart.
+  box(centre,(back+loft)/2,span,loft-back,high,high+.3,'joist')
+  const roofPanel = (a,b,x0=west,x1=east) =>
+    box((x0+x1)/2,(a+b)/2,x1-x0,b-a,eaves,eaves+.3,'joist')
+  let edge = loft
+  for (const z of strips) {
+    const a=z-roof.depth/2, b=z+roof.depth/2
+    roofPanel(edge,a)
+    roofPanel(a,b,west,roof.left)
+    roofPanel(a,b,roof.right,east)
+    box((roof.left+roof.right)/2,z,roof.right-roof.left,roof.depth,eaves+.12,eaves+.13,'pane')
+    for (const side of [-1,1])
+      box((roof.left+roof.right)/2,z+side*roof.depth/2,roof.right-roof.left,.09,eaves,eaves+.33,'iron')
+    edge=b
   }
+  roofPanel(edge,front)
   box(centre,back-.23,span,.46,0,high,'brick')
-  box(centre,front+.23,span,.46,0,eaves,'brick')
+  for (const [a,b] of [[west,gate.left],[gate.right,east]])
+    box((a+b)/2,front+.23,b-a,.46,0,eaves,'brick')
+  box((gate.left+gate.right)/2,front+.23,gate.right-gate.left,.46,gate.height,eaves,'brick')
   box(centre,loft,span,.24,eaves,high,'brick')
 
-  // Recessed industrial sashes. Only this long wall admits daylight.
+  // Recessed industrial sashes.
   const sill = 1.74, head = 9.18, opening = 3.78
   for (let z=back; z<front; z+=5) {
     const mid = z+2.5

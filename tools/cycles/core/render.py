@@ -3,33 +3,44 @@ import argparse
 from array import array
 import json
 import math
+import os
 from pathlib import Path
+import struct
 import sys
 import time
 import zlib
 
-import bpy
-from mathutils import Matrix, Vector
-
 START = time.perf_counter()
-BASIS = Matrix.Rotation(math.pi / 2, 4, 'X')  # Three east/up/south to east/north/up
+# Allow the argument parser, archive and frame planner to be tested with
+# standard Python. The standalone loader still needs Blender to render.
+if __name__ == "__main__" or "bpy" in sys.modules:
+    import bpy
+    from mathutils import Matrix, Vector
+    BASIS = Matrix.Rotation(math.pi / 2, 4, 'X')  # east/up/south to east/north/up
 
 
 def log(msg):
     print(f"[cycles {time.perf_counter()-START:.1f}s] {msg}", flush=True)
 
 
-def options():
+def options(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
-    p.add_argument("png", type=Path)
+    p.add_argument("png", type=Path, metavar="OUTPUT", help="Picture file or, with --range, a frame directory")
+    p.add_argument("--range", nargs=2, type=int, dest="frames", metavar=("FIRST", "LAST"),
+                   help="Inclusive, zero-based interval in the exported film")
     p.add_argument("--size", help="WIDTHxHEIGHT, defaults to the exported framing")
     p.add_argument("--samples", type=int)
     p.add_argument("--quick", action="store_true", help="960 pixels wide at 48 samples")
     p.add_argument("--cpu", action="store_true", help="Explicit CPU-only test, no device discovery")
-    opts = p.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    opts = p.parse_args(sys.argv[sys.argv.index("--") + 1:] if argv is None else argv)
     if opts.samples is not None and opts.samples < 1:
         p.error("Expected a positive sample count")
+    if opts.frames is not None:
+        if opts.frames[0] < 0 or opts.frames[1] < opts.frames[0]:
+            p.error("Use --range FIRST LAST with 0 <= FIRST <= LAST")
+        if opts.size or opts.quick:
+            p.error("The film has a fixed gate. Use --samples to change sampling.")
     if opts.size:
         try:
             w, h = map(int, opts.size.lower().split("x"))
@@ -138,11 +149,14 @@ def configure(scene, args, data):
     backend = device(scene, args.cpu)
     cy = scene.cycles
     indoor = "interior" in data["light"]
-    cy.samples = args.samples or (48 if args.quick else 768 if indoor else 512)
+    samples = 1024 if indoor else 512
+    if args.frames is not None:
+        samples = 256
+    cy.samples = args.samples or (48 if args.quick else samples)
     cy.seed = 1380
     cy.use_adaptive_sampling = True
-    cy.adaptive_threshold = .045 if args.quick else .006 if indoor else .009
-    cy.adaptive_min_samples = min(cy.samples, 8 if args.quick else 64 if indoor else 32)
+    cy.adaptive_threshold = .045 if args.quick else .004 if indoor else .009
+    cy.adaptive_min_samples = min(cy.samples, 8 if args.quick else 512 if indoor else 32)
     cy.use_denoising = True
     cy.denoiser = 'OPENIMAGEDENOISE'
     cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
@@ -165,7 +179,7 @@ def configure(scene, args, data):
     r = scene.render
     r.resolution_percentage = 100
     r.pixel_aspect_x = r.pixel_aspect_y = 1
-    r.use_persistent_data = False
+    r.use_persistent_data = args.frames is not None
     r.use_file_extension = False
     r.film_transparent = False
     r.compositor_device = 'CPU'
@@ -432,20 +446,33 @@ def interior(scene, settings):
         mat.use_nodes = True
     g = Graph(mat.node_tree)
     scatter = g.node("ShaderNodeVolumeScatter")
-    g.put(scatter.inputs["Color"], (.91, .89, .83))
+    g.put(scatter.inputs["Color"], (.92, .94, .98))
     g.put(scatter.inputs["Density"], settings["scatter"])
     g.put(scatter.inputs["Anisotropy"], settings["anisotropy"])
     g.put(g.node("ShaderNodeOutputMaterial").inputs["Volume"], scatter.outputs[0])
     mesh.materials.append(mat)
     scene.collection.objects.link(bpy.data.objects.new("Hall air", mesh))
 
-    # A small practical at the lamp socket, enclosed by the green shade.
-    lamp = bpy.data.lights.new("Desk lamp", 'POINT')
-    lamp.color = (1., .57, .25)
-    lamp.energy, lamp.shadow_soft_size = 3.2, .034
-    obj = bpy.data.objects.new("Desk lamp", lamp)
-    obj.location = BASIS @ Vector(settings["desk"])
-    scene.collection.objects.link(obj)
+    # The sources sit beyond the roof glass and the open loading gate.
+    # Rafters, mullions and props cast real shadows into the hall.
+    for skylight in settings.get("openings", []):
+        area = bpy.data.lights.new("Sky through opening", 'AREA')
+        area.shape = 'RECTANGLE'
+        area.size, area.size_y = skylight["size"]
+        area.color, area.energy = settings["skyColor"], skylight["watts"]
+        obj = bpy.data.objects.new(area.name, area)
+        aim = Vector((0, 0, -1)).rotation_difference(Vector(skylight["normal"]))
+        obj.matrix_world = (BASIS @ Matrix.Translation(Vector(skylight["position"])) @
+                            aim.to_matrix().to_4x4())
+        scene.collection.objects.link(obj)
+
+    for xyz in settings.get("bulbs", []):
+        lamp = bpy.data.lights.new("Desk lamp", 'POINT')
+        lamp.color = (1., .68, .38)
+        lamp.energy, lamp.shadow_soft_size = 2.45, .015
+        obj = bpy.data.objects.new(lamp.name, lamp)
+        obj.location = BASIS @ Vector(xyz)
+        scene.collection.objects.link(obj)
 
 
 def air(scene, grade):
@@ -586,6 +613,7 @@ def geometry(scene, src, quick, cpu):
     collection = bpy.data.collections.new(data.get("title", data["view"]))
     placement = placements()
     materials, surfaces, templates, probes = {}, {}, {}, {}
+    animated = {}
     for i, item in enumerate(data["meshes"]):
         k, gid = item["material"], item["geometry"]
         instances = item.get("instances", {})
@@ -608,6 +636,8 @@ def geometry(scene, src, quick, cpu):
         else:
             obj = bpy.data.objects.new(name, surfaces[key])
         obj.matrix_world = BASIS @ col_matrix(item["world"])
+        if "motion" in item:
+            animated.setdefault(item["motion"], []).append(obj)
         if 'evidence' in item:
             obj['evidence'] = item['evidence']
         collection.objects.link(obj)
@@ -619,6 +649,7 @@ def geometry(scene, src, quick, cpu):
     log(f"{len(surfaces)} meshes, {len(materials)} surface variants, {data['counts']['instances']} instances")
     if probes:
         verify_placements(probes)
+    return animated
 
 
 class Finish(Graph):
@@ -1042,9 +1073,30 @@ class Finish(Graph):
         self.tone(self.ramp(wear, .27, .73, .78, 1.24))
         self.tone(joint)
         self.color = self.mix(iron, self.color, (.068, .059, .048))
-        self.rough = self.ramp(wear, .24, .71, .64, .37)
+        # Worn, waxed boards. Keep a broad glint but avoid a white image
+        # of the windows on the floor when looking past the workbench.
+        self.rough = self.ramp(wear, .24, .71, .81, .59)
+        self.base.inputs["Specular IOR Level"].default_value = .24
         self.metal = self.product(iron, .67)
         self.bump(self.op("MULTIPLY_ADD", fibre, .19, joint), .0017, .54)
+
+    def green_glass(self):
+        # The glass glows towards the two bulbs and fades into the lower
+        # lip and top cap. Coordinates are local to the lamp, in metres.
+        x, y, _ = self.split(self.local)
+        above = self.op("SUBTRACT", y, self.info["height"] - .27)
+        body = self.product(self.ramp(above, .014, .03), self.ramp(above, .16, .216, 1., .07))
+        centre = self.ramp(self.op("ABSOLUTE", x), .04, self.info["width"]*.5, 1., .31)
+        glow = self.product(body, centre)
+        self.color = self.mix(body, (.012, .044, .029), (.009, .159, .05))
+        self.rough, self.metal = .18, 0.
+        self.base.inputs["IOR"].default_value = 1.49
+        self.base.inputs["Coat Weight"].default_value = .34
+        self.put(self.base.inputs["Emission Color"], (.047, .65, .163))
+        self.put(self.base.inputs["Emission Strength"], self.product(glow, .65))
+        opal = self.node("ShaderNodeBsdfTranslucent")
+        self.put(opal.inputs["Color"], (.032, .53, .17))
+        self.bsdf = self.shader_mix(self.product(body, .26), self.bsdf, opal.outputs[0])
 
     def thin_glass(self):
         # Panels and bottles are often a pair of very close skins. Keep
@@ -1247,6 +1299,8 @@ def surface(src, spec, quick):
         f.floorboards()
     elif k in {"pane", "bottleGlass"}:
         f.thin_glass()
+    elif k == "greenGlass":
+        f.green_glass()
     elif k == "practical":
         f.put(f.base.inputs["Emission Color"], (1., .56, .22))
         f.put(f.base.inputs["Emission Strength"], 2.65)
@@ -1315,18 +1369,93 @@ def render(scene, path, backend):
         result = bpy.ops.render.render(write_still=True)
     if "FINISHED" not in result or not path.is_file():
         raise RuntimeError("Blender did not finish writing " + path.name)
-    log("Saved " + str(path))
+    if not path.name.endswith(".part.png"):
+        log("Saved " + str(path))
     return backend
+
+
+def complete_png(path, size):
+    """Only trust completed RGB16 renders of the requested dimensions."""
+    header = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + struct.pack(">IIBB", *size, 16, 2)
+    try:
+        with path.open("rb") as f:
+            if f.read(len(header)) != header:
+                return False
+            f.seek(-12, 2)
+            return f.read() == b"\0\0\0\0IEND\xaeB\x60\x82"
+    except FileNotFoundError:
+        return False
+
+
+def pending_frames(animation, args):
+    if not animation:
+        raise ValueError("Use an untimed film or all export for --range")
+    first, last = args.frames
+    cameras = animation["cameras"]
+    if last >= len(cameras):
+        raise ValueError(f"Last frame is {len(cameras)-1}")
+    if args.png.exists() and not args.png.is_dir():
+        raise ValueError("With --range, OUTPUT must be a directory")
+    jobs = []
+    for n in range(first, last+1):
+        path = args.png / f"frame-{n:04d}.png"
+        if not complete_png(path, animation["size"]):
+            jobs.append((n, path))
+    log(f"Range {first}-{last}: {len(jobs)} to render, {last-first+1-len(jobs)} already complete")
+    return jobs
+
+
+def pose_at(track, n):
+    poses = track["poses"]
+    return poses[max(0, min(len(poses)-1, n-track["first"]))]
+
+
+def render_sequence(scene, args, animation, jobs, animated, backend):
+    cameras, tracks = animation["cameras"], animation["tracks"]
+    if tracks.keys() != animated.keys():
+        raise ValueError("Animated mesh groups differ from the exported controls")
+    scene.render.fps, scene.render.fps_base = animation["fps"], 1.
+    scene.frame_start, scene.frame_end = 0, len(cameras)-1
+    args.png.mkdir(parents=True, exist_ok=True)
+    previous = {}
+    for n, path in jobs:
+        # Absolute poses also cover a cold start in the middle of a
+        # stroke and jumps over frames completed by another machine.
+        scene.frame_set(n)
+        for key, objects in animated.items():
+            pose = pose_at(tracks[key], n)
+            if previous.get(key) != pose:
+                matrix = BASIS @ col_matrix(pose)
+                for obj in objects:
+                    obj.matrix_world = matrix
+                previous[key] = pose
+        temp = path.with_name(f".{path.stem}.{os.getpid()}.part.png")
+        log(f"Film frame {n} at {n/animation['fps']:.3f}s")
+        try:
+            frame(scene, args, cameras[n], temp)
+            backend = render(scene, temp, backend)
+            if not complete_png(temp, animation["size"]):
+                raise RuntimeError(f"Incomplete frame {n}")
+            temp.replace(path)
+            log("Saved " + str(path))
+        finally:
+            temp.unlink(missing_ok=True)
 
 
 def main():
     args = options()
     src = Archive(args.directory)
+    animation = src.scene.get("animation")
+    if args.frames is not None:
+        jobs = pending_frames(animation, args)
+        if not jobs:
+            return
     log("Blender " + bpy.app.version_string)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     backend = configure(scene, args, src.scene)
-    frame(scene, args, src.scene["lens"], args.png)
+    if args.frames is None:
+        frame(scene, args, src.scene["lens"], args.png)
     settings = src.scene["light"]
     daylight(scene, settings)
     if "interior" in settings:
@@ -1334,9 +1463,12 @@ def main():
     else:
         air(scene, src.scene["grade"])
     try:
-        geometry(scene, src, args.quick, args.cpu)
+        animated = geometry(scene, src, args.quick, args.cpu)
     finally:
         src.close()
+    if args.frames is not None:
+        render_sequence(scene, args, animation, jobs, animated, backend)
+        return
     args.png.parent.mkdir(parents=True, exist_ok=True)
     backend = render(scene, args.png, backend)
     for shot in src.scene.get("batch", [])[1:]:

@@ -44,8 +44,8 @@ export function dress(stage) {
 
   // A board of tools on individual shallow ledges. Flat tools turn up
   // around X so that their faces and moving jaws can be seen from the aisle.
-  function board(at,w,h,rows) {
-    block(offset(at,0,-.037),w,.074,0,h,'board',.004)
+  function board(at,w,h,rows,finish='board') {
+    block(offset(at,0,-.037),w,.074,0,h,finish,.004)
     for (const s of [-1,1]) {
       block(offset(at,s*(w/2-.055),-.128),.094,.12,0,h+.075,'pine')
       block(offset(at,s*(w/2-.055),-.36),.098,.39,0,.088,'joist')
@@ -81,11 +81,12 @@ export function dress(stage) {
   put(left,'spectacles',.327,.174,19)
   put(left,'foldedNewspaper',-.689,.255,-12)
   put(left,'letterSet',-.208,.307,8)
-  put(left,'bookPile',-.869,-.162,8)
+  put(left,'bookPile',-.914,-.162,8)
+  put(left,'lunchPail',-.658,-.031,12)
   const right = bench(frame(1.992,10.544,-28),2.436,1.086,.917)
   put(right,'balanceScale',-.817,-.072,7)
-  put(right,'appleBasket',-.068,-.254,23)
-  put(right,'coffeePot',.077,.158,184)
+  put(right,'appleBasket',-.181,-.244,4)
+  put(right,'coffeePot',.125,.192,217)
   put(right,'kettle',.462,-.119,32)
   put(right,'mug',-.154,.32,48)
   put(right,'apple',-.762,.122)
@@ -100,7 +101,7 @@ export function dress(stage) {
   const desk = bench(frame(-1.036,1.111,18),2.08,1.17,1.018,'shelf')
   put(desk,'pocketWatch',.3175,.3384,-30)
   put(desk,'telegraphKey',.317,.14,-7)
-  put(desk,'deskLamp',-.191,-.338,0)
+  put(desk,'deskLamp',.108,-.338,0)
   put(desk,'chessBoard',.719,-.107,-6)
   put(desk,'playingCards',.741,.249,-12)
   put(desk,'spinningTop',.094,.289)
@@ -108,7 +109,7 @@ export function dress(stage) {
   put(desk,'tobaccoPipe',.064,.125,12)
   put(desk,'bookPile',-.721,-.196,7)
   put(desk,'openBook',-.659,.179,-15)
-  put(desk,'deskBell',.23,-.187)
+  put(desk,'deskBell',-.326,-.077)
   put(desk,'roomKey',.169,-.048,7,180)
 
   // The two saddles meet the continuous flat keel. No bounding box of
@@ -127,18 +128,18 @@ export function dress(stage) {
 
   place([
     ['tramMotorCar',-5.798,-6.217,55], ['travellingCoach',2.564,-5.654,-65],
-    ['postClock',-1.11,-4.86,17], ['gasLantern',-5.19,1.19,18],
+    ['postClock',-1.11,-4.86,17], ['gasLantern',-6.83,-.625,18],
     ['parkLantern',6.37,-2.61], ['postcardStand',.797,.484,13],
     ['newsKiosk',.148,-10.98,-13], ['motorLandaulet',-4.1,-10.46,63],
     ['handPump',-1.43,3.422,62], ['dripCan',-1.48,2.52,10],
-    ['roadsterBicycle',-3.92,5.97,41], ['luggageTrolley',-3.72,7.63,19],
+    ['roadsterBicycle',-4.207,.397,-104], ['luggageTrolley',-3.72,7.63,19],
     ['travelTrunk',-2.13,7.79,-13], ['suitcase',-2.53,7.21,17],
     ['gladstoneBag',-1.52,7.17,-17], ['hatBox',-1.3,8.17],
     ['steamerRug',-1.99,8.41,12], ['clothBundle',-2.91,8.64,-11],
     ['iceCart',3.698,3.453,-51], ['handcart',3.103,7.01,17],
     ['foldingChair',2.362,7.628,-48], ['wickerHamper',1.987,8.56,-8],
     ['picnicBasket',1.189,5.379,21], ['canvasDeckchair',3.9,7.83,-23],
-    ['rockingChair',-3.18,2.06,29], ['footStool',-2.51,2.41,-12],
+    ['rockingChair',-7.004,12.875,29], ['footStool',-6.467,13.349,-12],
     ['coatStand',-3.346,9.23], ['umbrellaStand',-3.856,8.786,-8]
   ])
   const lamp = get('wheelChandelier')
@@ -169,20 +170,24 @@ export function dress(stage) {
 
   // Workshop wall, trestle and the potter's bench at the aisle end.
   board(frame(7.86,5.882,0),3.49,2.224,[
-    [1.124,'clawHammer engineersHammer woodenMallet clubHammer tackHammer ballPeenHammer pincers combinationPliers sideCutters needlePliers adjustableSpanner pipeWrench handVice',90,.082,-.182],
-    [1.645,'trySquare braceDrill handDrill copingSaw hacksaw barClamp screwClamp',90,.084]
-  ])
+    [1.124,'clawHammer engineersHammer clubHammer tackHammer ballPeenHammer pincers combinationPliers sideCutters needlePliers adjustableSpanner pipeWrench',90,.095,-.182],
+    [1.585,'braceDrill copingSaw hacksaw barClamp screwClamp',90,.125,-.238]
+  ],'toolboard')
   const work = bench(frame(7.9,6.699,-2),3.306,.987,.923,'shelf')
-  put(work,'benchPlane',-.094,.137,9)
-  put(work,'blockPlane',.181,.042,-21)
-  put(work,'handBellows',.909,-.104,13)
-  put(work,'foldingRule',-.507,.282,21)
-  put(work,'gouge',.45,.233,-54)
-  put(work,'woodChisel',.699,.243,-57)
-  put(work,'markingGauge',-.477,-.074,-12)
-  put(work,'spiritLevel',-.965,-.3,7)
-  put(work,'oilCan',-1.31,.028,13)
-  put(work,'cottonWaste',-.942,.205,7)
+  put(work,'benchPlane',-.144,.151,-24)
+  put(work,'blockPlane',.083,-.152,-21)
+  put(work,'handBellows',.917,-.234,13)
+  put(work,'foldingRule',-.478,.286,21)
+  put(work,'gouge',.645,.181,-72)
+  put(work,'woodChisel',-.099,.369,-78)
+  put(work,'markingGauge',-.58,-.203,-12)
+  put(work,'spiritLevel',.179,-.391,4)
+  put(work,'oilCan',-.807,-.059,13)
+  put(work,'cottonWaste',-1.252,.082,7)
+  put(work,'handDrill',.224,.117,-14)
+  put(work,'woodenMallet',-.437,.013,-24)
+  put(work,'trySquare',-.216,-.236,9)
+  put(work,'handVice',.302,-.146,-29)
   put(work,'logBoard',1.412,.116,21)
   const potter = surface(stand('dryingBench',5.315,7.028,26))
   put(potter,'turningBoard',0,.015,8)
@@ -238,28 +243,28 @@ export function dress(stage) {
 
   // Garden and smallholding, on the window side of the tram.
   place([
-    ['wheelbarrow',-5.589,3.327,-9], ['wateringCan',-4.937,2.079,12],
+    ['wheelbarrow',-5.379,3.022,-14], ['wateringCan',-6.353,2.633,-6],
     ['stepLadder',-7.221,.537,21], ['treeTub',-6.186,.565],
-    ['hoseReel',-6.967,3.884,5], ['hose',-6.631,4.501,4],
-    ['bucket',-4.44,3.794,8], ['potatoSack',-4.109,2.824,17],
+    ['hoseReel',-7.475,3.879,5], ['hose',-6.631,4.501,4],
+    ['bucket',-4.409,2.035,8], ['potatoSack',-4.112,3.678,17],
     ['gardenRoller',-5.241,4.937,72], ['seedSower',-8.243,2.71,34],
     ['rainBarrel',-9.346,4.681], ['impactSprinkler',-8.25,4.585],
     ['fieldSprayer',-7.58,4.543,20], ['caneTeepee',-6.089,1.196],
-    ['sheafStook',-7.142,1.729,4], ['strawBale',-8.325,1.153,74],
+    ['sheafStook',-7.142,1.729,4], ['strawBale',-8.542,1.494,82],
     ['terracottaPot',-6.073,1.746], ['terracottaPot',-5.731,1.79],
-    ['strawberryPot',-5.779,1.454], ['orchidPot',-4.917,2.461],
-    ['plantSaucer',-4.633,2.546], ['gloves',-4.25,3.277,18]
+    ['strawberryPot',-5.779,1.454], ['orchidPot',-4.702,2.417],
+    ['plantSaucer',-4.451,2.482], ['gloves',-4.25,3.277,18]
   ])
   shelves(-9.435,1.357,87,4.438,.708,[
     [.19,'compressionSprayer pottingTray:0 | gardenCloche:0 wellBucket strawberryPot terracottaPot'],
     [.875,'windowBox:0 orchidPot pressedFibrePot | rootTrainer transplantBoard seedPan plantSaucer'],
     [1.366,'terracottaPot twineSpool hangingBowl | fanSprinkler:90 rotarySprinkler footValve seedPacket']
   ])
-  board(frame(-7.594,-.818,59),3.392,2.221,[
+  board(frame(-7.87,-.867,74),3.392,2.221,[
     [.082,'spade rake shovel hoe broom',-8,.172],
     [1.841,'toolRack',0]
   ])
-  shelves(-5.644,-.813,12,2.951,.56,[
+  shelves(12.342,-14.056,-7,2.951,.56,[
     [.226,'clayJug storageUrn terracottaPot | clayJug wickerTray:0'],
     [.759,'handLantern handLantern | pillarCandlestick pillarCandlestick'],
     [1.451,'coveredJar | mountedVase clayJug clayJug | handLantern']
@@ -326,7 +331,7 @@ function stores({place, stand, floor, get, put, block, bench, shelves, board, su
     ['coinAutomat',8.79,-4.554,-27], ['personScale',8.918,-3.589,-42],
     ['stopSign',-9.665,-3.94,28], ['bollard',-9.742,-1.86],
     ['ashBin',-9.725,-3.102], ['dustbin',-9.603,-5.062],
-    ['bikeRack',-8.24,-3.196,39], ['bikeHoop',-7.936,-1.951,34],
+    ['bikeRack',-8.24,-3.196,39], ['bikeHoop',-8.919,-1.526,34],
     ['roadsterBicycle',-8.564,-5.156,19], ['motorScooter',-6.28,-2.342,46],
     ['noticeStand',8.62,-15.99,13], ['bootScraper',-2.082,-19.061,15]
   ])

@@ -9,10 +9,12 @@ import { actions, controlAt, film } from './camera.mjs'
 const families = { garden, market, street }
 const paint = ['pine','oxblood','sea','butter','sage','ivory','ink']
 const colours = {
-  wheelbarrow:'pine', wateringCan:'sage', crate:'oxblood', handcart:'sea', bucket:'ivory',
-  coffeePot:'#ac3827', kettle:'#dfaa37', enamelPot:'#317779', milkPot:'#f0dab2',
-  lunchPail:'#244f56', teaPot:'#7b2924', measuringJug:'ivory', colander:'sage',
-  enamelBowl:'ivory', mug:'butter', mailbox:'oxblood', phoneBooth:'butter',
+  wheelbarrow:'#15895a', wateringCan:'#4897ad', crate:'oxblood', handcart:'sea', bucket:'ivory',
+  handPump:'#165f8b', newsKiosk:'#23745e', rowingBoat:'#146593', roadsterBicycle:'ivory',
+  handDrill:'#c03622', blockPlane:'#12667a', hacksaw:'#b6291b', barClamp:'#185f97',
+  coffeePot:'#c92f21', kettle:'#e9ae22', enamelPot:'#17878d', milkPot:'#ebe9de',
+  lunchPail:'#2564a3', teaPot:'#9c2021', measuringJug:'#f2f1e8', colander:'sage',
+  enamelBowl:'#eeeee9', mug:'#f0f1ee', mailbox:'oxblood', phoneBooth:'butter',
   compactCar:'#375350', parcelVan:'#596d65', cityCar:'#7d2623', deliveryVan:'#ac803e'
 }
 const poses = {
@@ -88,7 +90,8 @@ export function measure(model, basis = new Matrix4()) {
 function prototype(kind, materials, pitch) {
   const seed = seedOf(kind), state = poses[kind]
   const plan = planObject(kind, {
-    id:kind, seed, finish:colours[kind] ?? paint[seed%paint.length], state, measures:measures[kind]
+    id:kind, seed, finish:colours[kind] ?? paint[seed%paint.length], state, measures:measures[kind],
+    wear:kind==='handPump' ? .31 : undefined
   })
   const lod = plain.has(kind) ? 'far' : unlabelled.has(kind) ? 'mid' : 'near'
   const model = families[plan.family].buildObject(plan, {materials, lod})

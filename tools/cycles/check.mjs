@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { Box3, Matrix4, Ray, Triangle, Vector3 } from 'three'
 import { kinds } from 'alltagjs/plan'
-import { actions, controlAt, film, frameAt, shot, views } from './camera.mjs'
+import { actions, film, frameAt, shot, views } from './camera.mjs'
+import { checkCues } from './check-film.mjs'
 import { dress } from './layout.mjs'
 import { room } from './hall.mjs'
 import { createStage, measure, offset, rad, transform } from './stage.mjs'
@@ -214,7 +215,10 @@ function checkAnimation(stage) {
   assert.equal(film.duration,30)
   assert.equal(film.camera[0].t,0)
   assert.equal(film.camera.at(-1).t,film.duration)
-  assert.ok(actions.size>=8 && actions.size<=10 && actions.size===film.actions.length)
+  assert.equal(actions.size,10)
+  assert.equal(actions.size,film.actions.length)
+  assert.equal(film.fps,30)
+  assert.deepEqual(film.size,[1280,720])
   for (const [i,key] of film.camera.entries()) {
     assert.ok((!i || key.t>film.camera[i-1].t) && key.mm>=35 && key.mm<=50)
     assert.ok(frameAt(key.t).every(Number.isFinite))
@@ -225,24 +229,9 @@ function checkAnimation(stage) {
     const {model,local,copies} = stage.stock.get(kind)
     const [p] = copies
     assert.equal(copies.length,1)
-    // At peak velocity on each stroke, check the moving part itself.
-    // The base can enter the frame seconds before a handle or lid.
     for (const [i,[t,value]] of keys.entries()) {
       assert.ok(t>=0 && t<=film.duration && (!i || t>keys[i-1][0]),kind+' key order')
-      if (!i) continue
-      const time = (t+keys[i-1][0])/2
-      const {camera} = shot('film',time)
-      model.setState({[control]:value})
-      const end = model.group.children.map(m=>m.matrix.clone())
-      model.setState({[control]:controlAt(actions.get(kind),time)})
-      const inFrame = model.group.children.some((mesh,j)=>{
-        if (!mesh.visible || mesh.matrix.equals(end[j])) return false
-        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
-        const q = mesh.geometry.boundingSphere.center.clone()
-          .applyMatrix4(mesh.matrix).applyMatrix4(p.matrix).project(camera)
-        return Math.max(Math.abs(q.x), Math.abs(q.y))<.96 && Math.abs(q.z)<1
-      })
-      assert.ok(inFrame,kind+' has no moving part in frame at '+time+' s')
+      assert.ok(Number.isFinite(value) && (!i || value!==keys[i-1][1]),kind+' stationary stroke')
     }
     // Sample between the 65 layout poses as well. Ground contact must
     // persist without translating the model or animating its support.
@@ -295,6 +284,7 @@ export function verify(stage, time=film.duration) {
   assert.deepEqual(missing,[])
   assert.equal(stage.stock.size,kinds.length)
   checkAnimation(stage)
+  checkCues(stage)
   // Leave the exact pose checked here in the scene for export.
   stage.pose(time)
   checkPlacements(stage)
