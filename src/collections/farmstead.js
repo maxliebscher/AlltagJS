@@ -708,12 +708,25 @@ const emitters={
     for (const s of [-1,0,1]) stave(w,'stake.'+(s+1),[s*S,0,0],[s*S+.012*s,m.height+.05*rnd(w.seed,s+4),.01*s],[.017,.013],s+3,ash,{bow:.012})
     cord(w,'cord',path(w.detail(48,24,12),t=>{const x=mix(-S,S,t);return [x,y(x),.016]}),.0035)
     for (const s of [-1,0,1]) cord(w,'knot.'+(s+1),path(w.detail(14,9,6),t=>[s*(S+.012)+.019*cos(t*TAU),top+.006*sin(t*TAU*2),.019*sin(t*TAU)]),.0035,{closed:true})
+    for (const s of [-1,0,1]) {
+      const x=s*(S+.012)
+      cord(w,'lash.'+s,path(w.detail(30,18,10),t=>[x+.017*cos(3*t*TAU),top-.024+t*.03,.01*s+.017*sin(3*t*TAU)]),
+        .004,{n:w.detail(6,5,3),color:0x825c35})
+    }
     for (let i=0;i<m.rags;i++) {
-      const e=q=>rnd(w.seed,700+i*13+q),x=mix(-S,S,(i+.5+.4*(e(0)-.5))/m.rags),W=.05+.05*e(1),H=.16+.16*e(2),turn=1.1*(e(3)-.5)
-      for (const reverse of [false,true]) sheet(w,'rag.'+i+(reverse?'.back':''),[0xb9ab8c,0x8c6a4c,0x6b7681,0x9a4a38,0xa89a77][Math.floor(5*e(4))],w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
-        const q=(u-.5)*W*(.45+.75*v),z=.016+.02*v*sin(u*5+i)+.03*v*(e(5)-.5)
-        return [x+q*cos(turn),y(x)+.004-H*v*(1+.14*wobble(w.seed,i*7,u,2)*v),z+q*sin(turn)+(reverse?-.0008:.0008)]
-      },{size:[W,H],reverse})
+      const e=q=>rnd(w.seed,700+i*13+q),x=mix(-S,S,(i+.5+.4*(e(0)-.5))/m.rags),W=.071+.064*e(1),H=.18+.19*e(2),turn=1.1*(e(3)-.5)
+      const color=[0xb9ab8c,0x8c6a4c,0x536982,0x9a4a38,0xa89a77][Math.floor(5*e(4))]
+      cord(w,'knot.rag.'+i,path(w.detail(12,8,5),t=>[x+.024*cos(t*TAU),y(x)-.019,.016+.01*sin(t*TAU)]),
+        .004,{closed:true,n:4,color:0x694930})
+      // Short return of the rag tucked under the cinched loop.
+      w.sweep('tail.'+i,'cloth',color,[[x,y(x)+.005,.014],[x-.006,y(x)-.038,.002],
+        [x-.03,y(x)-H*.49,-.014]],t=>[.012+.022*t,.003],{normal:X,n:w.detail(8,6,4)})
+      w.sweep('tie.'+i,'cloth',color,path(w.detail(12,8,5),t=>[x,y(x)+.009*cos(t*TAU),.016+.009*sin(t*TAU)]),
+        [.017,.006],{normal:X,closed:true,n:w.detail(8,6,4)})
+      for (const reverse of [false,true]) sheet(w,'rag.'+i+(reverse?'.back':''),color,w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
+        const q=(u-.5)*W*(.21+.85*Math.sqrt(v)),z=.016+.02*v*sin(u*5+i)+.03*v*(e(5)-.5)
+        return [x+q*cos(turn)+.065*v*v*sin(i+1),y(x)+.004-H*v*(1+.16*wobble(w.seed,i*7,u,2)*v+.085*v**5*sin(u*17+i)),z+.6*q*sin(turn)+(reverse?-.0008:.0008)]
+      },{size:[W,H],reverse,light:(u,v)=>.82+.14*sin(9*u+i)+.17*v})
     }
   },
   sheafStook(w,b,m) {
