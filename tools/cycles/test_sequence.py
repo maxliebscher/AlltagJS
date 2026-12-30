@@ -42,14 +42,16 @@ class SequenceTest(unittest.TestCase):
         data = {"light": {"interior": {}}, "grade": {"kelvin": 5450, "exposure": .92}}
         for flags, samples, minimum, persistent in [
                 ([], 1024, 512, False),
-                (["--range", "0", "899", "--samples", "128"], 128, 128, True)]:
+                (["--range", "0", "899"], 40, 12, True),
+                (["--range", "0", "899", "--samples", "128"], 128, 12, True)]:
             args = loader.options([".", "frames here", *flags])
             self.assertEqual(args.png, Path.cwd().resolve() / "frames here")
-            with patch.object(loader, "device", return_value="GPU"):
+            with patch.object(loader, "device", return_value="OPTIX"):
                 loader.configure(scene, args, data)
             self.assertEqual(scene.cycles.samples, samples)
             self.assertEqual(scene.cycles.adaptive_min_samples, minimum)
-            self.assertEqual(scene.cycles.adaptive_threshold, .004)
+            self.assertEqual(scene.cycles.adaptive_threshold, .018 if persistent else .004)
+            self.assertEqual(scene.cycles.denoising_use_gpu, persistent)
             self.assertTrue(scene.cycles.use_adaptive_sampling)
             self.assertEqual(scene.render.use_persistent_data, persistent)
 
@@ -65,6 +67,23 @@ class SequenceTest(unittest.TestCase):
             loader.pending_frames(self.data, self.args(1,900))
         with self.assertRaises(ValueError):
             loader.pending_frames(None, a)
+
+    def test_portable_range_and_loader_override(self):
+        self.data["request"] = {"range": [0,899], "samples": 40}
+        archive = SimpleNamespace(scene={"animation": self.data})
+        for flags, frames, samples in [
+                ([], [0,899], 40),
+                (["--range", "405", "899"], [405,899], 40),
+                (["--range", "7", "8", "--samples", "96"], [7,8], 96)]:
+            args = loader.options([".", str(self.output), *flags])
+            with patch.object(loader, "options", return_value=args), \
+                    patch.object(loader, "Archive", return_value=archive), \
+                    patch.object(loader, "pending_frames", return_value=[]) as pending:
+                # Already complete. No graphics host or geometry import.
+                loader.main()
+                pending.assert_called_once_with(self.data, args)
+            self.assertEqual(args.frames, frames)
+            self.assertEqual(args.samples, samples)
 
     def test_resume_and_random_access(self):
         args = self.args(449,454)
@@ -110,6 +129,27 @@ class SequenceTest(unittest.TestCase):
         self.assertEqual(loader.pending_frames(self.data, args), [])
         self.assertEqual(scene.render.fps, 30)
         self.assertEqual((scene.frame_start, scene.frame_end), (0, 899))
+
+    def test_switch_and_hold(self):
+        self.data.update(hold=810, tracks={"lamp": dict(visibleFrom=809)})
+        lamp = SimpleNamespace()
+        scene = SimpleNamespace(render=SimpleNamespace(), frame_set=lambda n: setattr(scene,'number',n))
+        png = blank_png(self.data["size"])
+        rendered = []
+
+        def write(s, path, backend):
+            rendered.append((s.number, lamp.hide_render))
+            path.write_bytes(png)
+            return backend
+
+        with patch.multiple(loader, frame=lambda *args: None, render=write):
+            for a,b in [(808,813),(895,899)]:
+                args = self.args(a, b)
+                loader.render_sequence(scene, args, self.data, loader.pending_frames(self.data,args),
+                                       {"lamp": [lamp]}, "GPU")
+                self.assertEqual(loader.pending_frames(self.data,args), [])
+        self.assertEqual(rendered, [(808,True), (809,False), (810,False), (895,False)])
+        self.assertEqual((self.output / "frame-0899.png").read_bytes(), png)
 
 
 if __name__ == "__main__":

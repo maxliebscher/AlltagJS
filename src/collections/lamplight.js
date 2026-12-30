@@ -120,18 +120,45 @@ function latticeLamp(w,b,m) {
 }
 
 function deskLamp(w,b,m) {
-  const n=w.detail(40,20,10),H=m.height,x=m.width/2,z=m.depth/2,rim=H-.27,top=H-.052,k=.27,o={wear:.16,dirt:.04},tin=0x2d5241
-  spun(w,'foot','lacquer',cast,[[.082,0],[.085,.004],[.085,.012],[.078,.018],[.040,.026],[.022,.040],[.012,.060]],{n,...o})
-  spun(w,'stem','brass',brass,[[.0085,.055],[.0085,rim*.55],[.014,rim*.55+.004],[.016,rim*.55+.014],[.014,rim*.55+.024],[.007,rim*.55+.028],[.007,H-.16],[.017,H-.155],[.017,H-.115],[.006,H-.105],[.006,top]],{n:w.detail(20,10,6),wear:.3,dirt:.04})
-  // Folded shade: painted outside, white inside, a small vent box on top.
-  loft(w,'shade','lacquer',tin,[[rim,x-.002,z-.002],[rim+.001,x,z],[rim+.016,x,z],[rim+.017,x-.003,z-.003],[top,x*k,z*k]],{caps:[false,true],k:1,...o})
-  loft(w,'shade.inside','china',0xe9e6da,[[top-.003,x*k-.003,z*k-.003],[rim+.017,x-.006,z-.006],[rim,x-.002,z-.002]],{caps:[true,false],k:1,wear:0,dirt:.02})
-  loft(w,'vent','lacquer',tin,[[top-.002,x*k*.80,z*k*.80],[H-.010,x*k*.80,z*k*.80],[H-.010,x*k*.90,z*k*.90],[H,x*k*.90,z*k*.90]],{caps:[false,true],k:1,...o})
-  if (w.lod!=='far') for (const s of signs) rod(w,'carrier.'+s,'brass',brass,[0,H-.125,0],[s*x*k*.9,top-.01,0],.003,{wear:.3})
+  const n=w.detail(72,32,14),H=m.height,x=m.width/2,z=m.depth/2,rim=H-.27,top=H-.052,k=.27,o={wear:.16,dirt:.04},tin=0x2d5241
+  spun(w,'foot','lacquer',cast,[[0,0],[.082,0],[.085,.004],[.085,.012],[.078,.018],[.040,.026],[.022,.040],[.012,.060],[.0085,.060]],{n,...o})
+  spun(w,'stem','brass',brass,[[.0085,.060],[.0085,rim*.55],[.014,rim*.55+.004],[.016,rim*.55+.014],[.014,rim*.55+.024],[.007,rim*.55+.028],[.007,H-.16],[.017,H-.155],[.017,H-.115],[.006,H-.105],[.006,top]],{n:w.detail(36,16,8),wear:.3,dirt:.04})
+  // Folded shade with turned seams. Both skins meet on the lower return.
+  const corners=w.detail(5,3,1),shade={caps:[false,true],k:corners,...o}
+  loft(w,'shade','lacquer',tin,[[rim,x-.002,z-.002,.008],[rim+.002,x-.001,z-.001,.009],[rim+.016,x-.001,z-.001,.009],
+    [rim+.018,x-.003,z-.003,.008],[top-.003,x*k+.002,z*k+.002,.005],[top,x*k,z*k,.004]],shade)
+  loft(w,'shade.inside','china',0xe9e6da,[[top-.003,x*k-.003,z*k-.003,.004],[rim+.017,x-.006,z-.006,.006],[rim,x-.002,z-.002,.008]],{caps:[true,false],k:corners,wear:0,dirt:.02})
+  const a=x*k*.8,d=z*k*.8
+  loft(w,'vent','lacquer',tin,[[top,a-.004,d-.004,.003],[H-.010,a-.004,d-.004,.003],[H-.010,x*k*.9,z*k*.9,.005],[H-.003,x*k*.9,z*k*.9,.005],[H,x*k*.9-.003,z*k*.9-.003,.004]],shade)
+  if (w.lod!=='far') {
+    ring(w,'foot.bead','brass',brass,[0,.018,0],.077,.0021,{n,...o})
+    for (const y of [.059,rim*.55+.004,rim*.55+.024])
+      ring(w,'fillet.'+y,'brass',brass,[0,y,0],y===.059?.0125:.014,.0016,{n:n/2,...o})
+    // The top and bottom lips and the four brass corner folds are separate
+    // from the green panels so their highlights survive backlighting.
+    for (const [i,y,X,Z,r] of [[0,rim+.006,x,z,.010],[1,top-.003,x*k+.004,z*k+.004,.006]]) {
+      loft(w,'bead.'+i,'brass',brass,[[y-.003,X-.002,Z-.002,r-.002],[y-.002,X,Z,r],[y+.002,X,Z,r],[y+.003,X-.002,Z-.002,r-.002]],{...shade,caps:[false,false]})
+    }
+    for (const s of signs) {
+      rod(w,'carrier.'+s,'brass',brass,[0,H-.125,0],[s*x*k*.9,top-.003,0],.003,{wear:.3})
+      for (const t of signs) rod(w,'seam.'+s+'.'+t,'brass',brass,
+        [s*(x-.004),rim+.016,t*(z-.004)],[s*x*k,top-.003,t*z*k],.0023,{...o})
+    }
+  }
+  if (w.lod==='near') {
+    // Cut vertical slots between the stiles of the vent cover.
+    const cover=(id,X,Z,y,Y,u,v)=>slab(w,id,'lacquer',tin,[X,Z],[y,Y],{at:[u,v],r:.001,ease:.0006,k:2,...o})
+    for (const s of signs) {
+      cover('cheek.'+s,.002,d,top,H-.010,s*(a-.002),0)
+      const pitch=(a-.004)*2/9
+      for (const [j,y] of [top,H-.018].entries()) cover('rail.'+s+'.'+j,a-.004,.002,y,y+.008,0,s*(d-.002))
+      for (let i=-4;i<=4;i++) cover('stile.'+s+'.'+i,pitch*.26,.002,top+.008,H-.018,pitch*i,s*(d-.002))
+    }
+  }
   // Bulb below the socket, with its cap and a pull chain.
   for (const s of signs) {
     const c=[s*.045,0,0];if (w.lod!=='far') rod(w,'arm.'+s,'brass',brass,[0,H-.135,0],[s*.045,H-.145,0],.005,{wear:.3})
-    spun(w,'cap.'+s,'brass',brass,[[.014,H-.178],[.014,H-.150],[.008,H-.142],[0,H-.142]],{at:c,n:w.detail(16,10,6),wear:.3})
+    spun(w,'cap.'+s,'brass',brass,[[.012,H-.178],[.014,H-.178],[.014,H-.150],[.008,H-.142],[0,H-.142]],{at:c,n:w.detail(16,10,6),wear:.3})
     spun(w,'bulb.'+s,'china',opal,[[0,H-.250],[.014,H-.246],[.026,H-.230],[.026,H-.212],[.014,H-.180],[.012,H-.172]],{at:c,n:w.detail(20,12,6),wear:0,dirt:0})
   }
   if (w.lod==='near') {const p=[.0,H-.15,.017];w.sweep('chain','brass',brass,path(26,t=>[0,mix(p[1],rim-.035,t),mix(p[2],.03,min(1,t*4))]),(t,i)=>i%2?.0021:.0010,{n:6,wear:.3});spun(w,'chain.end','brass',brass,[[0,rim-.050],[.005,rim-.046],[.005,rim-.038],[0,rim-.033]],{at:[0,0,.03],n:10,wear:.3})}

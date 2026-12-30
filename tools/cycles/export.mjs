@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { parseArgs } from 'node:util'
+import { copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, resolve } from 'node:path'
 import { MeshStandardMaterial, Vector3 } from 'three'
 import { exportScene, sunlight } from './core/index.mjs'
 import { checkArchive } from './core/check.mjs'
-import { film, views } from './camera.mjs'
-import { bakeFilm, checkFilmArchive, frameCount, lensAt } from './motion.mjs'
+import { film, frameCount, views } from './camera.mjs'
+import { bakeFilm, checkFilmArchive, lensAt } from './motion.mjs'
 import { verify } from './check.mjs'
 import { openings, room } from './hall.mjs'
 import { dress } from './layout.mjs'
@@ -16,8 +17,8 @@ const output = fileURLToPath(new URL('../../test-results/cycles/', import.meta.u
 const names = [...Object.keys(views),'film','all']
 
 export function options(argv, render=false) {
-  const flags={time:{type:'string'}}
-  if (render) Object.assign(flags,{range:{type:'string'},samples:{type:'string'},output:{type:'string'}})
+  const flags={time:{type:'string'},range:{type:'string'},samples:{type:'string'}}
+  if (render) flags.output={type:'string'}
   const {positionals,values} = parseArgs({args:argv,allowPositionals:true,options:flags})
   const [view,end] = positionals
   const sequence=values.range!==undefined
@@ -31,13 +32,14 @@ export function options(argv, render=false) {
   const samples=values.samples===undefined ? undefined : Number(values.samples)
   if (samples!==undefined && (!Number.isSafeInteger(samples) || samples<1))
     throw Error('Expected a positive integer for --samples')
+  if (!render && samples!==undefined && !sequence) throw Error('Use --samples with --range when exporting')
   if (values.output!==undefined && (!sequence || !values.output.trim()))
     throw Error('--output needs a frame directory and --range')
   const time = values.time===undefined ? undefined : Number(values.time)
   if (time!==undefined && (!values.time.trim() || !Number.isFinite(time) || time<0 || time>film.duration))
     throw Error('Expected --time in seconds from 0 to 30')
   if (view==='all' && time!==undefined) throw Error('Choose a single view for --time')
-  return {view,time,range,samples,frames:sequence ? resolve(values.output ?? join(output,'frames')) : undefined}
+  return {view,time,range,samples,frames:sequence ? resolve(values.output ?? join(output,'trailer-frames')) : undefined}
 }
 
 function surface(mesh) {
@@ -84,12 +86,15 @@ export function daylight(stage) {
     new Vector3((p.min[0]+p.max[0])/2,p.min[1]-.016,(p.min[2]+p.max[2])/2)
       .applyMatrix4(desk.copies[0].matrix).toArray())
   assert.equal(bulbs.length,2)
+  const lamp=stage.stock.get('handLantern')
+  const wick=lamp.model.parts.find(p=>p.id==='wick.char')
+  const lantern=new Vector3(0,wick.max[1]+.017,0).applyMatrix4(lamp.copies[0].matrix).toArray()
   return sunlight([-1,.397,-.213],{
     color:[1,.846,.665], energy:10.8, angularDiameter:.054, clouds:.16,
     turbidity:2.65, clear:.355, skyStrength:1.28,
     interior:{
       min:[room.west,0,room.back], max:[room.east,room.high,room.front],
-      scatter:.0011, anisotropy:.31, openings, skyColor:[.9,.95,1], bulbs
+      scatter:.0011, anisotropy:.31, openings, skyColor:[.9,.95,1], bulbs, lantern
     }
   })
 }
@@ -113,17 +118,19 @@ export function budget({counts:c,lens,materials}) {
   return bytes/1024**3
 }
 
-export function exportView({view,time}) {
+export function exportView({view,time,range,samples}) {
   const animate=(view==='film' || view==='all') && time===undefined
+  // Keep the portable sequence intact when checking an individual shot.
+  const directory = join(output,view==='film' && !animate ? 'film-frame' : view)
   if (view==='film') time ??= 0
-  const directory = join(output,view)
   const shots = (view==='all' ? Object.keys(views) : [view]).map(name=>picture(name,time))
   const stage = createStage(), finishes=[]
   try {
     dress(stage)
     stage.assemble()
     verify(stage,time)
-    const animation=animate ? bakeFilm(stage,time ?? film.duration) : undefined
+    const animation=animate ? bakeFilm(stage,time ?? film.duration,finishes) : undefined
+    if (range) animation.request={range,samples}
     lightLamp(stage,finishes)
     exportScene(directory,{
       root:stage.root, view:shots[0].view, lens:shots[0].lens, animation,
@@ -140,7 +147,11 @@ export function exportView({view,time}) {
   const scene=checkArchive(directory)
   assert.deepEqual(scene.lens,shots[0].lens)
   if (view==='all') assert.deepEqual(scene.batch,shots)
-  if (animate) checkFilmArchive(scene)
+  if (animate) {
+    checkFilmArchive(scene)
+    for (const name of ['film.json','film-sounds.json'])
+      copyFileSync(new URL(name,import.meta.url),join(directory,name))
+  }
   assert.equal(scene.time,time ?? film.duration)
   assert.equal(scene.materials.pane.kind,'pane')
   assert.equal(scene.materials['alltag.window'].kind,'pane')

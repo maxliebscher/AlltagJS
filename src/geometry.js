@@ -113,7 +113,7 @@ export class Builder {
   }
   detail(a,b,c){return this.near?a:this.far?c:b}
   add(id,slot,geo,options={}) {
-    const {rig=this.rig,color=tint[slot],wear=0,dirt=0,shade,offset=true}=options
+    const {rig=this.rig,color=tint[slot],wear=0,dirt=0,shade,offset=true,uvRepeat=1}=options
     orient(geo,options)
     const serial=this.names.get(id)??0
     this.names.set(id,serial+1)
@@ -143,7 +143,7 @@ export class Builder {
       else dest.rgb.push((r*(1-k)+.36*k)*intensity,(g*(1-k)+.29*k)*intensity,(b*(1-k)+.22*k)*intensity)
       dest.mask.push(abrasion,grime,exposure)
       dest.tints.push(byte(r),byte(g),byte(b),255)
-      dest.uv.push((uv?.getX(i)??x)+u,(uv?.getY(i)??z)+v)
+      dest.uv.push((uv?.getX(i)??x)*uvRepeat+u,(uv?.getY(i)??z)*uvRepeat+v)
       dest.p.push(x,y,z)
       dest.n.push(n.getX(i),ny,n.getZ(i))
     }

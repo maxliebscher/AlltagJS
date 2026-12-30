@@ -245,7 +245,8 @@ export function sceneWriter(directory, file, palette = {}, adapter = {}) {
     const mat = material(mesh), world = mesh.matrixWorld.toArray();
     finite(world, part);
     const item = { part, evidence, geometry: gid, material: mat, world };
-    if (mesh.userData.motion) item.motion = mesh.userData.motion;
+    const motion = mesh.userData.motion ?? mesh.material.userData.motion;
+    if (motion) item.motion = motion;
     let matrices;
     if (mesh.isInstancedMesh) {
       matrices = floats(mesh.instanceMatrix, mesh.count);

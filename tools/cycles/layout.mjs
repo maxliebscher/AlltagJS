@@ -73,7 +73,7 @@ export function dress(stage) {
   }
 
   // One uninterrupted centre aisle between the two sorting benches.
-  const left = bench(frame(-1.611,10.318,20),2.18,.934,1.052,'shelf')
+  const left = bench(frame(-1.611,10.318,20),2.18,.934,1.052,'shelf',['oak','chestnut','oak','ash','stained'])
   put(left,'gearPair',.613,-.151,-11)
   put(left,'typewriter',-.025,-.054,-8)
   put(left,'handLantern',-.452,-.026,15)
@@ -83,7 +83,10 @@ export function dress(stage) {
   put(left,'letterSet',-.208,.307,8)
   put(left,'bookPile',-.914,-.162,8)
   put(left,'lunchPail',-.658,-.031,12)
-  const right = bench(frame(1.992,10.544,-28),2.436,1.086,.917)
+  put(left,'boundBook',-.931,.16,7)
+  put(left,'paperBag',-.555,-.288,-8)
+  put(left,'roomKey',.125,.349,-23,180)
+  const right = bench(frame(1.992,10.544,-28),2.436,1.086,.917,'beech',['ash','oak','ash','chestnut','oak','stained'])
   put(right,'balanceScale',-.817,-.072,7)
   put(right,'appleBasket',-.181,-.244,4)
   put(right,'coffeePot',.125,.192,217)
@@ -96,8 +99,13 @@ export function dress(stage) {
   put(right,'stonewareCrock',.947,-.275)
   put(right,'enamelBowl',.794,.208,-4)
   put(right,'butterDish',.411,.327,19)
+  put(right,'teaCan',.139,-.293,21)
+  put(right,'honeyPot',-.398,.211,11)
+  put(right,'bailJar',-.529,.355,-19)
+  put(right,'measuringJug',1.076,.108,-32)
+  put(right,'tastingCup',-.137,.079,-8)
 
-  // The watch, its chain and the telegraph key are the first reveal.
+  // Keep the pipe and the room key apart behind the spinning top.
   const desk = bench(frame(-1.036,1.111,18),2.08,1.17,1.018,'shelf')
   put(desk,'pocketWatch',.3175,.3384,-30)
   put(desk,'telegraphKey',.317,.14,-7)
@@ -106,11 +114,11 @@ export function dress(stage) {
   put(desk,'playingCards',.741,.249,-12)
   put(desk,'spinningTop',.094,.289)
   put(desk,'messagePad',-.167,.217,14)
-  put(desk,'tobaccoPipe',.064,.125,12)
+  put(desk,'tobaccoPipe',-.041,.004,12)
   put(desk,'bookPile',-.721,-.196,7)
   put(desk,'openBook',-.659,.179,-15)
   put(desk,'deskBell',-.326,-.077)
-  put(desk,'roomKey',.169,-.048,7,180)
+  put(desk,'roomKey',.324,-.063,7,180)
 
   // The two saddles meet the continuous flat keel. No bounding box of
   // either trestle extends up into the strakes.
@@ -137,7 +145,7 @@ export function dress(stage) {
     ['gladstoneBag',-1.52,7.17,-17], ['hatBox',-1.3,8.17],
     ['steamerRug',-1.99,8.41,12], ['clothBundle',-2.91,8.64,-11],
     ['iceCart',3.698,3.453,-51], ['handcart',3.103,7.01,17],
-    ['foldingChair',2.362,7.628,-48], ['wickerHamper',1.987,8.56,-8],
+    ['foldingChair',2.362,7.628,-48], ['wickerHamper',3.099,8.682,17],
     ['picnicBasket',1.189,5.379,21], ['canvasDeckchair',3.9,7.83,-23],
     ['rockingChair',-7.004,12.875,29], ['footStool',-6.467,13.349,-12],
     ['coatStand',-3.346,9.23], ['umbrellaStand',-3.856,8.786,-8]

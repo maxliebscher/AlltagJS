@@ -21,57 +21,69 @@ The last command builds and checks one archive, imports the hall once and render
 | `gallery-garden.webp` | 1920 × 1080 | `node tools/cycles/render.mjs garden` |
 | `gallery-desk.webp` | 1920 × 1080 | `node tools/cycles/render.mjs desk` |
 
-## Film
+## Trailer
 
-[film.json](film.json) holds seconds, eye and aim in metres, focal length in millimetres on a 36 mm gate, f-number and absolute control keys. The camera pulls back from the watch and settles on the overview at 30 seconds. The stills use that final pose. `film` starts at zero.
+[film.json](film.json) describes the cut at **30 fps, 1280 × 720**. Frames start at zero. The first six cuts are hard cuts. The camera stays with the top as it falls onto its painted side, then pulls back to the published overview. The last three seconds leave the rafters clear for a title in the edit.
 
-```sh
-node tools/cycles/export.mjs film --time 2.4
-node tools/cycles/render.mjs film --time 2.4
-```
+| Frames, inclusive | Start in seconds | Model ID | Action |
+| --- | ---: | --- | --- |
+| 0–71 | 0.000 | `pocketWatch` | The gilt cover opens on the desk. |
+| 72–137 | 2.400 | `gearPair` | The crank turns the large wheel. The smaller gear turns twice as fast. |
+| 138–213 | 4.600 | `telegraphKey` | The lever sends GO in Morse code (`--. ---`). |
+| 214–279 | 7.133 | `violinCase` | The lid lifts to reveal the violin against blue lining. |
+| 280–350 | 9.333 | `typewriter` | Four strikes advance the carriage four columns. The carriage returns. |
+| 351–413 | 11.700 | `balanceScale` | The pans swing and settle level. |
+| 414–473 | 13.800 | `spinningTop` | The painted shoulder turns above the steel point. |
+| 474–809 | 15.800 | Reveal | The camera crosses the aisle and rises over the gears. |
+| 810–899 | 27.000 | Overview | Locked picture, no lettering. |
 
-`overview --time 2.4` follows the same camera. Other views keep their camera and sample the controls at that time. A timed render writes one 16-bit PNG. Each export replaces the archive for that view.
+### Reveal cues
 
-### Pullback cues
-
-| Seconds | Movement | Position in the picture |
+| Frames | Model ID | Where to look |
 | --- | --- | --- |
-| 0–2.8 | The watch lid opens to reveal the hands. | Left of centre, chain curving right |
-| 3.8–6.1 | The telegraph key taps twice. | Top centre to centre |
-| 8.9–13.3 | The postcard rack turns. | Right towards centre |
-| 14.6–18.1 | The blue pump handle strokes and returns. | Upper left |
-| 17.3–20.6 | The picnic basket opens. | Lower right, beside the aisle |
-| 20.7–24.9 | The two brass gears turn together. | Lower left |
-| 21.5–25.6 | The ice cart lid lifts and slides back. | Right, below the striped awning |
-| 23–26.4 | The typewriter carriage travels. | Lower left, just left of the gears |
-| 25.5–29.8 | The balance pans rock and settle. | Lower right, left of the coffee pot |
-| 26.1–29.6 | The red coffee pot lid swings up and down. | Lower right corner |
+| 474–514 | `spinningTop` | The top slows and tips over at the centre of the desk. |
+| 541–617 | `postcardStand` | The rack turns on the right, in front of the boat. |
+| 584–651 | `newsKiosk` | The shutters rise behind the boat, just right of centre. |
+| 614–670 | `handPump` | The long handle dips and returns as the blue pump enters from the left. |
+| 636–694 | `travellingCoach` | A door opens to the right of the kiosk. |
+| 672–725 | `picnicBasket` | The wicker lid lifts on the floor, right of the aisle. |
+| 684–785 | `gearPair` | The teeth enter from the lower left. Focus passes across the wheels. |
+| 699–749 | `wheelChandelier` | Eight globes come on in succession above the kiosk. |
+| 734–805 | `balanceScale` | The pans move again on the right worktop. |
 
-### Rendering on two machines
+[film-sounds.json](film-sounds.json) gives the frame, seconds, model ID and sound for manual editing. Use `frame` for sync. `time` is rounded to six decimal places. `until` includes the last frame of a sustained sound. `pitchFrames` gives the individual gear pitches. The file contains cues only.
 
-The film has **900 frames at 30 fps**, numbered **0–899 inclusive**. Each frame samples the camera and controls at `frame / 30` seconds. The final six frames hold the overview. Run one command on each machine in its own copy of this checkout. The sample count below is an example.
+### Render the trailer
 
-```sh
-node tools/cycles/render.mjs film --range 0 449 --samples 256
-node tools/cycles/render.mjs film --range 450 899 --samples 256
-```
-
-Each command imports one scene, then updates its camera and moving parts in the same Blender process. Output is 1280 × 720 RGB16 PNG in `test-results/cycles/frames/frame-0000.png` through `frame-0899.png`. Use `--output path/to/frames` to choose another folder. Relative paths start at the working directory.
-
-To share a single export, run `node tools/cycles/export.mjs film` once. Copy the entire `test-results/cycles/film/` directory, including its loader, to both machines. For example, with the copy in `./film`, run the following for the second half.
+From the repository root, this command builds and checks the scene, imports it once and renders the inclusive range.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P film/cycles_renderer.py -- film frames --range 450 899 --samples 256
+node tools/cycles/render.mjs film --range 0 899 --samples 40
 ```
 
-Untimed `film` and `all` exports include the full animation. Both commands can resume after interruption. A frame gets its final name only after the render succeeds. The loader skips an existing PNG with the expected dimensions, RGB depth and end marker. Choose a fresh output directory when changing the scene or sample count.
+Frames are RGB16 PNGs in `test-results/cycles/trailer-frames/`, from `frame-0000.png` to `frame-0899.png`. Use `--output path/to/frames` to choose another folder. Relative paths start at the working directory. Use a fresh directory after changing the scene or the sample count.
+
+To export without rendering, run `node tools/cycles/export.mjs film --range 0 899 --samples 40`. Copy the entire `test-results/cycles/film/` folder to a render machine. It contains the loader, meshes, textures, cameras, object transforms and cues. **Run this command inside that folder** with Blender on PATH.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P cycles_renderer.py -- . ../trailer-frames --range 0 899 --samples 40
+```
+
+For two machines use `--range 0 404` and `--range 405 899`. The loader renders the first requested hold frame once per run and copies it through the hold. This keeps the grain still and leaves about 405 renders per machine. Explicit loader flags override the exported range and samples. A range uses persistent scene data and defaults to 40 samples. Check the first render time, subsequent peak time and count over eight seconds in the log.
+
+Restart with the same command after an interruption. Only complete RGB16 frames of the right size with a PNG end marker are skipped. The loader writes to a temporary file before renaming it. Each frame has absolute poses, so ranges can start during a key strike or midway through the lamp sequence.
+
+For a single frame, `node tools/cycles/export.mjs film --time 9.7` writes frame 291 to a separate `film-frame/` archive. `overview --time` follows the film camera. Other views keep their camera and sample the controls at that time. Lens keys use metres for eye, aim and focus, millimetres for focal length on a 36 mm gate and an f-number for aperture.
 
 ## Checks
 
-The check lists missing public kinds, measures the visible meshes and checks oriented bounds against props, walls and joinery. It traces connected fixtures back to the floor. On a modelled counter it tests bottom vertices against the supporting triangles. The fitting tolerance is 0.5 mm. These checks cover placement, without simulating structural loads.
+`node tools/cycles/check.mjs` lists missing kinds and tests support, oriented bounds, walls, joinery, aisles and the share crop. It checks prop contacts on the flat part of the rounded boards, with a 0.5 mm fitting tolerance. Each animated channel gets 65 poses and 64 intermediate probes.
 
-The centre aisle is 95 cm wide. The loading bay and boat store each have a clear aisle at least a metre wide. The main subjects must fit the overview and the inner 80% of the share image. The complete camera curve needs 8 cm clearance. Moving props use swept bounds from 65 poses and 64 intermediate checks.
+Camera clearance must be at least 8 cm along each continuous move. The check projects the moving parts throughout each close shot, tests sightlines and daylight paths, and checks each globe when it comes on. It also checks the Morse rhythm, typewriter advances, gear pitches, sound cues and the locked overview. These are geometry and timing tests. Check final exposure, focus, noise, VRAM and frame time on the GPU.
 
-At every frame of a cue the check projects the whole prop, then traces a sightline and a daylight path through an opening to a moving surface. It also checks focus on the watch for the first three seconds. These geometric tests cannot predict final exposure or noise. Run `python -B tools/cycles/test_sequence.py` to test range splitting, skipped frames and interrupted writes without a graphics host.
+```sh
+node tests/mechanisms.test.js
+python -B tools/cycles/test_sequence.py
+```
 
-The exporter reads back each compressed buffer and texture. Its memory allowance includes geometry, instances, acceleration structures, image buffers and overhead. Check peak VRAM on the render machine. Inspect window transmission, sun shafts, shadow noise and the close focus on the watch before committing to a sequence.
+The first command tests the seven mechanisms on their posed meshes. The second uses a stand-in renderer to exercise range splitting, resume, interrupted writes, lamp switches and the hold.

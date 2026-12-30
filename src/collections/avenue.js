@@ -246,6 +246,16 @@ function newsKiosk(w,b,m) {
     if (m.words&&!far) {
       const word=open?'ERFRISCHUNGEN':i===1?'TABAK':i===n-1?'ZEITUNGEN':door?'':i%2?'ZEITSCHRIFTEN':'LIMONADE',room=2*bw-.11
       if (word) {const s=min(bh*.92,bh*.92*room/measure(word,bh*.92));flat(id('word'),'lacquer',0xd8b668,lettering(word,s,{map:(x,y)=>[x,by-s/2+y,zf+(near?.0100:.0115)],weight:.17}))}
+    } else if (!m.words&&!far) {
+      // The unlettered fascia carries a gilt lozenge with tapered rules.
+      const end=bw-.044,r=min(bh*.62,end*.34),mark=[],P=(x,y)=>[x,by+y,zf+.00894]
+      for (const s of signs) {
+        mark.push([P(s*r*1.6,0),P(0,s*r),P(0,s*r*.70),P(s*r*1.10,0)],
+          [P(-s*r*1.6,0),P(0,s*r),P(0,s*r*.70),P(-s*r*1.10,0)].reverse())
+        mark.push([P(s*r*2,-s*.008),P(s*end,-s*.003),P(s*end,s*.003),P(s*r*2,s*.008)])
+      }
+      mark.push([P(0,-r*.34),P(r*.50,0),P(0,r*.34),P(-r*.50,0)])
+      flat(id('gilding'),'lacquer',0xdfb865,mark)
     }
     // Eaves gutter over a scalloped sheet valance.
     girdle(w,id('eaves'),'zinc',0x59645f,[[E-.030,V-.018],[E-.006,V-.018],[E-.004,V-.006],...swell([E-.006,V-.006],[E,V+.034],.008,w.detail(6,3,1)).slice(1,-1),[E,V+.036],[E-.010,V+.040],[E-.030,V+.030]],a,{wear:.1,dirt:.04})

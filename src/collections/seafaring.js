@@ -76,7 +76,7 @@ const emitters={
     spun(w,'filler','brass',metal,[[.0105,.050],[.0105,.0665],[.0085,.069],[0,.069]],{at:[.052,0,.0],n:w.detail(20,12,7),...o,light:u=>.9+.1*cos(u*TAU*16)})
     rod(w,'spindle','brass',metal,[0,.0715,.030],[0,.0715,.066],.0018,{n:w.detail(8,6,4)})
     spun(w,'wheel','brass',metal,[[0,.064],[.0085,.0645],[.0085,.0685],[0,.069]],{axis:'z',at:[0,.0715,0],n:w.detail(24,14,8),light:u=>.85+.15*cos(u*TAU*20)})
-    spun(w,'burner','brass',0xa07c3c,[[.020,.079],[.022,.088],[.014,.100],[.006,.104],[.006,.100]],{n:w.detail(28,16,9),light:(u,r,y)=>y>.084&&y<.097&&cos(u*TAU*12)>.3?.45:1,...o})
+    spun(w,'burner','brass',0xa07c3c,[[.020,.078],[.022,.088],[.014,.100],[.006,.104],[.0048,.104],[.0048,.100]],{n:w.detail(28,16,9),light:(u,r,y)=>y>.084&&y<.097&&cos(u*TAU*12)>.3?.45:1,...o})
     b.box('wick','cloth',[0,.106,0],[.010,.010,.0022],{color:0xd8cba8,radius:.0004})
     if (w.lod!=='far') b.box('wick.char','cloth',[0,.1105,0],[.0098,.004,.0024],{color:0x1d1916,radius:.0004})
     // Blown globe between two seats.
@@ -85,7 +85,7 @@ const emitters={
     spun(w,'globe.in','window',0xdde6e2,globe.map(([r,y])=>[r-.0018,y]).reverse(),{n,...quiet})
     // Cap with a ring of vents, gallery and finial.
     spun(w,'cap','brass',metal,[[.036,.200],[.046,.202],[.047,.210],[.040,.213],[.040,.236],[.052,.240],[.0525,.244],[.030,.262],[.014,.268],[.012,.276],[.006,.281],[0,.282]],{n,...o})
-    if (w.lod!=='far') for (let i=0;i<w.detail(16,10,0);i++) {const a=i/w.detail(16,10,1)*TAU;placed(w,[.0402*sin(a),.2245,.0402*cos(a)],[0,a,0],()=>slabDisc(w,'vent.'+i,0x17130f,.0042))}
+    if (w.lod!=='far') for (let i=0;i<w.detail(16,10,0);i++) {const a=i/w.detail(16,10,1)*TAU;placed(w,[.03948*sin(a),.2245,.03948*cos(a)],[0,a,0],()=>slabDisc(w,'vent.'+i,0x17130f,.0042,true))}
     // Guard: four bowed wires and two hoops.
     for (let i=0;i<4;i++) {const a=(i+.5)*PI/2;wire(w,'guard.'+i,'brass',metal,[[.070,.054,0],[.0755,.090,0],[.0765,.135,0],[.068,.180,0],[.045,.206,0]].map(([r,y])=>[r*sin(a),y,r*cos(a)]),.0016,{steps:w.detail(16,9,5),n:w.detail(7,5,4),...o})}
     for (const [y,r] of [[.105,.0763],[.160,.0728]]) ring(w,'hoop.'+y,'brass',metal,[0,y,0],r,.0015,{n,sides:w.detail(7,5,4),...o})
@@ -383,8 +383,8 @@ const emitters={
   },
 }
 /** Dark round opening facing +Z. */
-function slabDisc(w,id,color,r) {
-  w.skin(id,'paint',color,w.detail(14,9,6),1,(u,v)=>[r*v*cos(u*TAU),r*v*sin(u*TAU),.0006,u,v,1],{seam:true,centre:true,...quiet})
+function slabDisc(w,id,color,r,reverse=false) {
+  w.skin(id,'paint',color,w.detail(14,9,6),1,(u,v)=>[r*v*cos(u*TAU),r*v*sin(u*TAU),.0006,u,v,1],{seam:true,centre:true,reverse,...quiet})
 }
 export function emit(b,plan) {
   emitters[plan.kind](dressed(b),b,plan.measures)

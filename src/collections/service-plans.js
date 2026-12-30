@@ -4,7 +4,7 @@ import { X, Y, Z, O, hinge } from '../math.js'
 const signs=[-1,1]
 export const specs = {
   // Front-strike machine. key sends one type bar to the platen, carriage runs a full line.
-  typewriter: {family:'market',size:[0.342,0.286,0.324],state:{key:0,carriage:.35},measures:{pivot:[0,.085,-.008],bar:.0797,strike:2.40,platen:[0,.158,-.061],travel:.12,letter:[-.0103,.0800,.112]}},
+  typewriter: {family:'market',size:[0.342,0.286,0.324],state:{key:0,carriage:.35},measures:{pivot:[0,.085,-.008],bar:.0797,strike:2.40,platen:[0,.158,-.061],travel:.12,letter:[.01125,.0729,.125]}},
   telegraphKey: {family:'market',size:[0.167,0.057,0.102],state:{press:0},measures:{pivot:[-.012,.034,0],dip:.055,knob:[.052,.0545,0]}},
   headphones: {family:'market',size:[0.216,0.049,0.244],measures:{cup:.031,gap:.078}},
   messagePad: {family:'market',size:[0.149,0.027,0.21],measures:{half:[.074,.105],top:.016}},

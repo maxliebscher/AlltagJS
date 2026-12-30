@@ -23,6 +23,10 @@ const finishes = {
   pine:    [0x8d7964, 'timber', .75],
   beech:   [0xb8a58d, 'timber', .72],
   shelf:   [0xa49078, 'timber', .73],
+  oak:     [0x825c40, 'timber', .66],
+  chestnut:[0x735039, 'timber', .68],
+  ash:     [0x946f4e, 'timber', .63],
+  stained: [0x855f42, 'timber', .71],
   board:   [0x4c5d54, 'timber', .8],
   toolboard:[0x879a91, 'timber', .81],
   iron:    [0x363732, 'standard', .56, .57],
@@ -61,10 +65,14 @@ export function carpentry(stage) {
   function draw() {
     for (const {w,h,d,bevel,finish,axis,matrices} of batches.values()) {
       const [color,kind,roughness,metalness=0] = finishes[finish]
-      const name = kind === 'timber' ? finish + '.' + axis : finish
+      const top = ['oak','chestnut','ash','stained'].includes(finish)
+      const size = top ? '.'+w.toFixed(4)+'x'+d.toFixed(4) : ''
+      const name = kind === 'timber' ? finish + '.' + axis + size : finish
       if (!materials.has(name)) {
         const mat = new MeshStandardMaterial({name,color,roughness,metalness})
         mat.userData = {kind,grainAxis:axis}
+        if (top) mat.userData.worktop = [w,h,d]
+        if (finish==='stained') mat.userData.cup = w>2.1 ? -.325 : .367
         materials.set(name,mat)
       }
       const g = bevel ? new RoundedBoxGeometry(w,h,d,1,bevel) : new BoxGeometry(w,h,d)
@@ -79,8 +87,16 @@ export function carpentry(stage) {
     return block(offset(at,(x1+x0)/2,0),length,depth,y-width/2,y+width/2,finish,0,Math.atan2(y1-y0,x1-x0))
   }
 
-  function bench(at, w, d, h=.91, finish='beech') {
-    const top = block(at,w,d,h-.058,h,finish,.004)
+  function bench(at, w, d, h=.91, finish='beech', courses) {
+    let top
+    if (courses) {
+      // Flush boards between two breadboard ends. The narrow roundovers
+      // form a real stopped joint and catch the light even at a low angle.
+      const end=.071, step=d/courses.length
+      const boards=courses.map((wood,i)=>block(offset(at,0,(i+.5)*step-d/2),w-2*end,step,h-.058,h,wood,.0014))
+      for (const s of [-1,1]) boards.push(block(offset(at,s*(w-end)/2,0),end,d,h-.058,h,'oak',.002))
+      top={...at,w,d,top:h,id:boards[0].id+'.top',boards,bevel:.002}
+    } else top=block(at,w,d,h-.058,h,finish,.004)
     for (const s of [-1,1]) {
       const x = s*(w/2-.16)
       for (const side of [-1,1]) {
