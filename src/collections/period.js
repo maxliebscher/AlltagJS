@@ -116,11 +116,24 @@ const emitters={
       bead(w,'stud.'+s,[s*.128,.18,.156],.005)
     }
     w.rig='lid'
-    spun(w,'lid','wood',tone(w,7,[0xb78a52,0xc79b61]),[[0,.24],[.248,.24],[.258,.245],[.258,.258],[.25,.266],[0,.266]],{squash:.69,n:w.detail(64,36,20)})
+    const lidColor=tone(w,7,[0xb78a52,0xc79b61]),n=w.detail(92,44,20)
+    // A flat board with straight grain on both faces. Wrapping a lathe UV
+    // across the centre of a flat lid made a pinwheel of the fibres.
+    spun(w,'lid','wood',lidColor,[[.248,.24],[.255,.242],[.258,.246],[.258,.257],[.256,.261],[.25,.266]],{squash:.69,n})
+    for (const [i,r] of [.248,.25].entries()) w.skin('lid.face.'+i,'wood',lidColor,n,1,(u,v)=>{
+      const x=r*v*sin(TAU*u),z=.69*r*v*cos(TAU*u)
+      return [x,i?.266:.24,z,x/.28,z/.28,.98]
+    },{seam:true,centre:true,reverse:i===1})
+    if (w.lod!=='far') w.sweep('lid.bead','wood',0x88562e,path(n,t=>[.239*sin(TAU*t),.2659,.165*cos(TAU*t)]),.0014,{closed:true,n:w.detail(8,5,4)})
     for (const s of signs) {
       const x=s*.128
       wire(w,'strap.'+s,'cloth',c,[[x,.244,-.16],[x,.266,-.157],[x,.269,-.136],[x,.269,0],[x,.269,.136],[x,.266,.157],[x,.247,.161],[x,.207,.161]],[.018,.003],{normal:[1,0,0]})
       slab(w,'clasp.'+s,'brass',gold,[.023,.005],[.208,.227],{at:[x,.161]})
+      if (w.lod!=='far') {
+        slab(w,'clasp.leather.'+s,'cloth',c,[.016,.001],[.212,.223],{at:[x,.166],r:.002,ease:0})
+        rod(w,'clasp.pin.'+s,'brass',gold,[x,.210,.167],[x,.223,.167],.0023)
+        for (const j of signs) bead(w,'rivet.'+s+'.'+j,[s*.078,.275,j*.012],.0032)
+      }
       if (w.lod==='near') for (const j of signs) quads(w,'thread.'+s+j,'cloth',0xd1ae7b,stitches([[x+j*.013,.272,-.124],[x+j*.013,.272,.124]],[0,1,0]))
       slab(w,'socket.'+s,'brass',gold,[.019,.018],[.266,.275],{at:[s*.078,0]})
     }

@@ -2,6 +2,7 @@ import { X, Y, Z, O, hinge } from '../math.js'
 
 // Clothing, linen and toilet things about 1900 to 1914, laid down for use.
 const signs=[-1,1]
+export const secondsOffset=.00968
 export const specs = {
   // Round steel spectacles. fold brings both sides in behind the lenses.
   spectacles: {family:'market',size:[0.126,0.043,0.149],state:{fold:0},measures:{lens:.0205,centre:.0322,hinge:[.0615,.0345,-.004]}},
@@ -37,6 +38,7 @@ const poses = {
     // The dial is read from the pendant side at -Z, twelve at the top.
     rigs.hour=hinge(Y,a,O,[0,m.top-.0022,0])
     rigs.minute=hinge(Y,12*a,O,[0,m.top-.0016,0])
+    rigs.seconds=hinge(Y,720*a,O,[0,m.top-.00259,secondsOffset])
     rigs.lid=hinge(Z,s.lid*m.swing,O,[m.hinge,m.top-.0004,0])
     contact('case',O,'fixed',.012)
     contact('chain',[.09,0,.028],'fixed',.003)

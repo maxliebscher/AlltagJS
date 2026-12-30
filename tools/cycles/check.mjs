@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { Box3, Matrix4, Ray, Triangle, Vector3 } from 'three'
 import { kinds } from 'alltagjs/plan'
-import { actions, film, frameAt, shot, views } from './camera.mjs'
+import { actions, film, frameAt, frameCount, paths, shot, shots, stateAt, views } from './camera.mjs'
 import { checkCues } from './check-film.mjs'
 import { dress } from './layout.mjs'
 import { room } from './hall.mjs'
@@ -98,6 +98,9 @@ function restsOn(stage,p,errors) {
   if (Math.abs(p.bottom-s.top)>eps) errors.push(p.id+' above '+s.id)
   const margin = Math.min(...inset(s,p))
   if (margin < (s.bevel ?? 0)-eps) errors.push(p.id+' overhangs '+s.id+' ('+mm(margin)+')')
+  if (s.boards && !s.boards.some(b=>Math.abs(p.bottom-b.top)<eps &&
+        intersects(stage,p,{...b,w:b.w-2*b.bevel,d:b.d-2*b.bevel},b.top-eps,b.top+eps)))
+    errors.push(p.id+' misses the flat of the worktop boards')
   if (s.parent) {
     if (!touchesParent(stage,p)) errors.push(p.id+' lacks contact on '+s.id)
     if (intersects(stage,s.parent,p,p.bottom+eps,p.top)) errors.push(p.id+' cuts into '+s.id)
@@ -136,7 +139,7 @@ export function inspectLayout(stage) {
   }
   for (const [i,p] of props.entries()) {
     const s = p.surface
-    const supports = s.pieces ?? s.ends ?? [s.ceiling ?? s.parent ?? s]
+    const supports = s.boards ?? s.pieces ?? s.ends ?? [s.ceiling ?? s.parent ?? s]
     for (const support of supports.concat(p.drops ?? []))
       if (!present.has(support)) errors.push(p.id+' missing support '+support.id)
     restsOn(stage,p,errors)
@@ -178,9 +181,9 @@ export function clearance(stage) {
   }
   // Split at every key, then enclose each whole monotone curve segment
   // in the sphere around its endpoint box. No gaps between point samples.
-  for (let k=1; k<film.camera.length; k++) {
-    const a=film.camera[k-1].t, b=film.camera[k].t, n=Math.ceil((b-a)*30)
-    for (let i=0;i<n;i++) check('film at '+(a+(b-a)*i/n).toFixed(2),frameAt(a+(b-a)*i/n),frameAt(a+(b-a)*(i+1)/n))
+  for (const keys of paths) {
+    for (let i=keys[0][0];i<keys.at(-1)[0];i++)
+      check('frame '+i,frameAt(i/film.fps),frameAt((i+1)/film.fps))
   }
   for (const [name,{eye}] of Object.entries(views)) check(name,eye)
   return {gap,at}
@@ -213,35 +216,58 @@ function checkFraming(stage) {
 
 function checkAnimation(stage) {
   assert.equal(film.duration,30)
-  assert.equal(film.camera[0].t,0)
-  assert.equal(film.camera.at(-1).t,film.duration)
-  assert.equal(actions.size,10)
-  assert.equal(actions.size,film.actions.length)
   assert.equal(film.fps,30)
   assert.deepEqual(film.size,[1280,720])
-  for (const [i,key] of film.camera.entries()) {
-    assert.ok((!i || key.t>film.camera[i-1].t) && key.mm>=35 && key.mm<=50)
-    assert.ok(frameAt(key.t).every(Number.isFinite))
+  assert.equal(shots[0].first,0)
+  assert.equal(shots.at(-1).subject,'reveal')
+  assert.equal(frameCount-film.hold,3*film.fps)
+  assert.equal(shots.at(-1).camera.at(-1).frame,film.hold)
+  const close=shots.slice(0,-1)
+  assert.ok(close.length===6||close.length===7)
+  assert.equal(new Set(close.map(s=>s.subject)).size,close.length)
+  for (const {subject,first,last,camera} of shots) {
+    if (subject!=='reveal') {
+      assert.ok(actions.has(subject),subject)
+      assert.ok(last-first+1>=1.8*film.fps && last-first+1<=2.6*film.fps)
+    }
+    for (const [i,key] of camera.entries()) {
+      assert.ok(!i || key.frame>camera[i-1].frame)
+      assert.ok(key.mm>=35 && key.mm<=50 && key.f>=2)
+    }
   }
-  assert.deepEqual(shot('film',film.duration).camera.matrixWorld,shot('overview').camera.matrixWorld)
-  assert.deepEqual(shot('film',film.duration).framing,shot('overview').framing)
-  for (const [kind,{control,keys}] of actions) {
+  for(const [i,keys] of paths.entries()) {
+    assert.equal(keys.at(-1)[0],i===paths.length-1 ? film.hold : shots[i].last)
+  }
+  const end=shot('overview')
+  for(let n=0;n<frameCount;n++) {
+    assert.ok(frameAt(n/film.fps).every(Number.isFinite))
+    if(n>=film.hold) {
+      const {camera,framing}=shot('film',n/film.fps)
+      assert.deepEqual(camera.matrixWorld,end.camera.matrixWorld)
+      assert.deepEqual(framing,{...end.framing,size:film.size})
+    }
+  }
+  for (const [kind,channels] of actions) {
     const {model,local,copies} = stage.stock.get(kind)
     const [p] = copies
     assert.equal(copies.length,1)
-    for (const [i,[t,value]] of keys.entries()) {
-      assert.ok(t>=0 && t<=film.duration && (!i || t>keys[i-1][0]),kind+' key order')
-      assert.ok(Number.isFinite(value) && (!i || value!==keys[i-1][1]),kind+' stationary stroke')
-    }
-    // Sample between the 65 layout poses as well. Ground contact must
-    // persist without translating the model or animating its support.
-    const lo = Math.min(...keys.map(k=>k[1])), hi = Math.max(...keys.map(k=>k[1]))
-    for (let i=0;i<64;i++) {
-      model.setState({[control]:lo+(hi-lo)*(i+.5)/64})
-      const b=measure(model,local)
-      assert.ok(Math.abs(b.min.y)<eps && b.max.y<=p.h+eps &&
-        Math.max(b.max.x,-b.min.x)<=p.w/2+eps && Math.max(b.max.z,-b.min.z)<=p.d/2+eps,
-        kind+' leaves its envelope or support')
+    assert.equal(new Set(channels.map(c=>c.control)).size,channels.length)
+    for (const {control,keys} of channels) {
+      assert.ok(control in model.plan.state && keys.length>=2)
+      for (const [i,[n,value]] of keys.entries()) {
+        assert.ok(Number.isInteger(n) && n>=0 && n<=film.hold && (!i || n>keys[i-1][0]),kind+' key order')
+        assert.ok(value>=0&&value<=1,kind+' control range')
+      }
+      // Probe between the poses used to build the swept bounds.
+      const values=keys.map(k=>k[1]),lo=Math.min(...values),hi=Math.max(...values)
+      assert.ok(hi>lo,kind+' is static')
+      for (let i=0;i<64;i++) {
+        model.setState({...stateAt(channels,0),[control]:lo+(hi-lo)*(i+.5)/64})
+        const b=measure(model,local)
+        assert.ok(Math.abs(b.min.y)<eps && b.max.y<=p.h+eps &&
+          Math.max(b.max.x,-b.min.x)<=p.w/2+eps && Math.max(b.max.z,-b.min.z)<=p.d/2+eps,
+          kind+' leaves its envelope or support')
+      }
     }
   }
 }
@@ -304,7 +330,7 @@ export function verify(stage, time=film.duration) {
   const {gap,at}=clearance(stage)
   assert.ok(gap>=.08,'Camera clearance '+mm(gap)+' at '+at)
   console.log(kinds.length+' kinds, '+stage.props.length+' placements. Supports, solid bounds, walls and share crop passed.')
-  console.log(actions.size+' moving rigs. Camera clearance at least '+mm(gap)+' ('+at+').')
+  console.log(actions.size+' animated objects. Camera clearance at least '+mm(gap)+' ('+at+').')
 }
 
 if (import.meta.main) {

@@ -4,7 +4,7 @@ import { createMaterials } from 'alltagjs/materials'
 import * as garden from 'alltagjs/garden'
 import * as market from 'alltagjs/market'
 import * as street from 'alltagjs/street'
-import { actions, controlAt, film } from './camera.mjs'
+import { actions, film, frameNumber, stateAt } from './camera.mjs'
 
 const families = { garden, market, street }
 const paint = ['pine','oxblood','sea','butter','sage','ivory','ink']
@@ -18,11 +18,12 @@ const colours = {
   compactCar:'#375350', parcelVan:'#596d65', cityCar:'#7d2623', deliveryVan:'#ac803e'
 }
 const poses = {
+  pocketWatch:{time:(10*3600+8*60+37)/43200},
   wheelbarrow:{load:.23}, wateringCan:{fill:.39}, bucket:{handle:.83}, crate:{bottles:11},
   ladderWagon:{load:.67}, drayCart:{load:.84}, handDray:{load:.58}, newsKiosk:{open:.76},
   riverBarge:{mast:0,load:.36}, cargoPunt:{load:.65}, tramMotorCar:{pole:.38},
   grandPiano:{lid:.8}, travellingCoach:{open:.29}, mailbox:{flap:.24},
-  phoneBooth:{door:.45}, wheelChandelier:{light:1},
+  phoneBooth:{door:.45}, wheelChandelier:{light:1}, handPump:{stroke:.38},
   wickerHamper:{lid:.38}, bailJar:{open:.42},
   displayCase:{lid:.34}, secateurs:{open:.7}, foldingSaw:{open:.8}, seedSower:{lid:.25},
   breadBox:{lid:.4}, dungCart:{load:.61}, handLantern:{bail:1}, digBucket:{fill:.49,finds:1},
@@ -33,12 +34,12 @@ const measures = {
   ladderWagon:{bar:2.45}, suitcase:{cane:1}, teaService:{tray:1},
   foldedTowels:{towels:4}, foldedNewspaper:{copies:3}, washLine:{span:4.7}, newsKiosk:{words:0}
 }
-// No sign graphics. On paper goods and dials the library's simpler
-// editions omit moulded lettering.
-const plain = new Set(['messagePad','letterSet','foldedNewspaper','openNewspaper','paperBoard',
-  'magazineSteps','logBoard','openBook','tobaccoPipe','timetableFrames','dialClock','cigarBoxes'])
-const unlabelled = new Set(['newsKiosk','bookRow','boundBook','bookPile','typewriter',
-  'sextant','chartSet','openSpanner','playingCards'])
+// Keep the desk details at full resolution. Use the plain editions of
+// distant signs, newspaper displays and packaging.
+const plain = new Set(['foldedNewspaper','openNewspaper','paperBoard',
+  'magazineSteps','logBoard','timetableFrames','dialClock','cigarBoxes'])
+const unlabelled = new Set(['newsKiosk','bookRow','boundBook','bookPile',
+  'sextant','chartSet','openSpanner'])
 
 function seedOf(kind) {
   if (kind === 'tramMotorCar') return 0 // oxblood body
@@ -95,16 +96,6 @@ function prototype(kind, materials, pitch) {
   })
   const lod = plain.has(kind) ? 'far' : unlabelled.has(kind) ? 'mid' : 'near'
   const model = families[plan.family].buildObject(plan, {materials, lod})
-  if (kind==='pocketWatch') {
-    // Keep the engraved lid and fine chain for the opening close-up.
-    // In the public dial range the last 60 quads are the minute ticks.
-    const dial = model.parts.find(p=>p.id==='numerals')
-    const face = model.group.children.find(m=>m.userData.rig===dial.rig && m.userData.slot===dial.slot)
-    const ticks = 60*6
-    if (dial.first!==0 || dial.count!==face.geometry.index.count || dial.count<ticks)
-      throw Error('Changed pocket watch dial layout')
-    face.geometry.setDrawRange(dial.count-ticks,ticks)
-  }
   if (kind==='typewriter' || kind==='playingCards') {
     // Keep the sheet and card pips, omit the typing and the two court
     // portraits. These runs come last in their public part ranges.
@@ -118,20 +109,21 @@ function prototype(kind, materials, pitch) {
       mesh.geometry.setDrawRange(0,batch[start].first)
     }
   }
-  const tilt = new Matrix4().makeRotationX(rad(pitch)), action = actions.get(kind)
+  const tilt = new Matrix4().makeRotationX(rad(pitch)), channels = actions.get(kind)
   const bounds = new Box3()
-  if (action) {
-    const values = action.keys.map(key => key[1])
+  if (!channels) bounds.copy(measure(model,tilt))
+  for (const {control,keys} of channels ?? []) {
+    const values = keys.map(key => key[1])
     const lo = Math.min(...values), hi = Math.max(...values)
     for (let i=0; i<=64; i++) {
-      model.setState({[action.control]:lo+(hi-lo)*i/64})
+      model.setState({...stateAt(channels,0),[control]:lo+(hi-lo)*i/64})
       bounds.union(measure(model,tilt))
     }
-  } else bounds.copy(measure(model,tilt))
+  }
   const centre = bounds.getCenter(new Vector3())
   const local = new Matrix4().makeTranslation(-centre.x,-bounds.min.y,-centre.z).multiply(tilt)
   const {x:w, y:h, z:d} = bounds.getSize(new Vector3())
-  return { kind, model, pitch, w,h,d, local, action, copies:[] }
+  return { kind, model, pitch, w,h,d, local, channels, copies:[] }
 }
 
 export function createStage({ textureSize=256 }={}) {
@@ -158,13 +150,14 @@ export function createStage({ textureSize=256 }={}) {
   }
 
   function pose(time) {
-    for (const {model,action} of stock.values()) if (action)
-      model.setState({[action.control]:controlAt(action,time)})
+    const n=frameNumber(time)
+    for (const [kind,channels] of actions)
+      stock.get(kind).model.setState(stateAt(channels,n))
     root.updateMatrixWorld(true)
   }
 
   function assemble(time=film.duration) {
-    for (const {model,kind,copies,action} of stock.values()) {
+    for (const {model,kind,copies,channels} of stock.values()) {
       if (!copies.length) continue
       if (copies.length === 1) {
         const {group} = model
@@ -173,7 +166,7 @@ export function createStage({ textureSize=256 }={}) {
         for (const mesh of group.children) mesh.userData.part = kind
         root.add(group)
       } else {
-        if (action) throw Error('Moving props require a single placement: ' + kind)
+        if (channels) throw Error('Moving props require a single placement: ' + kind)
         // Keep one family-built geometry per batch, even for an entire
         // shelf of bottles. The public instancer also handles nested copies.
         const family = families[model.plan.family]

@@ -130,8 +130,9 @@ const poses = {
     access(.4,.4)
   },
   spinningTop(m,s,{rigs,anchor,contact,box,access,spaces,result}) {
-    const rise=Math.min(1,s.spin*5),lean=(1-rise*rise*(3-2*rise))*(Math.PI/2-Math.atan2(m.radius,m.belly)-.012)
-    const turn=s.spin*m.turns*2*Math.PI,tip=[-.036,.0016*(1-rise),0]
+    // Pivot about the steel point until the widest ring also meets the table.
+    const rise=Math.min(1,s.spin*5),lean=(1-rise*rise*(3-2*rise))*Math.atan2(m.belly,m.radius)
+    const turn=s.spin*m.turns*2*Math.PI,tip=[-.036,0,0]
     const a=hinge(Z,-lean,O,tip),b=hinge(Y,turn)
     rigs.top={x:mulDir(a,b.x),y:mulDir(a,b.y),z:mulDir(a,b.z),origin:tip}
     contact('tip',[-.036,0,0],'fixed',.002)

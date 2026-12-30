@@ -5,13 +5,16 @@ import { crafted, beam, block, turned, tone, oak, iron } from '../craft.js'
 
 const {sin,cos,abs}=Math,brass=0xb58f4a,cast=0x222a28,walnut=[0x5c4030,0x664834,0x523829]
 const lamp=0xffdf9e
-/** Outline of a spur gear with rounded flanks, tooth 0 centred on +X. */
+/** Involute flanks with a common 20 degree pressure angle. The near
+ * plate bevel grows outwards, so allow for it on both mating teeth. */
 export function gear(N,module,steps=5) {
-  const r=N*module/2,tip=r+module*.92,root=r-module*1.15,half=Math.PI/(2*N),points=[]
+  const r=N*module/2,tip=r+module*.92,root=r-module*1.15,angle=Math.PI/9
+  const base=r*cos(angle),involute=a=>Math.tan(a)-a
+  const half=Math.PI/(2*N)-.023*module/r,points=[]
   for (let i=0;i<N;i++) {
     const c=i*TAU/N,side=s=>path(steps,t=>{
-      const q=mix(root,tip,t),k=(q-r)/module
-      return [q,c+s*half*(.95-.42*k-.10*k*k)]
+      const q=mix(root,tip,t),a=Math.acos(Math.min(1,base/q))
+      return [q,c+s*(half+involute(angle)-involute(a))]
     })
     const up=side(-1),down=side(1).reverse()
     for (const [q,a] of [...up,...down]) points.push([q*cos(a),q*sin(a)])
@@ -77,25 +80,50 @@ const emitters={
     for (const s of signs) b.ball('label.pin.'+s,'steel',[s*.09,r-.045,Z+.0028],.003,{color:iron})
   },
   gearPair(w,b,m) {
-    const [N,n]=m.teeth,q=m.module,h=m.face,[xw,xp]=m.axisX,Y=m.axisY,steps=b.detail(5,2,1)
+    const [N,n]=m.teeth,q=m.module,h=m.face,[xw,xp]=m.axisX,Y=m.axisY,steps=b.detail(9,3,1)
+    // Fine paint on sand castings. The pivots and collars are bare metal.
+    const coating={color:cast,uvRepeat:.64/.026}
+    w.slots={...w.slots,cast:['paint',.28/.026]}
     block(w,'board','wood',oak[1],[[0,.33,.12],[.022,.33,.12],[.030,.322,.112]],{cut:.01})
     for (const [id,x] of [['wheel',xw],['pinion',xp]]) for (const z of signs) {
       // Bearing standards in front and behind, swelling around the bush.
       const e=path(b.detail(18,12,7),t=>{const a=mix(-.35,Math.PI+.35,t);return [.030*cos(a),Y+.030*sin(a)]})
       if (z<0||id==='pinion') {
-        b.plate(id+'.standard.'+z,'steel',[[-.045,.028],[.045,.028],[.024,.060],...e,[-.024,.060]],.010,{at:[x,0,z*.045],color:cast,dirt:.2})
-        b.box(id+'.foot.'+z,'steel',[x,.034,z*.045],[.12,.009,.040],{color:cast,radius:.002})
+        const sides=b.detail(32,18,12)
+        const bore=path(sides,t=>[.011*cos(t*TAU),Y+.011*sin(t*TAU)]).slice(0,-1)
+        b.plate(id+'.standard.'+z,'paint',[[-.045,.028],[.045,.028],[.024,.060],...e,[-.024,.060]],.010,{...coating,at:[x,0,z*.045],holes:[bore],dirt:.2})
+        b.box(id+'.foot.'+z,'paint',[x,.034,z*.045],[.12,.009,.040],{...coating,radius:.002})
         for (const s of signs) b.rod(id+'.bolt.'+z+'.'+s,'brass',[x+s*.048,.036,z*.045],[x+s*.048,.044,z*.045],.006,{color:brass,n:6})
-        turned(w,id+'.bush.'+z,'brass',brass,[[.010,-.008],[.017,-.008],[.017,.008],[.010,.008]],{at:[x,Y,z*.045],axis:'z',n:w.detail(24,16,9)})
+        // The collars bear on the cheeks. The inner flats clear the
+        // rotating 19 mm shaft, even on a coarser polygonal sleeve.
+        const r=.0095/cos(Math.PI/sides)+.00002
+        turned(w,id+'.bush.'+z,'brass',brass,[[r,-.008],[.017,-.008],[.017,-.005],[.0101,-.005],
+          [.0101,.005],[.017,.005],[.017,.008],[r,.008],[r,-.008]],{at:[x,Y,z*.045],axis:'z',n:sides})
       }
     }
     const body=(id,N,phase,spokes,hub,color)=>{
-      const r=N*q/2,o={rig:id,color,wear:(x,y)=>Math.hypot(x,y)>r-q?.55:.15,dirt:(x,y)=>.35*smooth(r-q,r-2*q,Math.hypot(x,y))}
+      // Isolate the tooth walls and their bevels. A mask on the
+      // triangulated face would bleed all the way across the spokes.
+      const r=N*q/2,depth=(x,y)=>(Math.hypot(x,y)-r)/q
+      const flank=(x,y,z)=>abs(z)<h/2-1e-6?smooth(-.94,-.44,depth(x,y)):0
+      const o={rig:id,color,wear:(x,y,z)=>.08+.83*flank(x,y,z),
+        shade:(x,y,z)=>1+.44*w.level*flank(x,y,z),
+        dirt:(x,y,z)=>abs(z)<h/2-1e-6 ? smooth(-1.6,-1.15,depth(x,y))*smooth(-.7,-1.15,depth(x,y)) : 0}
       const holes=spokes?Array.from({length:spokes},(_,i)=>sector((i+.17)*TAU/spokes,(i+.83)*TAU/spokes,hub+.016,r-.030,b.detail(10,6,3))):[]
-      b.plate(id+'.teeth','brass',gear(N,q,steps),h,{...o,rot:[0,0,phase],holes,bevel:.0008})
+      b.plate(id+'.teeth','brass',gear(N,q,steps),h,{...o,rot:[0,0,phase],holes,bevel:q*.016})
       w.rig=id
-      turned(w,id+'.hub','brass',color,[[0,-.024],[hub-.004,-.024],[hub,-.020],[hub,.020],[hub-.004,.024],[0,.024]],{axis:'z',n:w.detail(28,18,10)})
-      turned(w,id+'.arbor','steel',0x8a877c,[[0,-.056],[.0085,-.056],[.0095,-.054],[.0095,id==='wheel'?.090:.054],[.0085,id==='wheel'?.092:.056],[0,id==='wheel'?.092:.056]],{axis:'z',n:w.detail(18,12,7),wear:.4})
+      // Fine concentric finishing cuts on the machined land. The two
+      // burnished edges catch a rim of light as the wheel turns.
+      if (w.lod==='near') for (const side of signs) {
+        const land=spokes?r-.022:r-.035
+        const profile=[[.0011,-.00005],[.00092,.00005],[.00069,.000028],
+          [.00052,.00001],[-.00008,.00001],[-.00022,.000062],[-.0005,-.000035]]
+          .map(([d,z])=>[land+d,side*(h*.5+z)])
+        turned(w,id+'.finish.'+side,'brass',color,side>0?profile:profile.reverse(),
+          {axis:'z',n:spokes?160:92,light:(u,x)=>x>land+.00058?1.09:x>land-.0001?.76:1.04})
+      }
+      turned(w,id+'.hub','brass',color,[[0,-.024],[hub-.004,-.024],[hub,-.020],[hub,.020],[hub-.004,.024],[0,.024]],{axis:'z',n:w.detail(56,24,12)})
+      turned(w,id+'.arbor','steel',0x8a877c,[[0,-.056],[.0085,-.056],[.0095,-.054],[.0095,id==='wheel'?.090:.054],[.0085,id==='wheel'?.092:.056],[0,id==='wheel'?.092:.056]],{axis:'z',n:w.detail(36,16,8),wear:.4})
       w.rig='fixed'
     }
     body('wheel',N,0,5,.030,brass)
@@ -103,7 +131,7 @@ const emitters={
     // Mark one tooth, so a visitor can count the turns.
     b.rod('pinion.mark','enamel',[.066,0,h/2-.001],[.066,0,h/2+.0012],.007,{rig:'pinion',color:0x9b3328,n:b.detail(18,12,8)})
     w.rig='wheel'
-    beam(w,'crank.arm',[-.016,0,.080],[m.crank+.012,0,.080],[.018,.008],{side:[0,1,0],name:'steel',color:cast,cut:.002,rough:0})
+    beam(w,'crank.arm',[-.016,0,.080],[m.crank+.012,0,.080],[.018,.008],{side:[0,1,0],name:'cast',color:cast,cut:.002,rough:0})
     turned(w,'crank.grip','wood',0x6d3f26,[[0,.084],[.008,.084],[.013,.092],[.011,.108],[.014,.118],[.010,.120],[0,.120]],{at:[m.crank,0,0],axis:'z',crisp:false,n:w.detail(20,14,8)})
     w.rig='fixed'
   },

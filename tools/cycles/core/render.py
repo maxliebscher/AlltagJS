@@ -5,6 +5,7 @@ import json
 import math
 import os
 from pathlib import Path
+from shutil import copyfile
 import struct
 import sys
 import time
@@ -150,36 +151,37 @@ def configure(scene, args, data):
     cy = scene.cycles
     indoor = "interior" in data["light"]
     samples = 1024 if indoor else 512
-    if args.frames is not None:
-        samples = 256
+    sequence = args.frames is not None
+    if sequence:
+        samples = 40
     cy.samples = args.samples or (48 if args.quick else samples)
     cy.seed = 1380
     cy.use_adaptive_sampling = True
-    cy.adaptive_threshold = .045 if args.quick else .004 if indoor else .009
-    cy.adaptive_min_samples = min(cy.samples, 8 if args.quick else 512 if indoor else 32)
+    cy.adaptive_threshold = .045 if args.quick else .018 if sequence else .004 if indoor else .009
+    cy.adaptive_min_samples = min(cy.samples, 8 if args.quick else 12 if sequence else 512 if indoor else 32)
     cy.use_denoising = True
     cy.denoiser = 'OPENIMAGEDENOISE'
     cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     cy.denoising_prefilter = 'ACCURATE'
-    cy.denoising_use_gpu = False
-    cy.max_bounces = 12
-    cy.diffuse_bounces = 8
-    cy.glossy_bounces = 5
+    cy.denoising_use_gpu = sequence and backend in {'OPTIX', 'CUDA'}
+    cy.max_bounces = 8 if sequence else 12
+    cy.diffuse_bounces = 4 if sequence else 8
+    cy.glossy_bounces = 3 if sequence else 5
     cy.transmission_bounces = 10
     cy.transparent_max_bounces = 48
     if indoor:
-        cy.volume_bounces = 2
+        cy.volume_bounces = 1 if sequence else 2
         cy.use_light_tree = True
     cy.caustics_reflective = cy.caustics_refractive = False
     cy.blur_glossy = .5
     cy.sample_clamp_indirect = 8
     view = scene.view_layers[0]
-    view.cycles.denoising_store_passes = True
-    view.use_pass_z = True
+    view.cycles.denoising_store_passes = not sequence
+    view.use_pass_z = not sequence
     r = scene.render
     r.resolution_percentage = 100
     r.pixel_aspect_x = r.pixel_aspect_y = 1
-    r.use_persistent_data = args.frames is not None
+    r.use_persistent_data = sequence
     r.use_file_extension = False
     r.film_transparent = False
     r.compositor_device = 'CPU'
@@ -466,10 +468,13 @@ def interior(scene, settings):
                             aim.to_matrix().to_4x4())
         scene.collection.objects.link(obj)
 
-    for xyz in settings.get("bulbs", []):
-        lamp = bpy.data.lights.new("Desk lamp", 'POINT')
-        lamp.color = (1., .68, .38)
-        lamp.energy, lamp.shadow_soft_size = 2.45, .015
+    practicals = [(p, "Desk lamp", 2.45, .015) for p in settings.get("bulbs", [])]
+    if "lantern" in settings:
+        practicals.append((settings["lantern"], "Brass lantern", .49, .012))
+    for xyz, name, power, radius in practicals:
+        lamp = bpy.data.lights.new(name, 'POINT')
+        lamp.color = (1., .57, .265)
+        lamp.energy, lamp.shadow_soft_size = power, radius
         obj = bpy.data.objects.new(lamp.name, lamp)
         obj.location = BASIS @ Vector(xyz)
         scene.collection.objects.link(obj)
@@ -638,6 +643,10 @@ def geometry(scene, src, quick, cpu):
         obj.matrix_world = BASIS @ col_matrix(item["world"])
         if "motion" in item:
             animated.setdefault(item["motion"], []).append(obj)
+            animation = data["animation"]
+            switch = animation["tracks"][item["motion"]].get("visibleFrom")
+            if switch is not None:
+                obj.hide_render = data["time"] * animation["fps"] < switch
         if 'evidence' in item:
             obj['evidence'] = item['evidence']
         collection.objects.link(obj)
@@ -1022,10 +1031,48 @@ class Finish(Graph):
             self.tone(self.ramp(bark,.2,.78,.65,1.32))
             self.bump(bark,.018,.56)
             return
+        if "worktop" in self.info:
+            self.worktop()
+            return
         direction = [(1,18,18),(16,1.8,16),(18,18,1)][self.info.get("grainAxis",1)]
         grain = self.noise(self.vec("MULTIPLY",self.local,direction),1.8,3)
         self.tone(self.ramp(grain,.21,.76,.61,1.13))
         self.bump(grain,.0028,.48)
+
+    def worktop(self):
+        # Sanded ridges and dark open pores. A jitter in world space
+        # keeps neighbouring planks from sharing the same grain.
+        width, height, depth = self.info["worktop"]
+        x, y, z = self.split(self.local)
+        end = self.info["grainAxis"] == 2
+        along, across = (z, x) if end else (x, z)
+        wear = self.noise(self.p, 6., 3)
+        warp = self.op("MULTIPLY_ADD", wear, .023, across)
+        growth = self.noise(self.xyz(self.product(along, 1.6), self.product(y, 48.),
+                                     self.product(warp, 48.)), 1., 3)
+        fibre = self.noise(self.vec("MULTIPLY", self.xyz(along, y, warp), (14., 360., 360.)), 1., 2)
+        self.tone(self.ramp(growth, .24, .73, .55, 1.26))
+        self.tone(self.ramp(fibre, .18, .70, .52, 1.17))
+        self.tone(self.ramp(wear, .27, .7, .69, 1.24))
+        # Rubbed front edges, including wear on the vertical face.
+        edge = self.op("MINIMUM", self.op("SUBTRACT", width/2, self.op("ABSOLUTE", x)),
+                       self.op("SUBTRACT", depth/2, self.op("ABSOLUTE", z)))
+        edge = self.op("MAXIMUM", edge, self.op("SUBTRACT", height/2, y))
+        buff = self.product(self.ramp(edge, .0005, .012, 1., 0.), wear)
+        self.tone(self.op("MULTIPLY_ADD", buff, .84, 1.))
+        if end:
+            spacing = depth/5
+            u = self.op("SUBTRACT", self.op("MODULO", self.op("ADD", z, depth/2), spacing), spacing/2)
+            pegs = self.vec("DISTANCE", self.xyz(x, 0., u), (0., 0., 0.))
+            self.tone(self.ramp(pegs, .0045, .0056, .32, 1.))
+        if "cup" in self.info:
+            ring = self.vec("DISTANCE", self.xyz(x, 0., z), (self.info["cup"], 0., .008))
+            rim = self.op("ABSOLUTE", self.op("SUBTRACT", ring, .041))
+            stain = self.product(self.ramp(rim, .0006, .004, 1., 0.), self.ramp(fibre, .23, .62))
+            self.tone(self.op("MULTIPLY_ADD", stain, -.57, 1.))
+        self.rough = self.ramp(self.op("ADD", wear, buff), .23, .88, .75, .43)
+        self.base.inputs["Specular IOR Level"].default_value = .27
+        self.bump(fibre, .00042, .38)
 
     def brick(self):
         # All reveals are axis-aligned. Project in world metres so the
@@ -1302,8 +1349,8 @@ def surface(src, spec, quick):
     elif k == "greenGlass":
         f.green_glass()
     elif k == "practical":
-        f.put(f.base.inputs["Emission Color"], (1., .56, .22))
-        f.put(f.base.inputs["Emission Strength"], 2.65)
+        f.put(f.base.inputs["Emission Color"], (1., .48, .16))
+        f.put(f.base.inputs["Emission Strength"], 3.25)
     elif k == "liquid":
         f.base.inputs["IOR"].default_value = 1.333
         f.base.inputs["Transmission Weight"].default_value = .64
@@ -1418,34 +1465,69 @@ def render_sequence(scene, args, animation, jobs, animated, backend):
     scene.frame_start, scene.frame_end = 0, len(cameras)-1
     args.png.mkdir(parents=True, exist_ok=True)
     previous = {}
+    hold, still = animation.get("hold", len(cameras)), None
+    costs = []
     for n, path in jobs:
-        # Absolute poses also cover a cold start in the middle of a
-        # stroke and jumps over frames completed by another machine.
-        scene.frame_set(n)
-        for key, objects in animated.items():
-            pose = pose_at(tracks[key], n)
-            if previous.get(key) != pose:
-                matrix = BASIS @ col_matrix(pose)
-                for obj in objects:
-                    obj.matrix_world = matrix
-                previous[key] = pose
+        start = time.perf_counter()
         temp = path.with_name(f".{path.stem}.{os.getpid()}.part.png")
-        log(f"Film frame {n} at {n/animation['fps']:.3f}s")
         try:
-            frame(scene, args, cameras[n], temp)
-            backend = render(scene, temp, backend)
+            if n >= hold and still is not None:
+                # The last pose is locked, including every lamp. Reuse an
+                # actual render from this run so grain cannot crawl under a title.
+                copyfile(still, temp)
+            else:
+                scene.frame_set(n)
+                for key, objects in animated.items():
+                    track = tracks[key]
+                    if "visibleFrom" in track:
+                        hidden = n < track["visibleFrom"]
+                        if previous.get(key) != hidden:
+                            for obj in objects:
+                                obj.hide_render = hidden
+                            previous[key] = hidden
+                        continue
+                    # Absolute transforms support cold starts and holes in a range.
+                    pose = pose_at(track, n)
+                    if previous.get(key) != pose:
+                        matrix = BASIS @ col_matrix(pose)
+                        for obj in objects:
+                            obj.matrix_world = matrix
+                        previous[key] = pose
+                log(f"Film frame {n} at {n/animation['fps']:.3f}s")
+                frame(scene, args, cameras[n], temp)
+                backend = render(scene, temp, backend)
+                if n >= hold:
+                    still = path
             if not complete_png(temp, animation["size"]):
                 raise RuntimeError(f"Incomplete frame {n}")
             temp.replace(path)
-            log("Saved " + str(path))
+            elapsed = time.perf_counter()-start
+            if n < hold or still == path:
+                costs.append(elapsed)
+            log(f"Saved {path} in {elapsed:.2f} s")
         finally:
             temp.unlink(missing_ok=True)
+    if costs:
+        log(f"First render {costs[0]:.2f} s. {len(costs)} renders and {len(jobs)-len(costs)} hold copies.")
+        if len(costs)>1:
+            warm = costs[1:]
+            log(f"Subsequent renders averaged {sum(warm)/len(warm):.2f} s, "
+                f"maximum {max(warm):.2f} s, {sum(c>8 for c in warm)} over 8 s.")
 
 
 def main():
     args = options()
     src = Archive(args.directory)
     animation = src.scene.get("animation")
+    # A portable export can carry a requested range. Explicit loader
+    # flags take precedence, e.g. when splitting it between machines.
+    if animation and "request" in animation:
+        request = animation["request"]
+        if args.frames is None:
+            if args.quick or args.size:
+                raise ValueError("A film range has a fixed gate")
+            args.frames = request["range"]
+        args.samples = args.samples or request.get("samples")
     if args.frames is not None:
         jobs = pending_frames(animation, args)
         if not jobs:

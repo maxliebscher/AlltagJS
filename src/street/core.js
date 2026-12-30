@@ -367,19 +367,30 @@ function emitHandPump(b,plan){
     cyl(b,'mount.bolt','steel',[x,.049,z],[x,.071,z],.012,{n:6})
     if(!b.far)b.ring('mount.washer','brass',[x,.053,z],.014,.003,{n:12,sides:4})
   }
-  b.lathe('pump.body','enamel',[[0,.049],[.18,.049],[.205,.10],[.18,.16],[.125,.23],[.11,.35],[.105,1.12],[.13,1.20],[.16,1.24],[.15,1.45],[.10,1.47],[0,1.47]],{n:b.detail(60,34,14),color:green})
+  b.lathe('pump.body','enamel',[[0,.049],[.18,.049],[.194,.065],[.205,.10],[.203,.118],[.18,.16],[.145,.195],
+    [.125,.23],[.115,.28],[.11,.35],[.105,1.12],[.13,1.20],[.158,1.236],[.16,1.245],[.15,1.45],[.10,1.47],[0,1.47]],{n:b.detail(80,40,16),color:green})
   b.ring('base.flange','steel',[0,.12,0],.195,.014)
   b.ring('barrel.rib.lower','steel',[0,.39,0],.108,.009)
   b.ring('barrel.rib.upper','steel',[0,1.11,0],.111,.010)
-  b.lathe('head.cap','enamel',[[0,1.452],[.1535,1.452],[.157,1.48],[.13,1.52],[.09,1.55],[.04,1.56],[0,1.56]],{n:b.detail(44,24,12),color:green})
+  b.lathe('head.cap','enamel',[[0,1.452],[.1535,1.452],[.157,1.458],[.157,1.476],[.154,1.485],
+    [.13,1.52],[.11,1.538],[.09,1.55],[.064,1.558],[.04,1.56],[0,1.56]],{n:b.detail(72,32,14),color:green})
+  b.ring('head.gasket','iron',[0,1.45,0],.148,.005)
+  // Threaded inspection plug in a cast boss on the side of the cylinder.
+  if(!b.far){
+    const port=(id,slot,x,X,r,n,color)=>cyl(b,id,slot,[-x,1.347,0],[-X,1.347,0],r,{n,color})
+    port('plug.boss','enamel',.143,.161,.051,b.detail(48,24,12),green)
+    port('plug.seat','steel',.161,.165,.04,b.detail(40,20,10))
+    port('plug.hex','brass',.165,.178,.028,6)
+  }
   // Swan-neck outlet: pipe bore remains open at the projecting mouth.
   const at=plan.measures.spout,axis=[0,-.96,.28]
   b.tube('outlet.pipe','steel',[[0,1.08,0],[0,1.13,.15],[0,1.18,.29],[0,1.167,.388],[0,1.129,.4215],at],.024,
-    {steps:b.detail(36,22,10),sides:b.detail(18,12,8),dirt:(x,y,z)=>z>.39?.47:.19})
+    {steps:b.detail(44,22,10),sides:b.detail(32,16,8),dirt:(x,y,z)=>z>.39?.47:.19})
   b.lathe('outlet.lip','brass',[[.022,-.031],[.025,-.03],[.025,-.012],[.029,-.009],[.03,-.004],[.028,.002],
     [.018,.002],[.017,-.004],[.018,-.028],[.022,-.031]],{axis,at,n:b.detail(24,16,10),wear:.63})
-  cyl(b,'outlet.bore','steel',[0,1.136,.419],[0,1.13,.421],.019,{n:16,color:0x231e14})
-  b.ring('outlet.flange','enamel',[0,1.12,.114],.046,.009,{axis:[0,.32,.948],color:green})
+  cyl(b,'outlet.bore','steel',[0,1.1288,.4216],[0,1.124,.423],.0178,{n:24,color:0x231e14})
+  b.lathe('outlet.flange','enamel',[[.047,-.034],[.054,-.02],[.055,0],[.052,.008],[.034,.015],[.03,.024],[.024,.024],[.023,-.034]],
+    {axis:[0,.32,.948],at:[0,1.12,.114],color:green})
   if(b.near) {
     for(let i=0;i<16;i++){
       const a=i*Math.PI/8,x=Math.cos(a),z=Math.sin(a)
@@ -387,7 +398,7 @@ function emitHandPump(b,plan){
         .004,{steps:5,sides:6,color:green,wear:.21})
     }
     for(let j=0;j<2;j++) {
-      b.ring('grip.band','brass',[0,1.58,-.711-j*.144],.041,.0026,{rig:'lever',axis:[0,0,1],n:16,sides:5})
+      b.ring('grip.band','brass',[0,1.58,-.711-j*.144],.041,.0026,{rig:'lever',axis:[0,0,1],n:36,sides:6})
       for(const s of both)cyl(b,'lever.lock','steel',[s*.051,1.58,-.135-j*.043],[s*.061,1.58,-.135-j*.043],.009,{rig:'lever',n:6})
     }
   }
@@ -399,10 +410,12 @@ function emitHandPump(b,plan){
     cyl(b,'pivot.boss','brass',[s*.11,1.58,-.04],[s*.14,1.58,-.04],.035,{n:16})
     cyl(b,'pivot.bolt','steel',[s*.145,1.58,-.04],[s*.153,1.58,-.04],.016,{n:12})
   }
-  cyl(b,'lever.arm','steel',[0,1.58,-.04],[0,1.58,-.80],.023,{rig:'lever',n:14})
-  b.box('lever.grip','wood',[0,1.58,-.79],[.105,.065,.22],{rig:'lever',radius:.025,color:0x754b2f})
+  cyl(b,'lever.arm','steel',[0,1.58,-.04],[0,1.58,-.80],.023,{rig:'lever',n:b.detail(32,16,10)})
+  // Turn the handle and its pommel on the same centre as the brass bands.
+  const grip={rig:'lever',axis:[0,0,-1],at:[0,1.58,0],n:b.detail(48,24,12),color:0x754b2f}
+  b.lathe('lever.grip','wood',[[.023,.68],[.036,.68],[.041,.684],[.041,.713],[.038,.73],[.036,.79],[.038,.834],[.041,.852],[.041,.864]],grip)
   b.ring('grip.ferrule','brass',[0,1.58,-.69],.040,.006,{rig:'lever',rot:[Math.PI/2,0,0]})
-  b.ball('grip.end','wood',[0,1.58,-.89],[.056,.044,.056],{rig:'lever',n:12,color:0x754b2f})
+  b.lathe('grip.end','wood',[[.041,.864],[.046,.875],[.049,.888],[.048,.909],[.043,.926],[.034,.937],[.020,.942],[0,.946]],grip)
 }
 
 const emitters={wireBin:emitWireBin,ashBin:emitAshBin,dustbin:emitDustbin,mailbox:emitMailbox,

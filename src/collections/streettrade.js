@@ -1,6 +1,7 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, rnd, path, noise } from '../skin.js'
+import { quads } from '../still.js'
 import { crafted, outdoor, beam, block, pole, cord, wisp, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
 import { cansOf } from './streettrade-plans.js'
 
@@ -146,26 +147,38 @@ const emitters={
     b.box('drawer','wood',[0,.026,.1002],[.20,.018,.002],{color:0x7a5535,radius:.0008})
     b.ball('drawer.knob','brass',[0,.026,.106],.006,{color:brass})
     for (const x of signs) for (const z of signs) turned(w,'foot.'+x+'.'+z,'brass',brass,[[0,0],[.013,0],[.016,.005],[.012,.012],[0,.012]],{at:[x*.19,0,z*.07],n:w.detail(16,10,7),dirt:.1})
-    turned(w,'column','brass',brass,[[.045,.041],[.045,.048],[.030,.056],[.016,.080],[.013,.11],[.017,.125],[.013,.14],[.0105,.36],[.016,.375],[.016,.385],[.0105,.40],[.0095,y-.035],[.015,y-.025],[.015,y-.018],[.008,y-.012],[.008,y+.02],[.012,y+.035],[.007,y+.052],[.0095,y+.062],[0,y+.074]],{n:w.detail(28,18,10),dirt:.1,wear:.35})
-    // Pointer scale behind the beam.
+    turned(w,'column','brass',brass,[[.045,.041],[.045,.048],[.030,.056],[.016,.080],[.013,.11],[.017,.125],[.013,.14],[.0105,.36],[.016,.375],[.016,.385],[.0105,.40],[.0095,y-.035],[.015,y-.025],[.015,y-.018],[.008,y-.012],[.008,y+.02],[.012,y+.035],[.007,y+.052],[.0095,y+.062],[0,y+.074]],{at:[0,0,-.030],n:w.detail(64,24,12),dirt:.1,wear:.35})
+    // Offset the standard behind the pointer and scale, clear of the moving beam.
     b.plate('scale','brass',[...path(b.detail(16,10,6),t=>{const a=mix(-.5,.5,t);return [.115*sin(a),-.115*cos(a)]}),...path(b.detail(16,10,6),t=>{const a=mix(.5,-.5,t);return [.095*sin(a),-.095*cos(a)]})],.002,{at:[0,y,-.012],color:0xcdb176})
-    b.rod('scale.stay','brass',[0,y-.105,-.012],[0,y-.105,.002],.0025,{color:brass})
+    b.rod('scale.stay','brass',[0,y-.105,-.030],[0,y-.105,-.012],.0025,{color:brass})
+    if (w.lod!=='far') {
+      // Engrave the fixed arc below the moving index, with a longer zero.
+      const marks=path(24,(_,i)=>{
+        const a=(i-12)*.038,width=i%3?.00052:.00094,inner=i===12?.096:i%3?.106:.101
+        const tick=(x,r)=>[r*sin(a)+x*cos(a),y-r*cos(a)+x*sin(a),-.01094]
+        return [tick(-width,.113),tick(width,.113),tick(width,inner),tick(-width,inner)]
+      })
+      quads(w,'scale.divisions','brass',0x342919,marks)
+    }
     w.rig='beam'
-    const arm=path(w.detail(24,14,8),t=>{const x=2*t-1;return [x*A,.012*(1-x*x),.004]})
-    w.sweep('beam','brass',brass,arm,t=>{const k=abs(2*t-1);return [mix(.013,.0045,k),.0035]},{n:w.detail(12,8,6),normal:[0,1,0],wear:.4,dirt:.05})
-    turned(w,'knife','steel',0x8a877c,[[0,-.012],[.006,-.012],[.006,.018],[0,.018]],{axis:'z',n:w.detail(14,9,6)})
-    beam(w,'pointer',[0,-.010,-.008],[0,-.100,-.008],[.004,.002],{side:[1,0,0],name:'steel',color:0x3a3733,cut:.0004,rough:0,taper:.35})
+    const arm=path(w.detail(36,14,8),t=>{const x=2*t-1;return [x*A,.012*(1-x*x),.004]})
+    w.sweep('beam','brass',brass,arm,t=>{const k=abs(2*t-1);return [mix(.013,.0045,k),.0035]},{n:w.detail(20,8,6),normal:[0,1,0],wear:.4,dirt:.05})
+    turned(w,'knife','steel',0x8a877c,[[0,-.041],[.006,-.041],[.006,.018],[0,.018]],{axis:'z',n:w.detail(32,12,6)})
+    beam(w,'pointer',[0,-.0045,-.008],[0,-.100,-.008],[.004,.002],{side:[1,0,0],name:'steel',color:0x3a3733,cut:.0004,rough:0,taper:.35})
     for (const s of signs) {
       const id=s<0?'left':'right'
       w.rig=id
       w.sweep('hook.'+s,'brass',brass,path(w.detail(18,12,8),t=>{const a=TAU*(.95*t+.25);return [.007*cos(a),-.003+.008*sin(a),.004]}),.0016,{n:w.detail(7,5,4)})
       const P=m.pan,py=-D
       for (let i=0;i<3;i++) {
-        const a=TAU*i/3+.5,n=w.detail(38,20,1),top=[0,-.012,.004],end=[P*.96*sin(a),py+.022,P*.96*cos(a)]
+        const a=TAU*i/3+.5,n=w.detail(38,20,1),top=[0,-.012,.004],x=P*.96*sin(a),z=P*.96*cos(a)
+        const end=[x,py+(w.lod==='far'?.022:.0284),z]
+        if (w.lod!=='far') b.ring('lug.'+s+'.'+i,'brass',[x,py+.0255,z],.003,.00084,
+          {rig:id,axis:[cos(a),0,-sin(a)],n:w.detail(18,9,6),sides:6,color:brass})
         const line=path(n*2,t=>top.map((v,k)=>mix(v,end[k],t)))
         w.sweep('chain.'+s+'.'+i,'brass',0x9c7b40,line,w.lod==='far'?.0011:(t,j)=>j%2?.0017:.0007,{n:w.detail(6,4,3),cap:false})
       }
-      turned(w,'pan.'+s,'brass',brass,[[0,py],[P*.45,py+.002],[P*.8,py+.010],[P,py+.024],[P+.003,py+.025],[P+.002,py+.027],[P-.002,py+.026],[P*.79,py+.012],[P*.44,py+.004],[0,py+.0025]],{crisp:false,n:w.detail(44,28,16),wear:.45,dirt:.05})
+      turned(w,'pan.'+s,'brass',brass,[[0,py],[P*.45,py+.002],[P*.8,py+.010],[P,py+.024],[P+.003,py+.025],[P+.002,py+.027],[P-.002,py+.026],[P*.79,py+.012],[P*.44,py+.004],[0,py+.0025]],{crisp:false,n:w.detail(80,28,16),wear:.45,dirt:.05})
     }
     w.rig='fixed'
   },
