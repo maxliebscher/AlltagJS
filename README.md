@@ -1,42 +1,35 @@
 <h1 align="center">AlltagJS</h1>
-<p align="center">Procedural tools, folding furniture and street fixtures with working joints and site-aware placement for <strong>Three.js</strong>.</p>
 
-<p align="center">
-  <a href="https://maxliebscher.github.io/AlltagJS/"><img src="docs/media/open-lab.svg" width="328" alt="Open the interactive courtyard"></a>
-</p>
+[![A tram, a carriage, a rowing boat and two workbenches in a sunlit prop store](docs/media/overview.webp)](https://maxliebscher.github.io/AlltagJS/)
 
-<p align="center">
-  <a href="https://maxliebscher.github.io/AlltagJS/?site=yard&amp;seed=1993&amp;stage=work&amp;slope=4&amp;view=barrow"><img src="docs/media/hanghof.jpg" width="100%" alt="A green steel wheelbarrow rests on its tyre and skids. A hose trails past the watering can on the sloping paving."></a>
-</p>
+AlltagJS generates **475 objects** for Three.js, from a pocket watch with a hinged lid to a full-size tram.
 
-<p align="center">
-  <a href="https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4"><strong>Watch with sound · 9 seconds</strong></a> ·
-  <a href="docs/catalog.md">41 core objects</a> ·
-  <a href="docs/collections.md">434 objects in 51 collections</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#api">API</a> ·
-  <a href="#placing-a-set">Placement</a> ·
-  <a href="docs/measurements.md">Performance (v0.3.0)</a> ·
-  <a href="LICENSE">MIT license</a>
-</p>
-
-A half-full watering can stands beside the tap. The hose still lies on the wet stones. A pair of gloves rests on the ledge where the gardener took them off.
-
-Open the [Hanghof](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&slope=4&stage=work&view=walk) and pick the barrow. Drag its tray to lift the handles, roll the wheel and leave a print. Choose **Break** to see it loaded with soil. In [the market gateway](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1981&view=scale&time=3.42), slide the ruler back to see the scale settle under a bowl of fruit. Try [drawing water](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1993&view=pump&slope=4&time=2.74) at the cast-iron pump to fill a pail. At [the bus stop](https://maxliebscher.github.io/AlltagJS/?site=stop&seed=1981&view=rack&time=1.6), guide a second bicycle past the first.
-
-Explore all **475 models** in the [core catalogue](docs/catalog.md) and [collection index](docs/collections.md). Try the [vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993), [potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) or [folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993). Use the arrows beside the object portrait to browse the collections.
-
-See the [period objects and contact sheets](docs/period.md) for historical settings and load variants.
+[Open the demo](https://maxliebscher.github.io/AlltagJS/) · [41 core objects](docs/catalog.md) · [434 objects in 51 collections](docs/collections.md) · [Quick start](#quick-start) · [API](#api) · [Placement](#placing-a-set) · [Performance](docs/measurements.md) · [MIT license](LICENSE)
 
 ## Gallery
 
-| [Axle and tread](https://maxliebscher.github.io/AlltagJS/?site=yard&view=wheel&seed=1993&slope=4) | [Rear view at noon](https://maxliebscher.github.io/AlltagJS/?site=yard&view=rear&stage=break&seed=1993&slope=4) | [Tin after rain](https://maxliebscher.github.io/AlltagJS/?site=yard&view=can&weather=wet&seed=1993&slope=4) |
-| --- | --- | --- |
-| [![Barrow hub and tyre](docs/media/wheel.jpg)](https://maxliebscher.github.io/AlltagJS/?site=yard&view=wheel&seed=1993&slope=4) | [![Loaded barrow from behind](docs/media/returns.jpg)](https://maxliebscher.github.io/AlltagJS/?site=yard&view=rear&stage=break&seed=1993&slope=4) | [![Water surface inside a zinc can](docs/media/water.jpg)](https://maxliebscher.github.io/AlltagJS/?site=yard&view=can&weather=wet&seed=1993&slope=4) |
-| [**Market from a bicycle**](https://maxliebscher.github.io/AlltagJS/?site=gate&view=cycle&seed=1993) | [**Waiting for the bus**](https://maxliebscher.github.io/AlltagJS/?site=stop&view=walk&weather=wet&seed=1993&motion=off) | [**Two wheel channels**](https://maxliebscher.github.io/AlltagJS/?site=stop&view=rack&seed=1993) |
-| [![Fruit and scales under a striped awning](docs/media/market.jpg)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=cycle&seed=1993) | [![Wet street and timetable](docs/media/stop.jpg)](https://maxliebscher.github.io/AlltagJS/?site=stop&view=walk&weather=wet&seed=1993&motion=off) | [![Two bicycles at the stop](docs/media/bicycles.jpg)](https://maxliebscher.github.io/AlltagJS/?site=stop&view=rack&seed=1993) |
+Each picture opens a related object or scene in the demo.
 
-The scene bar follows the selected object. Click its portrait for a close-up. Use **←** and **→** to browse, **Space** to play or pause, **Esc** for the wide view and **H** to hide the controls. Drag the background to orbit. The link button records the location, stage, slope, weather, seed, camera preset and action time. Add `motion=off` to skip automatic movement or `clean=1` for an unobstructed view.
+| Street and travel | Workshop | Kitchen and enamel |
+| --- | --- | --- |
+| [![Tram and station clock](docs/media/gallery-street.webp)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=tramMotorCar&seed=1993) | [![Bench plane below a rack of hand tools](docs/media/gallery-workshop.webp)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=benchPlane&seed=1993) | [![Yellow kettle and enamel pots](docs/media/gallery-kitchen.webp)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=kettle&seed=1993) |
+| **Market and cafe** | **Garden and farm** | **Desk, games and light** |
+| [![Market stalls and a cafe table](docs/media/gallery-market.webp)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=cycle&seed=1993) | [![Garden tools and sheaves of grain](docs/media/gallery-garden.webp)](https://maxliebscher.github.io/AlltagJS/?site=yard&view=can&weather=wet&seed=1993&slope=4) | [![Chessboard and pocket watch under a green desk lamp](docs/media/gallery-desk.webp)](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=deskLamp&seed=1993) |
+
+<details>
+<summary>More demo views, stills and controls</summary>
+
+[![Open the interactive courtyard](docs/media/open-lab.svg)](https://maxliebscher.github.io/AlltagJS/)
+
+- [Courtyard](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&slope=4&stage=work&view=walk) · [Wheelbarrow](https://maxliebscher.github.io/AlltagJS/?site=yard&seed=1993&stage=work&slope=4&view=barrow) · [Axle and tread](https://maxliebscher.github.io/AlltagJS/?site=yard&view=wheel&seed=1993&slope=4) · [Rear view at noon](https://maxliebscher.github.io/AlltagJS/?site=yard&view=rear&stage=break&seed=1993&slope=4)
+- [Market scale](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1981&view=scale&time=3.42) · [Water pump](https://maxliebscher.github.io/AlltagJS/?site=gate&seed=1993&view=pump&slope=4&time=2.74) · [Bus stop](https://maxliebscher.github.io/AlltagJS/?site=stop&view=walk&weather=wet&seed=1993&motion=off) · [Bicycle rack](https://maxliebscher.github.io/AlltagJS/?site=stop&seed=1981&view=rack&time=1.6) · [Wheel channels](https://maxliebscher.github.io/AlltagJS/?site=stop&view=rack&seed=1993)
+- [Vine secateurs](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=secateurs&seed=1993) · [Potato sack](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=potatoSack&seed=1993) · [Folding armchair](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=foldingArmchair&seed=1993) · [Period objects and contact sheets](docs/period.md)
+
+[Watch the nine-second film with sound](https://maxliebscher.github.io/AlltagJS/docs/media/launch.mp4) or view stills of the [yard](docs/media/hanghof.jpg), [wheel](docs/media/wheel.jpg), [load](docs/media/returns.jpg), [watering can](docs/media/water.jpg), [market](docs/media/market.jpg), [bus stop](docs/media/stop.jpg) and [bicycles](docs/media/bicycles.jpg).
+
+Click a portrait for a close-up. Use **←** and **→** to browse, **Space** to play or pause, **Esc** for the wide view and **H** to hide the controls. Drag the background to orbit. The link button saves the current view and time. Add `motion=off` to skip automatic movement or `clean=1` to hide the controls.
+
+</details>
 
 ## Quick start
 
@@ -203,6 +196,8 @@ The initial collection interprets the southern German Wine Route around 1981. Th
 Placement uses local tangent planes, projected collision boxes and a finite candidate search. The host still owns navigation, collision response, structural loads and fluid exchange. The demo supplies the buildings, bicycles, vineyards, rain reflections and animated droplets. These stay outside the package. The demo requires WebGL 2. The object meshes are also tested with the WebGPU renderer. See [measurements and limitations](docs/measurements.md).
 
 ## Local development
+
+The [prop store scene and render commands](tools/cycles/README.md) produce the overview, gallery and share picture.
 
 Use Node.js 24 and npm. Browser checks use installed Google Chrome through Playwright. The film also requires FFmpeg with H.264 and AAC encoding.
 
