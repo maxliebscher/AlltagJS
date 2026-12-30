@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="hall">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>AlltagJS · The hillside yard</title>
-  <meta name="description" content="An interactive study of everyday tools and movable street furniture in a Palatinate wine village, 1981.">
+  <title>AlltagJS · The prop hall</title>
+  <meta name="description" content="Open a watch, turn the gears, type a line or weigh an apple in a prop hall built with Three.js.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://maxliebscher.github.io/AlltagJS/">
   <meta property="og:title" content="AlltagJS · Everyday objects">
@@ -15,17 +15,93 @@
   <meta property="og:image:alt" content="A tram, a carriage and a market stall behind workbenches in a sunlit prop store.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./demo/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./demo/style.css">
   <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/webgpu":"./node_modules/three/build/three.webgpu.js","three/tsl":"./node_modules/three/build/three.tsl.js","three/addons/":"./node_modules/three/examples/jsm/","alltagjs":"./src/index.js","alltagjs/":"./src/"}}</script>
-</head>
-<body>
-  <img id="still" alt="" fetchpriority="high">
   <script>
     const posters={yard:'hanghof',gate:'market',stop:'stop'}
-    const selected=new URLSearchParams(location.search).get('site')
-    document.getElementById('still').src='./docs/media/'+(Object.hasOwn(posters,selected)?posters[selected]:'hanghof')+'.jpg'
+    const query=new URLSearchParams(location.search),selected=query.get('site')
+    const legacy=selected!=='hall'&&['site','view','item','weather','stage','slope','seed','time','lod','debug','clean'].some(k=>query.has(k))
+    document.documentElement.classList.toggle('hall',!legacy)
+    const poster=Object.hasOwn(posters,selected)?posters[selected]:query.has('item')?'market':'hanghof'
+    const plate='./docs/media/'+(legacy?poster+'.jpg':'overview.webp')
+    function preload(href,as) {
+      const link=document.createElement('link')
+      link.rel=as==='script'?'modulepreload':'preload'
+      link.href=href
+      link.as=as
+      if (as==='fetch') {link.crossOrigin='anonymous';link.fetchPriority='low'}
+      if (as==='image') link.fetchPriority='high'
+      document.head.append(link)
+    }
+    preload(plate,'image')
+    if (!legacy&&window.WebGL2RenderingContext) {
+      preload('./demo/hall.js','script')
+      // Packed hall preloads
+    }
   </script>
+  <link rel="stylesheet" href="./demo/style.css">
+  <link rel="stylesheet" href="./demo/hall.css">
+</head>
+<body>
+  <img id="still" alt="" fetchpriority="high" elementtiming="hall-picture">
+  <script>document.getElementById('still').src=plate</script>
   <canvas id="world" aria-label="Interactive Three.js courtyard. Drag to orbit and scroll to zoom." tabindex="0"></canvas>
+  <main id="store" aria-label="The prop hall">
+    <header class="mast">
+      <h1>AlltagJS</h1>
+      <p>Explore everyday objects for Three.js.</p>
+    </header>
+    <div class="store-left">
+      <button id="leave" class="smoke" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Hall</button>
+      <button id="objects" class="smoke" hidden>Objects</button>
+      <div id="finder" hidden>
+        <button id="find" aria-label="Find an object" aria-expanded="false" aria-controls="find-box" class="smoke">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg><span>Find an object</span>
+        </button>
+        <section id="find-box" aria-label="Object collection" hidden>
+          <div class="search-line">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="find-query" type="search" aria-label="Find an object" placeholder="Search by name" autocomplete="off" spellcheck="false">
+            <button id="close-find" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+          </div>
+          <label class="section-choice">
+            <select id="group-filter" aria-label="Object group"></select>
+            <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+          </label>
+          <div id="matches"></div>
+          <p id="find-status" role="status" hidden></p>
+        </section>
+      </div>
+    </div>
+    <section id="specimen" aria-labelledby="piece-name" hidden>
+      <div id="turn" tabindex="0" role="region" aria-label="Turn the model with a drag or the left and right arrow keys"></div>
+      <div class="label">
+        <div class="legend">
+          <h2 id="piece-name"></h2>
+          <p id="piece-label"></p>
+        </div>
+        <div class="piece-actions">
+          <button class="smoke" id="operate" hidden>Try in the hall</button>
+          <button class="smoke" id="copy-piece" aria-live="polite">
+            <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></svg>
+            <span>Copy code</span>
+          </button>
+        </div>
+        <textarea id="piece-code" aria-label="Model code to copy" rows="6" readonly hidden></textarea>
+      </div>
+    </section>
+    <div class="store-right">
+      <button id="mute" class="smoke" hidden aria-pressed="false" aria-label="Mute sounds" title="Mute sounds">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="loud" d="M16 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/><path class="quiet" d="m16 9 6 6m-6 0 6-6"/></svg>
+      </button>
+      <a class="smoke" href="https://github.com/maxliebscher/AlltagJS" target="_blank" rel="noopener" aria-label="Source on GitHub">Source
+        <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </div>
+    <a class="places smoke" href="?site=yard&amp;view=walk"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20V4h12v16M6 4l8 3v13m-3-7v1"/></svg>Other places</a>
+    <div id="hint" hidden></div>
+    <div id="instruction" hidden aria-live="polite"></div>
+    <input id="touch-type" hidden type="text" aria-label="Type on the typewriter" placeholder="Tap here to type" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+  </main>
   <aside id="dock" aria-label="AlltagJS studio">
     <div id="desk">
       <div class="page">
@@ -65,7 +141,7 @@
     </div>
     <div id="rail">
       <div class="page">
-        <a class="brand" href="https://github.com/maxliebscher/AlltagJS" target="_blank" rel="noopener" title="AlltagJS on GitHub">Alltag<em>JS</em></a>
+        <a class="brand" href="./" title="Back to the prop hall">Alltag<em>JS</em></a>
         <nav id="sites" aria-label="Scene">
           <button data-site="yard" aria-pressed="true"><span>01</span>Hanghof</button>
           <button data-site="gate"><span>02</span>Market gate</button>
@@ -96,6 +172,27 @@
     </div>
   </aside>
   <div id="pointer" aria-hidden="true" hidden></div>
-  <noscript>AlltagJS needs JavaScript and WebGL 2 for the interactive scene.</noscript>
-  <script type="module" src="./demo/studio.js"></script>
+  <noscript><img class="store-print" src="./docs/media/overview.webp" alt="The prop hall"></noscript>
+  <script type="module">
+    if (document.documentElement.classList.contains('hall')) {
+      const canvas=document.getElementById('world')
+      canvas.setAttribute('aria-label','The prop hall. Select an object to try it, drag to look around or press Escape to return.')
+      // Let the film still paint even when the first GPU context is cold.
+      const module=window.WebGL2RenderingContext?import('./demo/hall.js').catch(error=>({error})):null
+      const still=document.getElementById('still')
+      if (still.decode) await still.decode().catch(()=>{})
+      await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+      if (still.naturalWidth) performance.mark('hall-picture')
+      const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})
+      performance.mark('hall-context')
+      if (gl) {
+        try {
+          const hall=await module
+          if (hall?.error) throw hall.error
+          await hall.start(canvas,gl)
+        }
+        catch (error) {console.error(error)}
+      }
+    } else await import('./demo/studio.js')
+  </script>
 </body></html>

@@ -37,6 +37,13 @@ function windowKit(b,x,y,z,w=1.04,h=1.15,finish=pine) {
 }
 function base(b,x,z,w,h,col=0xd4bf96) {
   b.box('wash','plaster',[x,h/2-.17,z-.141],[w,h+.34,.282],{color:col})
+  // Close the sides under the tiled gables and the rear of the roof. A
+  // high camera in the court can see past the staggered street frontage.
+  for (const sign of signs) {
+    b.box('gable.return','plaster',[x+sign*(w/2-.078),h/2-.56,z-2.53],[.156,h+1.12,4.71],{color:col})
+    b.box('gable.tie','wood',[x+sign*(w/2-.061),h-.132,z-2.55],[.17,.205,4.72],{color:timber})
+  }
+  b.box('back','plaster',[x,h/2-.56,z-4.836],[w,h+1.12,.19],{color:col})
   const count=Math.ceil(w/.6)
   for (let i=0;i<count;i++) for (let j=0;j<2;j++)
     b.box('stone.'+i+j,'stone',[x+(i-(count-1)*.5)*w/count,j*.182+.071,z+.024],
@@ -135,6 +142,13 @@ export function gate(scene,bank,surfaces,seed) {
       [.018,2.015,.124],{color:aged(0x754231,s+i)})
     b.box('passage.flank.'+s,'plaster',[center+s*1.039,1.094,z-1.383],[.294,2.788,2.73],{color:0xad936f})
   }
+  // The return of the arch is seen in the reverse shot. Carry the
+  // plaster intrados through to the far opening of the passage.
+  for (let i=0;i<18;i++) {
+    const a=(i+.5)*Math.PI/18
+    b.box('vault','plaster',[center+(r+.045)*Math.cos(a),head+(r+.045)*Math.sin(a),z-1.54],
+      [.105,.175,2.526],{color:0xc2a984,rot:[0,0,a]})
+  }
   b.box('ledge','stone',[2.142,.858,-1.678],[1.089,.152,.625],{color:stone})
   b.box('ledge.apron','stone',[2.142,.413,-1.739],[1.011,.818,.459],{color:0x91694c})
   for (let j=0;j<13;j++) b.rod('ridge.tile.'+j,'clay',[-.275+j*.151,3.211,z-.24],[-.275+j*.151,3.081,z+.359],
@@ -190,6 +204,21 @@ export function stopStreet(scene,bank,surfaces,seed) {
     windowKit(opposite,x+1.132,1.49,z,.966,1.158,x<0?pine:red)
   }
   const main=compile(b,bank,surfaces,scene)
+  // End the street with occupied cross-street façades on both sides.
+  // Shallow steps cover the grade all the way to the opposite frontage.
+  for (const s of signs) {
+    const end=builder(seed+9+s,'far')
+    base(end,0,0,11.36,4.66,s<0?0xcbb58d:0xddcdb3)
+    end.box('footing','stone',[0,-.96,-.145],[11.36,1.96,.29],{color:0x9d846c})
+    door(end,0,0)
+    for (const side of signs) {
+      windowKit(end,3.21*side,1.54,0)
+      for (const x of [1.32,3.98]) windowKit(end,x*side,3.53,0,.85,1.06,red)
+    }
+    const corner=compile(end,bank,surfaces,main)
+    corner.rotation.y=-s*Math.PI/2
+    corner.position.set(12.13*s,0,2.7)
+  }
   const farSide=compile(opposite,bank,surfaces,main)
   farSide.rotation.y=Math.PI
   main.userData.opposite=farSide

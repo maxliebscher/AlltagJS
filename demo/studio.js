@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { ownsKeys } from './keys.js'
+import { pose, show, flight, along, navigation, radius } from './camera.js'
+import { villageRoom, villageView } from './village-camera.js'
 import { createMaterials } from '../src/materials.js'
 import { createGraphics } from '../src/signs.js'
 import { loadObject } from '../src/lazy.js'
@@ -18,13 +20,15 @@ import { bicycles } from './cycles.js'
 import { shower,weighPan,pumpJet } from './detail.js'
 import { panel,picking } from './panel.js'
 import { inspection,selection } from './subjects.js'
-import { ITEM,itemFrom,itemInfo,itemPose,turnAt,sway,sweep,frame,lens,clearance,miniature } from './showcase.js'
+import { ITEM,itemFrom,itemInfo,itemPose,turnAt,sway,sweep,frame,lens,miniature } from './showcase.js'
 
 const el=id=>document.getElementById(id)
 const UP=new T.Vector3(0,1,0)
 const query=new URLSearchParams(location.search)
 const param=(key,values)=>values.includes(query.get(key))?query.get(key):values[0]
-const site=param('site',Array.from(el('sites').children,b=>b.dataset.site))
+const sites=Array.from(el('sites').children,b=>b.dataset.site)
+const site=query.has('site')?param('site',sites):query.has('item')?'gate':
+  sites.find(key=>Object.hasOwn(locations[key].details,query.get('view')))??'yard'
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
 const int=(key,fallback,min,max)=>query.has(key)&&Number.isFinite(Number(query.get(key)))?clamp(Math.round(Number(query.get(key))),min,max):fallback
 // A supplemental item opens on the market table view under its own key.
@@ -54,12 +58,14 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.09
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(39,1,.012,110)
-const controls=new OrbitControls(camera,canvas)
-controls.minDistance=.18
-controls.maxDistance=8
-controls.maxPolarAngle=1.565
-controls.enableDamping=false
-controls.zoomSpeed=.72
+let rig,room
+const controls=navigation(canvas,delta=>{
+  if (loading||!rig||transition) return
+  if (playing) play(false)
+  present(rig.move(delta))
+  request()
+})
+controls.target=new T.Vector3()
 const surfaces=patterns(),ao=occlusion(),graphics=createGraphics()
 const palette=createMaterials({size:256,debug:state.debug})
 const rows=new Map(),factories=new Map()
@@ -139,7 +145,7 @@ function forget(id) {
   rec.model.dispose()
   rec.root.removeFromParent()
   rows.delete(id)
-  if (id===ITEM) {picture=null;limits()}
+  if (id===ITEM) picture=null
 }
 function place(plan=scenePlan(),built=null) {
   if (plan.rejected.length) throw Error('No safe place for '+JSON.stringify(plan.rejected))
@@ -206,6 +212,7 @@ function place(plan=scenePlan(),built=null) {
     cycles.b.root.visible=state.stage!=='break'
     cycles.b.park(0)
   }
+  room=villageRoom(state,rows)
   renderer.shadowMap.needsUpdate=true
   ui.update(0)
 }
@@ -319,22 +326,16 @@ function portrait() {
   ui.sync()
   draw()
 }
+function present(next) {
+  controls.target.copy(next.target)
+  show(camera,next)
+}
 function look(position,target,fov) {
-  camera.position.fromArray(position)
-  controls.target.fromArray(target)
   camera.fov=fov
   camera.updateProjectionMatrix()
-  camera.lookAt(controls.target)
-  controls.update()
+  rig=villageView(state,room,pose(position,target,fov),radius(camera))
+  present(rig.current)
 }
-function limits(near=.18,far=8) {
-  controls.minDistance=near
-  controls.maxDistance=far
-}
-// Frame the item's swept bounds with the real camera and the window above the
-// dock. The orbit floor then follows the signed distance to those bounds.
-// A static item's view turns about the target at a fixed distance; the lens
-// widens only as far as the turned item needs.
 function itemShot(turn=0) {
   const rec=rows.get(ITEM)
   if (!rec?.bounds) return null
@@ -342,7 +343,6 @@ function itemShot(turn=0) {
   const aspect=camera.aspect,fov=aspect<1?Math.min(58,36/Math.max(.62,aspect)):36
   const options={aspect,fov,...gap,near:camera.near,spin:moving?0:sway,room:rec.row.room}
   const s=frame(rec.bounds,rec.root.matrix,view,options)
-  limits(.02,Math.max(8,s.distance*2))
   if (!turn) return [s.eye,s.target,fov]
   const center=new T.Vector3(...s.target)
   const eye=new T.Vector3(...s.eye).sub(center).applyAxisAngle(UP,turn).add(center)
@@ -363,33 +363,26 @@ function focus(moment=time) {
     if (s) look(...s)
     return
   }
-  limits()
   look(...shot(state,camera.aspect,rows,moment))
 }
-// Interpolate the orbit target, distance and direction separately. A straight
-// line between opposite camera positions would travel through the subject.
+// Only fly between nearby, mutually visible setups. Across an opaque wall
+// or opposite bearings, make a clean cut between the two certified views.
 function fly(from) {
-  const end=camera.position.clone().sub(controls.target)
-  const target=controls.target.clone(),fov=camera.fov
-  const gap=target.distanceTo(from.target)
-  const reach=from.eye.length(),near=end.length()
-  if(gap>3.9||reach<.1||near<.1)return
-  const rotate=new T.Quaternion().setFromUnitVectors(from.eye.normalize(),end.normalize())
-  const turn=new T.Quaternion(),eye=new T.Vector3(),at=new T.Vector3()
-  const start=performance.now(),lift=Math.min(.59,gap*.21)
+  const end=snapshot()
+  const a=from.target.clone().sub(from.eye).normalize(),b=end.target.clone().sub(end.eye).normalize()
+  if (from.target.distanceTo(end.target)>3.9||a.dot(b)<.45) return
+  const path=flight(from,end,room,Math.max(from.radius,end.radius))
+  if (!path) return
+  const start=performance.now()
   transition=t=>{
-    const f=ease((t-start)/510),arc=4*f*(1-f)
-    turn.identity().slerp(rotate,f)
-    at.lerpVectors(from.target,target,f)
-    eye.copy(from.eye).applyQuaternion(turn).multiplyScalar(reach+(near-reach)*f+arc*lift).add(at)
-    eye.y+=arc*lift*.52
-    look(eye.toArray(),at.toArray(),from.fov+(fov-from.fov)*f)
-    if(f===1)transition=null
+    const f=ease((t-start)/510)
+    present(along(path,f))
+    if (f===1) transition=null
     else request()
   }
-  request()
+  transition(start)
 }
-const snapshot=()=>({eye:camera.position.clone().sub(controls.target),target:controls.target.clone(),fov:camera.fov})
+const snapshot=()=>({eye:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,radius:radius(camera)})
 function animate(t) {
   if (state.item) {
     // A moving item works its controls on the ruler; a static one turns the view.
@@ -406,17 +399,24 @@ function animate(t) {
     return
   }
   if (inspection.has(state.view)) {
-    const [eye,at,fov]=shot(state,camera.aspect,rows),center=new T.Vector3(...at)
     const turn=Math.sin(t/duration*Math.PI*2)*(state.view==='poster'?105:28)*Math.PI/180
-    const orbit=new T.Vector3(...eye).sub(center).applyAxisAngle(new T.Vector3(0,1,0),turn).add(center)
-    look(orbit.toArray(),at,fov)
-  } else actuate(state,rows,cycles,t)
+    const next=villageView(state,room,pose(...shot(state,camera.aspect,rows,t)),radius(camera))
+    const sample=next.move({yaw:turn})
+    if (!room.sweep(camera.position,sample.eye,next.r)) {
+      rig=next
+      present(sample)
+    }
+  } else {
+    actuate(state,rows,cycles,t)
+    room=villageRoom(state,rows)
+    focus(t)
+  }
   if (state.view==='scale'||state.view==='can') action.update(t)
   if (state.view==='pump') jet.update(t)
   ui.update(t)
-  if (['wheel','barrow','cart','can','chair','pump'].includes(state.view)) focus(t)
+  if (inspection.has(state.view)) el('value').textContent=Math.round(rig.offset.yaw*180/Math.PI)+'°'
   for (const rec of rows.values()) contact(rec)
-  renderer.shadowMap.needsUpdate=true
+  if (!inspection.has(state.view)) renderer.shadowMap.needsUpdate=true
 }
 function play(on) {
   if (loading&&on) return
@@ -530,12 +530,6 @@ function size() {
   focus()
   request()
 }
-controls.addEventListener('change',request)
-controls.addEventListener('change',()=>{
-  const rec=state.item&&rows.get(ITEM)
-  if (rec?.bounds) controls.minDistance=clearance(rec.bounds,rec.root.matrix,controls.target,camera.position,camera.near)
-})
-controls.addEventListener('start',()=>{transition=null})
 el('sites').onclick=e=>{
   const site=e.target.closest('button')?.dataset.site
   if (!site) return
@@ -571,7 +565,7 @@ addEventListener('keydown',e=>{
   // Escape has no native use on these controls, so it always returns to the
   // site view, even with #next or a slider still focused. Held keys act once.
   if (e.key==='Escape') {if (!e.repeat) go('walk');return}
-  if (/INPUT|SELECT|BUTTON/.test(e.target.tagName)) return
+  if (ownsKeys(e)) return
   if (e.key==='ArrowRight') ui.step(1)
   if (e.key==='ArrowLeft') ui.step(-1)
   if (e.key.toLowerCase()==='h') el('toggle').click()
@@ -592,5 +586,12 @@ try {
   play(false)
   await world(true)
   if (inspect) window.study={state,rows,scene,renderer,camera,controls,draw,focus,animate,play,look,change,
+    extreme(view,delta) {
+      go(view)
+      transition=null
+      focus()
+      present(rig.move(delta))
+      draw()
+    },
     get frames(){return frames}}
 } catch(e) {error(e)}
