@@ -2,9 +2,9 @@
 
 [![A tram, a carriage, a rowing boat and two workbenches in a sunlit prop store](docs/media/overview.webp)](https://maxliebscher.github.io/AlltagJS/)
 
-AlltagJS generates **475 objects** for Three.js, from a pocket watch with a hinged lid to a full-size tram.
+AlltagJS generates **495 objects** for Three.js, from a pocket watch with a hinged lid to a full-size tram.
 
-[Open the demo](https://maxliebscher.github.io/AlltagJS/) · [41 core objects](docs/catalog.md) · [434 objects in 51 collections](docs/collections.md) · [Quick start](#quick-start) · [API](#api) · [Placement](#placing-a-set) · [Performance](docs/measurements.md) · [MIT license](LICENSE)
+[Open the demo](https://maxliebscher.github.io/AlltagJS/) · [41 core objects](docs/catalog.md) · [454 objects in 53 collections](docs/collections.md) · [Quick start](#quick-start) · [API](#api) · [Placement](#placing-a-set) · [Performance](docs/measurements.md) · [MIT license](LICENSE)
 
 ## Gallery
 

@@ -76,3 +76,21 @@ planObject('woodenBarrow', { measures: { planks: 7 } })
 planObject('foldedNewspaper', { measures: { copies: 8 } })
 planObject('foldedTowels', { measures: { towels: 2 } })
 planObject('teaService', { measures: { tray: 1 } })
+
+const creel = street(planObject('fishBasket', { state: { lid: .25 } }))
+creel.setState({ lid: 1 }).rigs.lid.origin satisfies Point
+creel.dispose()
+describeObject(planObject('washingPlank'), { bail: 1 }).rigs.bail.y satisfies Point
+planObject('fykeNet').measures.throat satisfies [number, number]
+// @ts-expect-error the lid belongs to the creel
+planObject('fishCrate', { state: { lid: 1 } })
+
+const light = describeObject(planObject('lanternString'), { light: .5 }).flames[0]
+light.position satisfies Point
+light.color.toString(16)
+light.strength.toFixed()
+describeObject(planObject('festivalCart'), { roll: 1, turn: .5, lift: .8 }).travel.toFixed()
+planObject('festivalFlag', { state: { wind: .4 } })
+describeObject(planObject('washingPlank')).bailAngle.toFixed()
+// @ts-expect-error a garland has a wind state and no lamp control
+planObject('pennantGarland', { state: { light: 1 } })
