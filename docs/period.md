@@ -1,6 +1,6 @@
 # Period objects
 
-The five contact sheets show 37 kinds with seed 1993 at near detail. Each row gives the measured width, height and depth in millimetres for the pose shown. Read across for front, reverse and detail. The [collection index](collections.md) uses nominal rest sizes in metres.
+The five contact sheets show 39 kinds with seed 1993 at near detail. Each row gives the measured width, height and depth in millimetres for the pose shown. Read across for front, reverse and detail. The [collection index](collections.md) uses nominal rest sizes in metres.
 
 | Setting | Contact sheet | Variants shown |
 | --- | --- | --- |
