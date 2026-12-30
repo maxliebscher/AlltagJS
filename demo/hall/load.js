@@ -3,7 +3,8 @@ import { staticStock } from './stock.js'
 
 export function unpack(bytes) {
   const start=new DataView(bytes).getUint32(0,true)
-  const info=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,start-4)))
+  const header=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,4,start-4)))
+  const info=header.records??header
   let offset=start
   function take(Type,n) {
     const a=new Type(bytes,offset,n)
@@ -17,6 +18,7 @@ export function unpack(bytes) {
     for (let i=1;i<count;i++) index[i]+=index[i-1]
     return {band,finish,position,normal,color,index}
   })
+  if (header.floor) batches.contact={size:header.floor,pixels:take(Uint8Array,header.floor**2)}
   if (offset!==bytes.byteLength) throw Error('Incomplete hall geometry')
   return batches
 }

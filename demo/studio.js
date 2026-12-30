@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { ownsKeys } from './keys.js'
 import { pose, show, flight, along, navigation, radius } from './camera.js'
 import { villageRoom, villageView } from './village-camera.js'
 import { createMaterials } from '../src/materials.js'
@@ -564,7 +565,7 @@ addEventListener('keydown',e=>{
   // Escape has no native use on these controls, so it always returns to the
   // site view, even with #next or a slider still focused. Held keys act once.
   if (e.key==='Escape') {if (!e.repeat) go('walk');return}
-  if (/INPUT|SELECT|BUTTON/.test(e.target.tagName)) return
+  if (ownsKeys(e)) return
   if (e.key==='ArrowRight') ui.step(1)
   if (e.key==='ArrowLeft') ui.step(-1)
   if (e.key.toLowerCase()==='h') el('toggle').click()

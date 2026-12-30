@@ -82,12 +82,9 @@ export async function staticStock(materials,yieldToPage) {
         if (!remap[k]) {
           const j=3*vertex
           p.fromBufferAttribute(position,k).applyMatrix4(m).toArray(positions,j)
-          // Temporary skylight falloff while the indirect bake is pending.
-          const wash=Math.max(.4,Math.min(1.05,.86+.022*p.z-.015*p.x))
-          const shade=wash*(.79+.21*Math.min(1,Math.max(0,p.y*3.1)))
           p.fromBufferAttribute(normal,k).transformDirection(m).multiplyScalar(127)
           normals[j]=Math.round(p.x);normals[j+1]=Math.round(p.y);normals[j+2]=Math.round(p.z)
-          for (let a=0;a<3;a++) colors[j+a]=Math.round(255*Math.min(1,shade*color.getComponent(k,a)))
+          for (let a=0;a<3;a++) colors[j+a]=Math.round(255*Math.min(1,color.getComponent(k,a)))
           remap[k]=++vertex
         }
         index[offset++]=remap[k]-1

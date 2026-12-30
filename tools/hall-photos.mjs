@@ -4,11 +4,14 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { serve } from './server.mjs'
+import { kinds } from '../src/plan.js'
 import { views as hallViews } from '../demo/hall/camera.js'
 import { views as streetViews } from '../demo/direction.js'
 import './build.mjs'
 
-const folder=new URL('../test-results/hall-photos/',import.meta.url)
+const fallback=process.argv.includes('--fallback')
+const destination='test-results/hall-photos/'+(fallback?'fallback/':'')
+const folder=new URL('../'+destination,import.meta.url)
 const report={screens:[],messages:[],errors:[],actions:{},sites:{}}
 await mkdir(folder,{recursive:true})
 const server=await serve({dist:true})
@@ -27,7 +30,17 @@ async function photograph(page,file) {
   report.screens.push(file)
 }
 async function visit(page,site) {
-  await page.goto(server.url+'?inspect=1&site='+site,{waitUntil:'load'})
+  if (site==='hall') await page.addInitScript(()=>{
+    if (!PerformanceObserver.supportedEntryTypes.includes('element')) return
+    const pictures=new PerformanceObserver(entries=>{
+      for (const e of entries.getEntries()) if (e.identifier==='hall-picture') {
+        window.hallPictureTime=e.renderTime||e.startTime
+        pictures.disconnect()
+      }
+    })
+    pictures.observe({type:'element',buffered:true})
+  })
+  await page.goto(server.url+'?inspect=1&site='+site+(fallback&&site==='hall'?'&lighting=fallback':''),{waitUntil:'load'})
   await page.waitForFunction(()=>window.study&&document.querySelector('#world[data-ready]'),null,{timeout:90000})
   const stats=await page.evaluate(()=>{
     const {renderer}=study,gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info')
@@ -39,6 +52,9 @@ async function visit(page,site) {
       dpr:devicePixelRatio,transferBytes:bytes('transferSize'),encodedBodyBytes:bytes('encodedBodySize'),
       readyMs:performance.getEntriesByName('hall-ready')[0]?.startTime??performance.now(),
       firstPaintMs:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+      pictureMs:window.hallPictureTime||performance.getEntriesByName('hall-picture')[0]?.startTime,
+      phasesMs:Object.fromEntries(performance.getEntriesByType('mark').filter(e=>e.name.startsWith('hall-')).map(e=>[e.name,e.startTime])),
+      programs:renderer.info.programs.length,lighting:study.lighting,
       drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
       resources:resources.map(r=>[r.name,r.transferSize])
     }
@@ -48,6 +64,7 @@ async function visit(page,site) {
 }
 const idle=page=>page.waitForFunction(()=>study.idle&&!study.route.moving)
 async function photoAction(page,name) {
+  const before=await page.evaluate(()=>[study.times.length,study.renderer.info.programs.length])
   const centre=await page.evaluate(id=>study.point(id),name)
   await page.mouse.click(...centre)
   await page.waitForFunction(id=>study.route.name===id&&study.idle,name)
@@ -59,6 +76,8 @@ async function photoAction(page,name) {
   const part=name==='balanceScale'?'left':undefined
   const p=await page.evaluate(([id,part])=>study.point(id,part),[name,part])
   if (name==='typewriter') {
+    assert.ok(await page.evaluate(()=>document.activeElement===document.querySelector('#world')),
+      'The hall canvas must receive the keyboard events')
     for (const letter of 'hall') await page.keyboard.press(letter)
   }
   else if (name==='gearPair') {
@@ -81,8 +100,52 @@ async function photoAction(page,name) {
   if (name==='typewriter') assert.ok(pose.text.startsWith('HAL')&&pose.state.key>.4)
   await page.evaluate(()=>study.hold(false))
   await idle(page)
+  const timing=await page.evaluate(([i,n])=>({
+    maxFrameMs:Math.max(0,...study.times.slice(i)),newPrograms:study.renderer.info.programs.length-n
+  }),before)
+  Object.assign(report.actions[name],timing)
   await page.keyboard.press('Escape')
   await page.waitForFunction(()=>study.route.name==='hall'&&study.idle)
+}
+
+async function collection(page) {
+  await page.click('#find')
+  const ids=await page.locator('#matches button').evaluateAll(nodes=>nodes.map(n=>n.dataset.kind))
+  assert.deepEqual(ids.sort(),[...kinds].sort())
+  await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('portraits.png')))
+  await photograph(page,'collection')
+  await page.selectOption('#group-filter','tramway')
+  await page.fill('#find-query','tram')
+  await photograph(page,'collection-trams')
+  await page.click('[data-kind="tramMotorCar"]')
+  await page.waitForFunction(()=>study.table.current?.row.kind==='tramMotorCar'&&study.idle)
+  await photograph(page,'table-tram')
+  const angle=await page.evaluate(()=>study.table.angle)
+  await page.mouse.move(840,510)
+  await page.mouse.down()
+  await page.mouse.move(1140,510,{steps:18})
+  await page.mouse.up()
+  await idle(page)
+  assert.ok(Math.abs(await page.evaluate(()=>study.table.angle)-angle)>1)
+  await photograph(page,'table-turned')
+  const code=await page.locator('#piece-code').inputValue()
+  assert.match(code,/planObject\('tramMotorCar'/)
+  const frames=await page.evaluate(()=>study.frames)
+  await page.waitForTimeout(300)
+  assert.equal(await page.evaluate(()=>study.frames),frames)
+  await page.click('#objects')
+  assert.equal(await page.inputValue('#group-filter'),'tramway')
+  await page.selectOption('#group-filter','')
+  await page.fill('#find-query','dryingNet')
+  await page.press('#find-query','Enter')
+  await page.waitForFunction(()=>study.table.current?.row.kind==='dryingNet'&&study.idle)
+  await photograph(page,'table-net')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(()=>study.route.name==='hall'&&study.idle&&!study.table.current)
+  return page.evaluate(()=>({
+    transferBytes:['navigation','resource'].flatMap(type=>performance.getEntriesByType(type)).reduce((n,r)=>n+(r.transferSize||0),0),
+    restored:study.actors.get('typewriter').group.visible
+  }))
 }
 
 async function extremes(page,site) {
@@ -150,6 +213,9 @@ try {
   await page.waitForFunction(()=>study.camera.aspect===1920/1080&&study.idle)
   for (const name of hallViews.slice(1)) await photoAction(page,name)
   report.performance=await benchmark(page)
+  report.collection=await collection(page)
+  assert.ok(report.collection.restored)
+  assert.ok(report.collection.transferBytes<14e6)
   await extremes(page,'hall')
   for (const site of ['yard','gate','stop']) {
     report.sites[site]=await visit(page,site)
@@ -167,7 +233,12 @@ try {
   report.sites.phone=await visit(phone,'hall')
   await photograph(phone,'start-phone')
   await phone.tap('#find')
-  await phone.getByRole('button',{name:'Pocket watch'}).tap()
+  await phone.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('portraits.png')))
+  await photograph(phone,'collection-phone')
+  await phone.getByRole('button',{name:'Pocket watch',exact:true}).tap()
+  await phone.waitForFunction(()=>study.table.current?.row.kind==='pocketWatch'&&study.idle)
+  await photograph(phone,'table-phone')
+  await phone.tap('#operate')
   await phone.waitForFunction(()=>study.route.name==='pocketWatch'&&study.idle)
   const at=await phone.evaluate(()=>study.point('pocketWatch'))
   await phone.touchscreen.tap(...at)
@@ -179,7 +250,9 @@ try {
   assert.equal(report.performance.cameraShadowUpdates,0)
   assert.ok(report.sites.hall.transferBytes<12e6,'First transfer exceeds 12 MB')
   assert.deepEqual(report.errors,[])
-  console.log(report.screens.length+' photographs and report.json in test-results/hall-photos/')
+  console.log(report.screens.length+' photographs and report.json in '+destination)
+  const {pictureMs,readyMs,transferBytes,lighting}=report.sites.hall
+  console.log({pictureMs,readyMs,transferBytes,lighting,actions:report.actions})
   console.log(report.sites.hall.renderer,report.performance)
 } catch (error) {
   report.failure=String(error)

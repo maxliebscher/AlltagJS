@@ -1,4 +1,5 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial, Vector3 } from 'three'
+import { lightFinish } from './light.js'
 import { lettering } from '../../src/still.js'
 
 const centre=p=>new Vector3(...p.min).lerp(new Vector3(...p.max),.5)
@@ -56,12 +57,13 @@ function keyboard(model) {
   return {keys,depress}
 }
 
-export function typewriter({model,group}) {
+export function typewriter({model,group,probe}) {
   const {keys,depress}=keyboard(model)
   const {platen,travel}=model.plan.measures
   const queue=[],lines=['']
   const start=model.state.carriage,step=.005,columns=Math.floor((1-start)*travel/step+1e-4)
   const ink=new Mesh(new BufferGeometry(),new MeshStandardMaterial({color:0x1f2330,roughness:.9,side:DoubleSide}))
+  lightFinish(ink.material,probe)
   ink.name='typed line'
   ink.userData.actor='typewriter'
   ink.visible=false

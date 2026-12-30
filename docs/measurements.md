@@ -1,10 +1,12 @@
 # Renderer and memory measurements
 
-AlltagJS 0.3.0 · Three.js 0.185.1 · Chrome 159 on Windows · 17 December 2026
+The library has **495 models**. All 495 have been compared on WebGL 2 and WebGPU. The [live hall](https://maxliebscher.github.io/AlltagJS/) uses WebGL 2.
 
-At 100 near objects the shared prototypes reduced the WebGL 2 draw count from 550 to 223. The same 41 prototypes drew 1,000 objects in 223 calls. The triangle count still scales with the visible copies. Choose the detail level by projected size and use batches for repeated poses.
+## WebGL 2 benchmark
 
-## WebGL 2
+Three.js 0.185.1 · Chrome 159 on Windows · 17 December 2026
+
+These timings cover the original 41 core models. For 100 near objects, sharing prototypes reduced the draw count from 550 to 223. The same prototypes drew 1,000 objects in 223 calls. Triangle counts still scale with visible copies.
 
 | Detail | Build | Objects | Setup ms | Calls | Triangles | Buffers | Buffer MiB | Heap after MiB | Heap Δ MiB |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -26,7 +28,9 @@ At 100 near objects the shared prototypes reduced the WebGL 2 draw count from 55
 
 Run `npm run benchmark` to repeat the measurement or `npm run benchmark -- far` to select a level. The script writes JSON under `test-results/`. Each row is one timed pass after warming the material bank and every family. Setup includes planning, construction and insertion into a group. It excludes the first render, shader compilation, camera fitting, diagnostics and teardown. Timing varies with hardware and browser load.
 
-The single object is the wheelbarrow. Larger sets cycle through all 41 kinds. Individual objects use seeds starting at 1981. Instanced sets use seed 1981 once per kind and share each prototype across its copies. The 1,000-object case measures the instanced path only. The render uses a 192 × 144 orthographic viewport with culling disabled, no shadows and no extra artwork. Calls and triangles come from the renderer. The benchmark excludes scenery and UI.
+The single object is the wheelbarrow. The larger sets in the table cycle through the core kinds. Individual objects use seeds starting at 1981. Instanced sets use seed 1981 once per kind and share each prototype across its copies. The 1,000-object case measures the instanced path only. The render uses a 192 × 144 orthographic viewport with culling disabled, no shadows and no extra artwork. Calls and triangles come from the renderer. The benchmark excludes scenery and UI.
+
+The current benchmark includes every core kind and a rotating sample of 24 collection kinds by default. Use `--extra=<n>` and `--rotation=<n>` on successive runs to cover the collections. Each JSON report lists the tested and untested kinds.
 
 Buffer counts cover unique backing arrays reachable from the displayed meshes, including index and instance buffers. They exclude texture images, unused prototype meshes and driver allocations. MiB means 1,048,576 bytes. The last two columns show total JavaScript heap after teardown and its change from immediately before that row. The script forces V8 garbage collection and renders an empty scene between cases. A shared palette stays open until the last row, and renderer caches can remain in the heap.
 
@@ -34,8 +38,10 @@ Buffer counts cover unique backing arrays reachable from the displayed meshes, i
 
 ## WebGL 2 and WebGPU
 
-`npm run check:renderers` renders all 41 near models from matching cameras at 320 × 230 pixels on both backends. The WebGPU run used a native NVIDIA Ampere adapter. Each row of the generated contact sheet shows WebGL 2, WebGPU and absolute RGB differences. The lowest silhouette intersection over union was 96.05% for the rake. The automated threshold is 75%. This measures silhouettes. The two shading pipelines can differ in colour and edge coverage.
+Run `npm run check:renderers` to compare all 495 near-detail objects at 320 × 230 pixels from matching cameras. Each row shows the two renders and their absolute RGB differences. Colour and edge coverage can differ between backends.
 
-WebGPU reported zero for draw and triangle counters on this setup. The comparison JSON labels geometry estimates separately. The performance table uses measured WebGL 2 counts throughout. The interactive courtyard uses WebGL 2 for its wet paving reflection pass.
+The check measures the intersection divided by the union of the two silhouettes. The minimum is **0.75**. Only `dryingNet` uses **0.66**. Its measured overlap was **0.678**. Many of its threads are narrower than a pixel, so a change in antialiasing can shift a large fraction of its visible pixels. The blank-image and clipping checks still apply.
+
+In the original core comparison the native WebGPU adapter reported zero draw and triangle counts. The comparison JSON labels estimates separately. The performance table above uses measured WebGL 2 counts. The hall's lighting shaders and the courtyard's wet paving reflection pass use WebGL 2.
 
 [Catalogue](catalog.md) · [API and integration](../README.md#api) · [Live demo](https://maxliebscher.github.io/AlltagJS/)

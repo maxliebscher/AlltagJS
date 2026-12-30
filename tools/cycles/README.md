@@ -75,6 +75,25 @@ Restart with the same command after an interruption. Only complete RGB16 frames 
 
 For a single frame, `node tools/cycles/export.mjs film --time 9.7` writes frame 291 to a separate `film-frame/` archive. `overview --time` follows the film camera. Other views keep their camera and sample the controls at that time. Lens keys use metres for eye, aim and focus, millimetres for focal length on a 36 mm gate and an f-number for aperture.
 
+## Live hall lighting
+
+The hall starts with procedural daylight, a local reflection capture and a live sun shadow. The optional bake replaces the diffuse fill. It uses the same fixed geometry as the Pages build. The library needs no image files.
+
+Run `node tools/bake-hall.mjs` at the repository root. Copy all of `test-results/hall-bake/` to the render machine. From that directory run one command per part with Blender 5.2 on PATH.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python bake.py -- floor
+blender --background --factory-startup --python-exit-code 1 --python bake.py -- shell
+blender --background --factory-startup --python-exit-code 1 --python bake.py -- props
+blender --background --factory-startup --python-exit-code 1 --python bake.py -- probes
+```
+
+Each command writes one file in `output/`. The two UV maps cover the floor and the structure, including walls, roof, beams and benches. The prop atlas stores a value per packed vertex. Each of the four mechanisms and the display stand has six directional samples. Cycles contributes direct sky and indirect sky and sun. Direct sun, local lamps, reflections and the display transform stay live.
+
+Copy completed `.bin` files back to `test-results/hall-bake/output/` for local review. Files in `demo/hall/baked/` take precedence for publication. The build rejects a mismatched scene fingerprint. Keep the four files together with the version of the demo that produced them.
+
+Run `node tools/hall-photos.mjs` to rebuild and photograph the page in Chrome. Check `test-results/hall-photos/report.json` for the installed parts, picture and ready times, GPU time, action delays and transfers. Missing jobs use window light. Use `?lighting=fallback` on the built page or pass `--fallback` to the photo command to compare the same view without the maps. The latter saves a separate set in `test-results/hall-photos/fallback/`. The unbundled development page always uses the fallback.
+
 ## Checks
 
 `node tools/cycles/check.mjs` lists missing kinds and tests support, oriented bounds, walls, joinery, aisles and the share crop. It checks prop contacts on the flat part of the rounded boards, with a 0.5 mm fitting tolerance. Each animated channel gets 65 poses and 64 intermediate probes.

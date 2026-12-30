@@ -1,14 +1,28 @@
+import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { Scene } from 'three'
+import { buildRoom } from '../demo/hall/room.js'
+import { floorContact } from '../demo/hall/contact.js'
+import { furnish } from '../demo/hall/load.js'
 import { createMaterials } from '../src/materials.js'
+import { fixtures, finishes } from '../demo/hall/plan.js'
+import { dimensions, layout, probeSites, propWidth, probeTile } from '../demo/hall/charts.js'
+import { sunDirection, sunColour, sunPower } from '../demo/hall/light.js'
 import { staticStock } from '../demo/hall/stock.js'
 
 // A small demo asset, generated entirely from the library. One local grid
 // per batch keeps the depth steps on a key or a book much finer than 1 mm.
-export async function packHall(folder) {
+export async function hallStock() {
   const materials=createMaterials({size:0})
   const batches=await staticStock(materials)
+  const scene=new Scene()
+  const shell=buildRoom(scene)
+  furnish(scene,batches,materials,materials.get('glass'))
+  const floor=floorContact(scene)
+  scene.traverse(o=>o.geometry?.dispose())
+  shell.dispose()
   materials.dispose()
   const records=[],buffers=[]
   let triangles=0
@@ -28,12 +42,22 @@ export async function packHall(folder) {
     for (const data of [grid,normal,color,delta]) buffers.push(Buffer.from(data.buffer,data.byteOffset,data.byteLength))
     triangles+=index.length/3
   }
-  const header=Buffer.from(JSON.stringify(records))
+  buffers.push(Buffer.from(floor.pixels))
+  const header=Buffer.from(JSON.stringify({records,floor:floor.size}))
   const prefix=Buffer.alloc(4+Math.ceil(header.byteLength/4)*4,32)
   prefix.writeUInt32LE(prefix.byteLength,0)
   header.copy(prefix,4)
-  const bytes=gzipSync(Buffer.concat([prefix,...buffers]),{level:6})
+  const raw=Buffer.concat([prefix,...buffers])
+  const stamp=createHash('sha256').update(raw).update(JSON.stringify([
+    fixtures,finishes,dimensions,layout(),probeSites,propWidth,probeTile,sunDirection,sunColour,sunPower
+  ])).digest('hex').slice(0,20)
+  return {bytes:gzipSync(raw,{level:6}),stamp,triangles,records,raw}
+}
+
+export async function packHall(folder) {
+  const {bytes,triangles,records,stamp}=await hallStock()
   await mkdir(join(folder,'demo/hall'),{recursive:true})
   await writeFile(join(folder,'demo/hall/stock.bin'),bytes)
   console.log('Hall · '+triangles+' fixed triangles in '+records.length+' batches · '+bytes.length+' bytes')
+  return stamp
 }

@@ -204,7 +204,7 @@ Dispose each model, batch and prepared handle exactly once at the end of use. Di
 
 The initial collection interprets the southern German Wine Route around 1981. The supplemental collections add everyday equipment of the same wine villages from about 1975 to 1985. The luggage, pastime, toilette, seafaring, stokehold and service collections go back further, to travel and life aboard between about 1900 and 1914. A `style` can set region, year, finishes, construction, a list of kinds and dated availability rules. Changing the year alone does not reconstruct a different historical design. The [inventory](docs/catalog.md) distinguishes portable equipment from existing KonstruktJS structures.
 
-Placement uses local tangent planes, projected collision boxes and a finite candidate search. The host still owns navigation, collision response, structural loads and fluid exchange. The demo supplies the buildings, bicycles, vineyards, rain reflections and animated droplets. These stay outside the package. The demo requires WebGL 2. The object meshes are also tested with the WebGPU renderer. See [measurements and limitations](docs/measurements.md).
+Placement uses local tangent planes, projected collision boxes and a finite candidate search. The host still owns navigation, collision response, structural loads and fluid exchange. The demo supplies the buildings, bicycles, vineyards, rain reflections and animated droplets. These stay outside the package. The prop hall uses WebGL 2. All 495 models have been compared on WebGL 2 and WebGPU. See [measurements and limitations](docs/measurements.md).
 
 ## Local development
 
@@ -217,7 +217,9 @@ npm ci
 npm run dev
 ```
 
-Open [the local courtyard](http://127.0.0.1:4892/). Run checks in another terminal.
+Open [the local prop hall](http://127.0.0.1:4892/). Choose **Find an object** to search by name or group. Drag a model to turn it on the workbench. **Copy code** gives the full-size object with the same options and seed.
+
+Run checks in another terminal.
 
 ```sh
 npm test
@@ -227,6 +229,8 @@ npm run benchmark
 
 `npm run build` writes the standalone Pages site to `dist/`. `npm run qa` checks plans, geometry, types, a clean tarball installation, the production UI and both renderers. Run `npm run portraits`, then `npm run build` and `npm run gallery` to refresh the selected images. `npm run reel` renders the launch film and synthesises its soundtrack. Reports, intermediate recordings and test captures stay in `test-results/`.
 
+Run `node tools/hall-photos.mjs` on a machine with Chrome and a hardware GPU to photograph the built hall, its controls, the collection and the other places. The [lighting instructions](tools/cycles/README.md#live-hall-lighting) cover the optional Cycles maps.
+
 ### Collections
 
 A collection lives in `src/collections` as `<slug>-plans.js`, `<slug>.js` and an optional `<slug>-parts.js`. A plan module can export `adjust` with the limits of measures a caller may set, and `fit(plan)` to check them and derive the size. Its names, use sentences and view directions go in `demo/items/<slug>.json`. After a change, regenerate in this order.
@@ -235,9 +239,10 @@ A collection lives in `src/collections` as `<slug>-plans.js`, `<slug>.js` and an
 node tools/collections.mjs
 node tools/showcase.mjs
 node tools/catalogue.mjs
+node tools/hall-portraits.mjs
 ```
 
-These write the registries in `src/generated`, then `demo/items.js`, then the [collection index](docs/collections.md). Each rewrites a file only when its content changes. Add `--check` to report stale output without writing. A collection kind opens locally at `http://127.0.0.1:4892/?site=gate&view=table&item=<kind>&seed=1993`.
+The first three commands update the registries in `src/generated`, then `demo/items.js` and the [collection index](docs/collections.md). Each accepts `--check` to report stale output without writing. The last command draws the collection portraits from the models and writes the demo's PNG sheet. A collection kind opens locally at `http://127.0.0.1:4892/?site=gate&view=table&item=<kind>&seed=1993`.
 
 ## License
 

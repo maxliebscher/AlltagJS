@@ -41,23 +41,24 @@ export function hallView(name,aspect,room) {
 
 export function tour(camera,room=hallRoom()) {
   let name='hall',rig,path
-  function resize(aspect) {
+  function resize(aspect,offset) {
     camera.aspect=aspect
     path=null
     rig=hallView(name,aspect,room)
-    show(camera,rig.base)
+    show(camera,offset?rig.move(offset):rig.base)
   }
-  function focus(next,now,instant=false) {
+  function focus(next,now,instant=false,offset) {
     if (!views.includes(next)||next===name||name!=='hall'&&next!=='hall') return false
     const to=hallView(next,camera.aspect,room)
     const start=path?path.current:rig.current
-    const keys=flight(start,to.base,room,to.r,true)
+    const end=offset?to.move(offset):to.base
+    const keys=flight(start,end,room,to.r,true)
     if (!keys&&!instant) return false
     const desk=next==='pocketWatch'||name==='pocketWatch'
     path=instant?null:{keys,now,current:start,duration:desk?1780:1120,shape:desk?1.84:.93,back:next==='hall'}
     name=next
     rig=to
-    if (!path) show(camera,to.base)
+    if (!path) show(camera,end)
     return true
   }
   function tick(now) {

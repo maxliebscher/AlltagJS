@@ -4,6 +4,7 @@ import { PerspectiveCamera, Vector2 } from 'three'
 import { tour, views } from '../demo/hall/camera.js'
 import { targets } from '../demo/hall/picking.js'
 import { workings } from '../demo/hall/actions.js'
+import { hallKeys } from '../demo/keys.js'
 import { buildHall } from '../demo/hall/scene.js'
 
 // Exercise the same live meshes, raycaster, projection and clock without GL.
@@ -102,6 +103,33 @@ test('typing prints actual input, depresses its key, moves the carriage and retu
   assert.equal(model.state.key,0)
   assert.ok(model.group.getObjectByName('typed line').geometry.attributes.position.count>20)
   assert.ok(!work.active)
+})
+
+test('keydown on the focused CANVAS prints on paper, without intercepting controls',()=>{
+  const canvas=new EventTarget()
+  canvas.tagName='CANVAS'
+  const {route}=viewer()
+  const id='typewriter'
+  route.focus(id,0,true)
+  const listener=hallKeys({route,press:k=>work.press(route.name,k)})
+  const send=(target,key,extra={})=>{
+    const event=Object.assign(new Event('keydown',{cancelable:true}),{key,...extra})
+    target.dispatchEvent(event)
+    assert.equal(event.target,target)
+    return event.defaultPrevented
+  }
+  canvas.addEventListener('keydown',listener)
+  for (const tagName of ['A','INPUT','BUTTON','SELECT','TEXTAREA']) {
+    const field=Object.assign(new EventTarget(),{tagName})
+    field.addEventListener('keydown',listener)
+    assert.equal(send(field,'z'),false)
+  }
+  for (const mod of ['metaKey','altKey','ctrlKey','isComposing']) assert.equal(send(canvas,'z',{[mod]:true}),false)
+  const before=work.writer.text
+  for (const letter of 'hall') assert.equal(send(canvas,letter),true)
+  step(120)
+  assert.equal(work.writer.text,before+'HALL')
+  assert.equal(work.active,false)
 })
 
 test('loose fruit transfers onto moving pans, balances and goes back home',()=>{

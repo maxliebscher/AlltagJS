@@ -1,56 +1,16 @@
 import * as T from 'three'
+import { hallKeys } from './keys.js'
+import { loadLight } from './hall/indirect.js'
+import { prime, presented } from './hall/warm.js'
+import { exposure } from './hall/light.js'
 import { buildHall } from './hall/scene.js'
 import { tour } from './hall/camera.js'
-import { hints, names, workings } from './hall/actions.js'
+import { drawer } from './hall/drawer.js'
+import { hints, workings } from './hall/actions.js'
 import { sounds } from './hall/sound.js'
 import { mouseAndTouch } from './hall/picking.js'
 
 const el=id=>document.getElementById(id)
-
-// The review search names the mechanisms installed on the floor. Keep the
-// query out of the URL and move keyboard focus back to the actual scene.
-function finder(select) {
-  const button=el('find'),box=el('find-box'),input=el('find-query'),results=el('matches')
-  function close() {
-    if (box.hidden) return false
-    box.hidden=true
-    button.hidden=false
-    button.setAttribute('aria-expanded','false')
-    return true
-  }
-  function filter() {
-    const term=input.value.trim().toLowerCase()
-    results.replaceChildren()
-    for (const [id,label] of Object.entries(names)) {
-      if (!(label+' '+id+' '+hints[id]).toLowerCase().includes(term)) continue
-      const item=document.createElement('button')
-      item.textContent=label
-      item.onclick=()=>{close();select(id)}
-      results.append(item)
-    }
-    if (!results.childElementCount) {
-      const empty=document.createElement('p')
-      empty.textContent='No matching workpiece.'
-      results.append(empty)
-    }
-  }
-  function open() {
-    button.hidden=true
-    box.hidden=false
-    button.setAttribute('aria-expanded','true')
-    input.value=''
-    filter()
-    input.focus()
-  }
-  button.onclick=open
-  el('close-find').onclick=()=>{close();button.focus()}
-  input.oninput=filter
-  input.onkeydown=e=>{
-    if (e.key==='Enter') results.querySelector('button')?.click()
-    if (e.key==='ArrowDown') {e.preventDefault();results.querySelector('button')?.focus()}
-  }
-  return {close,open}
-}
 
 // Resolution falls one step after sustained slow frames. A quiet visit and
 // the initial shader compilation do not affect the ladder.
@@ -74,31 +34,34 @@ function display(renderer) {
 }
 
 export async function start(canvas,gl) {
+  performance.mark('hall-module')
   const renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
   const camera=new T.PerspectiveCamera(35,innerWidth/innerHeight,.008,96)
   const quality=display(renderer)
   quality.resize()
-  renderer.toneMapping=T.ACESFilmicToneMapping
-  renderer.toneMappingExposure=1.04
+  renderer.toneMapping=T.AgXToneMapping
+  renderer.toneMappingExposure=exposure
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   renderer.shadowMap.autoUpdate=false
   const size=gl.getParameter(gl.MAX_TEXTURE_SIZE)
   const compact=matchMedia('(pointer:coarse)').matches
-  const set=await buildHall({shadowSize:Math.min(size,compact?1536:3072),textureSize:compact?128:256})
+  const set=await buildHall({maps:loadLight(),shadowSize:Math.min(size,compact?1536:3072),textureSize:compact?128:256})
   const {scene,actors,lights}=set
+  performance.mark('hall-geometry')
   const route=tour(camera),work=workings(actors)
   const params=new URLSearchParams(location.search)
   const brief=matchMedia('(prefers-reduced-motion: reduce)').matches||params.get('motion')==='off'
   const store=el('store'),caption=el('instruction'),type=el('touch-type')
   const events=new AbortController(),{signal}=events
   const sound=sounds(el('mute'))
-  const search=finder(select)
+  const search=drawer({set,renderer,camera,route,select,request,signal})
   let raf=0,frames=0,shadows=0,previous=0,due=0,dirty=false,dead=false,frozen=false
   const times=[]
   const inspect=params.has('inspect')
   const picking=mouseAndTouch({canvas,actors,camera,tour:route,work,request,select,sound,closeSearch:search.close,signal})
   function draw() {
+    if (search.showing&&!route.moving&&set.focus.capture(renderer,scene,camera,search.table.root)) {dirty=true;shadows++}
     if (dirty) {renderer.shadowMap.needsUpdate=true;dirty=false;shadows++}
     renderer.render(scene,camera)
     frames++
@@ -120,7 +83,7 @@ export async function start(canvas,gl) {
     due=(now-due>step?now:due)+step
     if (route.moving) {
       route.tick(now)
-      if (!route.moving) store.removeAttribute('data-moving')
+      if (!route.moving) {store.removeAttribute('data-moving');search.arrived()}
     }
     if (work.active&&!frozen) {
       work.tick(Math.min(.05,elapsed*.001))
@@ -135,28 +98,32 @@ export async function start(canvas,gl) {
     else previous=0
   }
   function sync() {
-    const focused=route.name!=='hall'
+    const focused=route.name!=='hall',displaying=search.showing
+    store.toggleAttribute('data-table',displaying)
+    el('objects').hidden=el('specimen').hidden=!displaying
     store.toggleAttribute('data-focus',focused)
     store.toggleAttribute('data-moving',route.moving)
     el('leave').hidden=!focused
     el('finder').hidden=focused
-    type.hidden=!compact||route.name!=='typewriter'
-    caption.hidden=!focused||!type.hidden
+    type.hidden=displaying||!compact||route.name!=='typewriter'
+    caption.hidden=displaying||!focused||!type.hidden
     caption.textContent=focused?hints[route.name]:''
-    canvas.dataset.view=route.name
+    canvas.dataset.view=displaying?'table':route.name
   }
   function select(kind) {
+    if (kind==='hall'&&search.showing) search.leave()
     search.close()
     picking.clear()
     picking.cancel()
-    if (!route.focus(kind,performance.now(),brief)) return
+    const offset=search.showing?search.table.offset(camera.aspect):undefined
+    if (route.name!==kind&&!route.focus(kind,performance.now(),brief,offset)) return
     sync()
     canvas.focus({preventScroll:true})
     request()
   }
   el('leave').onclick=()=>select('hall')
   function key(value) {
-    if (!work.press(route.name,value)) return false
+    if (search.showing||!work.press(route.name,value)) return false
     sound.play(route.name)
     request()
     return true
@@ -171,22 +138,16 @@ export async function start(canvas,gl) {
   type.onkeydown=e=>{
     if (e.key==='Enter'||e.key==='Backspace') {e.preventDefault();key(e.key)}
   }
-  addEventListener('keydown',e=>{
-    if (e.key==='Escape') {
-      if (!search.close()&&route.name!=='hall') select('hall')
-      canvas.focus({preventScroll:true})
-      return
-    }
-    if (e.ctrlKey||e.altKey||e.metaKey||/^(INPUT|BUTTON|A)$/.test(e.target.tagName)) return
-    if (route.name==='hall') {
-      if (e.key==='/') {e.preventDefault();search.open()}
-      return
-    }
-    if (key(e.key)) e.preventDefault()
-  },{signal})
+  addEventListener('keydown',hallKeys({route,press:key,find:search.open,escape() {
+    if (!search.close()&&route.name!=='hall') select('hall')
+    if (!search.showing) canvas.focus({preventScroll:true})
+  }}),{signal})
   addEventListener('resize',()=>{
     quality.resize()
-    route.resize(innerWidth/innerHeight)
+    const aspect=innerWidth/innerHeight
+    route.resize(aspect,search.showing?search.table.offset(aspect):undefined)
+    search.table.resize(aspect)
+    search.arrived()
     sync()
     request()
   },{signal})
@@ -199,8 +160,12 @@ export async function start(canvas,gl) {
       poster.src='./docs/media/overview.webp'
       canvas.before(poster)
     }
+    search.close()
+    search.table.clear()
+    delete canvas.dataset.ready
     el('finder').hidden=el('mute').hidden=el('leave').hidden=caption.hidden=true
-    store.removeAttribute('data-focus')
+    el('specimen').hidden=el('objects').hidden=type.hidden=true
+    for (const key of ['data-focus','data-moving','data-browsing','data-table']) store.removeAttribute(key)
   },{signal})
   canvas.addEventListener('webglcontextrestored',()=>location.reload(),{signal})
   addEventListener('pagehide',e=>{
@@ -214,17 +179,21 @@ export async function start(canvas,gl) {
     renderer.dispose()
   },{signal})
 
-  // Prime the single shadow map and the local reflection probe, once.
-  renderer.shadowMap.needsUpdate=true
   lights.reflect(renderer)
-  shadows++
-  sync()
+  performance.mark('hall-reflection')
+  await prime(renderer,scene,camera)
+  performance.mark('hall-programs')
+  dirty=true
   draw()
+  await presented(gl)
+  if (dead||gl.isContextLost()) return
+  sync()
   el('still')?.remove()
+  draw()
   performance.mark('hall-ready')
   canvas.dataset.ready='true'
   if (inspect) window.study={
-    renderer,scene,camera,route,actors,work,times,quality,select,
+    renderer,scene,camera,route,actors,work,times,quality,select,table:search.table,lighting:set.bounce.parts,
     get frames(){return frames},get shadows(){return shadows},get idle(){return !raf&&!route.moving&&!work.active},
     hold(on) {frozen=on;if (!on&&work.active) request()},
     advance(steps) {

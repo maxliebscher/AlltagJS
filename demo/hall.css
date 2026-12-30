@@ -52,20 +52,69 @@ html:not(.hall) #store,.hall #dock,.hall #pointer,#store [hidden]{display:none}
 }
 #hint{position:absolute;font-size:14px;padding:7px 14px}
 #find-box{
-  position:absolute;top:0;left:0;width:min(322px,100vw - 2*var(--edge));
-  max-height:calc(100dvh - var(--up) - var(--down));overflow:auto;
-  padding:6px;color:#29251f;box-shadow:0 15px 64px #0f09065e;
-  border:1px solid #fff9ee78;border-radius:21px;background:#fcf7ed
+  position:absolute;top:0;left:0;width:min(456px,100vw - 2*var(--edge));
+  height:min(804px,100dvh - var(--up) - var(--down));display:flex;flex-direction:column;
+  padding:10px 8px 14px;color:#29251f;box-shadow:0 16px 70px #100a066e;
+  border:1px solid #fff9ee78;border-radius:22px;background:#fcf9f2;overflow:hidden
 }
-.search-line{display:flex;gap:11px;align-items:center;border-bottom:1px solid #42373327;margin:0 9px 5px;padding:3px 0}
-#find-query{font-size:16px;flex:1;min-width:0;cursor:text;outline:none;border-radius:0}
+#store[data-browsing] .places,#store[data-browsing] .mast{visibility:hidden}
+.search-line{display:flex;gap:12px;align-items:center;margin:0 6px 6px 14px}
+#find-query{font-size:17px;font-weight:450;flex:1;min-width:0;cursor:text;outline:none;border-radius:0}
 #find-query::-webkit-search-cancel-button{display:none}
-.search-line:focus-within{border-color:#82502c}
-#close-find{width:34px;height:40px}
-#matches button,#matches p{margin:0;display:flex;width:100%;min-height:44px;padding:10px 14px;border-radius:13px;justify-content:space-between}
-#matches p{font-weight:400}
+.search-line:focus-within>svg{color:#99502c}
+#close-find{width:42px;height:42px;border-radius:50%}
+#close-find:hover{background:#eee5d9}
+.section-choice{position:relative;margin:0 10px 13px}
+#group-filter{
+  display:block;appearance:none;width:100%;font:inherit;font-weight:500;cursor:pointer;
+  background:#ede7da;color:#3a352b;border-radius:11px;border:0;padding:11px 42px 11px 14px;text-overflow:ellipsis
+}
+#store .section-choice svg{position:absolute;top:50%;right:12px;transform:translateY(-50%);pointer-events:none}
+#matches{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;
+  gap:13px 5px;padding:2px 6px;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#88796572 transparent
+}
+#matches button{
+  display:flex;flex-direction:column;justify-content:start;gap:6px;min-height:0;
+  white-space:normal;text-align:center;padding:3px 3px 8px;border-radius:12px;
+  font-size:14px;line-height:1.24;overflow-wrap:anywhere;outline-offset:-1px
+}
 #matches button:is(:hover,:focus-visible){background:#e8dfce;color:#2d241d}
-#matches button::after{content:"→";color:#805634}
+#matches .portrait{
+  flex:none;width:100%;aspect-ratio:120/88;background:#f6f2e9 url('./hall/portraits.png') no-repeat;
+  border-radius:9px
+}
+#find-status{font-weight:450;margin:12px 13px 4px;color:#634d3a}
+#store[data-table]{background:linear-gradient(to top,#150e0ddd,transparent 23%)}
+#specimen,#turn{position:absolute;inset:0}
+#turn{pointer-events:auto;touch-action:none;cursor:grab;outline-offset:-3px}
+#turn:active{cursor:grabbing}
+#specimen .label{
+  position:absolute;bottom:var(--down);left:max(var(--edge),env(safe-area-inset-left));
+  right:max(var(--edge),env(safe-area-inset-right));display:flex;align-items:end;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;text-shadow:0 1px 5px #0e0907af
+}
+#piece-name{font-size:clamp(23px,2.4vw,36px);line-height:1.1;letter-spacing:-.03em;margin:0;font-weight:600}
+#piece-label{font-size:clamp(14px,1.15vw,18px);font-weight:450;margin:6px 0 0}
+.piece-actions{display:flex;align-items:center;gap:9px}
+#store #operate{background:#fffaf0;color:#24221e}
+#store #operate:hover{background:#f2d394}
+#piece-code{
+  position:absolute;pointer-events:auto;bottom:calc(100% + 15px);right:0;
+  width:min(600px,100%);max-height:36dvh;resize:none;font:14px/1.5 monospace;
+  color:#26241f;background:#fffaf0;border:none;border-radius:12px;padding:12px
+}
+@media(max-width:680px){
+  #store[data-browsing] .store-right{visibility:hidden}
+  #store[data-table]{background:linear-gradient(to top,#150e0def,transparent 37%)}
+  #specimen .label{align-items:start;gap:12px;flex-direction:column}
+  #matches button{font-size:13px}
+}
+@media(max-width:370px){
+  #matches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #store[data-table] .store-right a{display:none}
+}
 @media(max-width:850px){
   #find span{display:none}
   #store #find{padding:0;width:44px}

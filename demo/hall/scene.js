@@ -4,14 +4,17 @@ import { props } from './plan.js'
 import { makeProp, mechanisms, looseFruit } from './stock.js'
 import { furnish, loadStock } from './load.js'
 import { buildRoom, contact } from './room.js'
-import { daylight } from './light.js'
+import { daylight, lightFinish } from './light.js'
+import { benchFocus } from './focus.js'
+import { assignLight } from './indirect.js'
+import { floorContact, layContact } from './contact.js'
 
-export async function buildHall({shadowSize=3072,textureSize=128,load=loadStock}={}) {
+export async function buildHall({shadowSize=3072,textureSize=128,load=loadStock,maps}={}) {
   const scene=new Scene()
   const plain=createMaterials({size:0}),detail=createMaterials({size:textureSize})
   const batches=load(plain)
   const lights=daylight(scene,shadowSize)
-  const shell=buildRoom(scene),shadows=contact(scene)
+  const shell=buildRoom(scene,!!maps),shadows=contact(scene)
   const actors=new Map(),finishes=new Set()
   await Promise.all(mechanisms.map(async kind=>{
     const row=props.find(p=>p[0]===kind)
@@ -56,13 +59,20 @@ export async function buildHall({shadowSize=3072,textureSize=128,load=loadStock}
     scene.add(group)
   }
   actors.get('balanceScale').fruit=fruit
-  furnish(scene,await batches,plain,lights.glass)
+  const fixed=await batches
+  furnish(scene,fixed,plain,lights.glass)
+  const floor=scene.getObjectByName('room/boards')
+  const ao=layContact(floor,fixed.contact??floorContact(scene))
+  const bounce=assignLight(scene,await maps),focus=benchFocus()
+  if (bounce.parts.includes('floor')) floor.material.aoMapIntensity=.32
+  scene.traverse(o=>{if (o.isMesh) lightFinish(o.material,bounce.forMesh(o),focus)})
+  for (const [kind,actor] of actors) actor.probe=bounce.probes[kind]
   scene.updateMatrixWorld(true)
-  return {scene,actors,lights,dispose(){
+  return {scene,actors,lights,bounce,focus,dispose(){
     for (const {model} of actors.values()) model.dispose()
     for (const {model} of fruit) model.dispose()
     for (const material of finishes) material.dispose()
     scene.traverse(m=>m.geometry?.dispose())
-    plain.dispose();detail.dispose();lights.dispose();shell.dispose();shadows.dispose()
+    plain.dispose();detail.dispose();ao.dispose();focus.clear();bounce.dispose();lights.dispose();shell.dispose();shadows.dispose()
   }}
 }
