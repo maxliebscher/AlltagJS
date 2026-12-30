@@ -246,6 +246,10 @@ const emitters={
       },{size:[.05,.2],name:'felt',light:u=>.80+.28*cos((u-.5)*TAU*1.6)**2,...quiet})
       pad(w,'bow.knot','cloth',silk,[0,0,.016],[.013,.018,.011],{edge:.8,n:w.detail(14,9,6),shape:([x,y,z])=>[x*(1+.2*sin(y*500)),y,z],...quiet})
     })
+    if (!b.far) {
+      pad(w,'bow.brooch','brass',0xb38c52,[.095,.055,.103],[.012,.013,.008],{edge:1})
+      pad(w,'bow.pearl','china',0xf3e6c7,[.1,.056,.108],[.007,.007,.007],{edge:1})
+    }
     // Two ostrich plumes sweep back over the crown.
     const plume=tone(w,3,[0xe8e0d0,0x4a3a44,0x8a97a0,0x2b2726])
     for (const [i,line] of [[[.070,.045,.085],[.052,.112,.052],[-.010,.126,.010],[-.082,.104,-.045],[-.140,.052,-.080],[-.168,.040,-.090]],[[.088,.045,.068],[.092,.105,.010],[.058,.118,-.065],[-.005,.082,-.130],[-.050,.046,-.165],[-.075,.044,-.175]]].entries()) {
@@ -336,8 +340,8 @@ const emitters={
     const k=w.detail(6,4,2),line=pleat(X,t/2,p,layers,k),fine=[line[0]]
     for (let i=1;i<line.length;i++) {const a=line[i-1],c=line[i],L=hypot(c[0]-a[0],c[1]-a[1]),n=L>.05?w.detail(8,4,2):1;for (let j=1;j<=n;j++) fine.push([mix(a[0],c[0],j/n),mix(a[1],c[1],j/n)])}
     // Stripes run across the ends of the cloth, so they show as bars on every fold.
-    const bars=[.055,.080,.092,.100],q=.26,cuts=w.lod==='far'?crispCuts([0,.055/(2*q),.100/(2*q),1-.100/(2*q),1-.055/(2*q),1]):crispCuts([0,...bars.map(v=>v/(2*q)),...path(4,f=>mix(.24,.76,f)),...[...bars].reverse().map(v=>1-v/(2*q)),1])
-    const isBar=z=>{const d=q-abs(z);return d>.055&&d<.080||d>.092&&d<.100}
+    const bars=[.042,.046,.055,.080,.092,.100],q=.26,cuts=w.lod==='far'?crispCuts([0,.055/(2*q),.100/(2*q),1-.100/(2*q),1-.055/(2*q),1]):crispCuts([0,...bars.map(v=>v/(2*q)),...path(4,f=>mix(.24,.76,f)),...[...bars].reverse().map(v=>1-v/(2*q)),1])
+    const isBar=z=>{const d=q-abs(z);return d>.042&&d<.046||d>.055&&d<.080||d>.092&&d<.100}
     band(w,'blanket','cloth',wool.getHex(),fine,t,[-q,q],{cuts,nz,wear:0,dirt:.06,light:(s,v,e)=>(e===0?.80:.95)+.03*sin(s*300),
       warp:([x,y,z])=>{const h=y/(layers*p);return [z*(1+.012*sin(y*140+1)),Math.max(0,y+.0032*h*sin(x*13+z*9+w.seed)+.0020*h*sin(z*31)),-x*(1+.010*sin(y*210+z*4))]},
       own:w.lod==='far'?(s,z,e,i,j)=>j===2||j===3||j===6||j===7?wool.clone().lerp(stripe,.72):wool:(s,z,e,i,j)=>isBar(z+(j===undefined?0:(j%2?-1:1)*.0006))?stripe:wool})
@@ -356,7 +360,7 @@ const emitters={
       const isBar=z=>{const d=q-abs(z);return d>.030&&d<.038||d>.044&&d<.058||d>.064&&d<.072}
       const turn=.05*(rnd(w.seed,i+5)-.5),c=cos(turn),s0=sin(turn),h0=i*31+w.seed
       band(w,'towel.'+i,'cloth',white.getHex(),fine,t,[-q,q],{cuts,nz:w.detail(10,6,2),...quiet,light:(s,v,e)=>e===0?.84:.96+.03*sin(s*500),
-        warp:([x,y,z])=>{const h=(y0+y),f=(y+y0)/.12,a=z*(1+.010*sin(y*300+i)),d=-x*(1+.012*sin(y*260+z*6+i));return [a*c+d*s0,Math.max(0,h+.0022*f*sin(x*17+z*11+h0)),-a*s0+d*c]},
+        warp:([x,y,z])=>{const h=(y0+y),f=(y+y0)/m.top,a=z*(1+.010*sin(y*300+i)),d=-x*(1+.012*sin(y*260+z*6+i));return [a*c+d*s0,Math.max(0,h+.0022*f*sin(x*17+z*11+h0)),-a*s0+d*c]},
         own:w.lod==='far'?(s,z,e,a,j)=>j===2||j===3||j===6||j===7?white.clone().lerp(bar,.7):white:(s,z,e,a,j)=>isBar(z+(j===undefined?0:(j%2?-1:1)*.0004))?bar:white})
     }
   },

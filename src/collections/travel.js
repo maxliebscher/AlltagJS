@@ -1,3 +1,4 @@
+import { stitches, quads, ring } from '../still.js'
 import { signs } from '../geometry.js'
 import { TAU, mix, path, curve, smooth } from '../skin.js'
 import { crafted, beam, block, turned, wheel, tone, oak, iron } from '../craft.js'
@@ -210,7 +211,7 @@ const emitters={
     coachBox(w,b,m,paint)
   },
   suitcase(w,b,m) {
-    const [L,H,B]=m.body,skin=tone(w,1,hide),d=B/2,n=w.detail(44,28,18)
+    const [L,H,B]=m.body,skin=m.cane?tone(w,1,[0xc39860,0xb28958]):tone(w,1,hide),d=B/2,n=w.detail(44,28,18)
     // The case stands on its long edge; the shell is a rounded slab lying along Z.
     const y0=.008,slab=(id,za,zb,g=0,color=skin,name='cloth')=>{
       const at=(u,z,k=1)=>{const [p,q]=squircle(u,L/2+g,H/2+g,.16);return [p*k,y0+H/2+q*k,z]}
@@ -227,11 +228,28 @@ const emitters={
     for (const s of signs) {
       // Straps run round the case and buckle on the front.
       w.sweep('strap.'+s,'cloth',hide[2],curve([[s*.18,y0-.002,0],[s*.18,y0-.002,d-.02],[s*.18,y0+.02,d+.004],[s*.18,y0+H/2,d+.004],[s*.18,y0+H-.02,d+.004],[s*.18,y0+H+.003,d-.02],[s*.18,y0+H+.003,-d+.02],[s*.18,y0+H-.02,-d-.004],[s*.18,y0+H/2,-d-.004],[s*.18,y0+.02,-d-.004],[s*.18,y0-.002,-d+.02],[s*.18,y0-.002,0]],w.detail(44,26,16)),[.015,.0022],{normal:[1,0,0],n:w.detail(6,4,4),closed:true,wear:.35})
+      if (b.near) for (const j of signs) {
+        const x=s*.18+j*.01
+        quads(w,'stitch.'+s+j,'cloth',0xbd9866,stitches([[x,.052,d+.006],[x,H-.034,d+.006]],[0,0,1]))
+      }
+      for (const j of signs) b.ball('boss.'+s+j,'brass',[s*.18+j*.013,y0+H*.66,d+.011],[.003,.003,.0015],{color:0xe0c07b})
       b.box('buckle.'+s,'brass',[s*.18,y0+H*.66,d+.008],[.040,.030,.005],{color:brass,radius:.002})
       b.box('lock.'+s,'brass',[s*.25,y0+H-.030,.034+.02],[.034,.066,.050],{color:brass,radius:.002})
       b.box('stud.'+s,'brass',[s*.075,y0+H+.004,0],[.030,.010,.026],{color:brass,radius:.002})
     }
     w.sweep('handle','cloth',hide[2],curve([[-.076,y0+H+.004,0],[-.068,y0+H+.032,0],[-.035,m.handle-.002,0],[.035,m.handle-.002,0],[.068,y0+H+.032,0],[.076,y0+H+.004,0]],w.detail(20,12,7)),t=>mix(.007,.011,sin(t*Math.PI)),{n:w.detail(10,7,5),wear:.6})
+    if (m.cane) {
+      // Split cane over the two convex panels. Alternate the weft at each warp.
+      if (!b.far) for (const s of signs) {
+        const n=w.detail(72,36,16),rows=n*2/3
+        w.skin('cane.'+s,'wood',skin,n*2,rows*2,(u,v,i,j)=>{
+          const x=(u-.5)*.599,y=(v-.5)*.371
+          const cross=cos(Math.PI*i/2)*cos(Math.PI*j/2),r=Math.max(Math.abs(x)*2/L,Math.abs(y)*2/H)
+          return [x,y0+H/2+y,s*(d+.0015-.007*r**6+.0007*cross),u*2,v,.9+.2*cross-.14*(i%2)]
+        },{reverse:s<0,wear:.28})
+      }
+      return
+    }
     // Paste-on labels of past journeys.
     if (w.lod!=='far') for (const [i,[x,y,q,c]] of [[-.06,.30,.10,0xb9a878],[.085,.14,-.16,0x8a4a3c],[-.07,.13,.06,0x5a7277]].entries()) beam(w,'label.'+i,[x-.048*cos(q),y-.048*sin(q),d+.0015],[x+.048*cos(q),y+.048*sin(q),d+.0015],[.0024,.058],{name:'paper',color:c,rough:0,cut:0,wear:.5})
   },
@@ -244,6 +262,11 @@ const emitters={
     const g=R+.0085
     w.sweep('strap','cloth',strap,curve([[-g,.01,0],[-g,H*.5,0],[-g-.001,H+.02,0],[-g+.012,H+.042,0],[-.10,H+.046,0],[.10,H+.046,0],[g-.012,H+.042,0],[g+.001,H+.02,0],[g,H*.5,0],[g,.01,0]],w.detail(36,22,14)),[.014,.0022],{normal:[0,0,1],n:w.detail(6,4,4),wear:.4})
     w.sweep('handle','cloth',strap,curve([[-.085,H+.046,0],[-.066,H+.082,0],[-.028,m.handle+.006,0],[.028,m.handle+.006,0],[.066,H+.082,0],[.085,H+.046,0]],w.detail(20,12,7)),t=>[mix(.012,.0085,sin(t*Math.PI)),mix(.0024,.0085,sin(t*Math.PI))],{normal:[0,0,1],n:w.detail(10,7,5),wear:.5})
+    for (const s of signs) {
+      b.box('tab.'+s,'cloth',[s*.084,H+.048,0],[.033,.006,.036],{color:strap,radius:.002})
+      b.ball('rivet.'+s,'brass',[s*.093,H+.052,0],[.005,.002,.005],{color:brass})
+    }
+    if (b.near) for (const y of [.018,H-.059]) ring(w,'welt.'+y,'cloth',strap,[0,y,0],R,.0014,{n})
     b.box('buckle','brass',[R+.012,H*.5,0],[.005,.030,.038],{color:brass,radius:.002})
   },
   gladstoneBag(w,b,m) {

@@ -13,7 +13,7 @@ export const specs = {
     measures:{rear:.52,front:.38,axles:[-.78,.86],track:.66,seat:.80,box:1.10,floor:.46,
       body:[-1.12,.37],door:[-.42,.16],width:.51,belt:1.16,roof:1.92,shaft:3.24,step:[.70,.36,.06]}},
   // Standing on its long edge, handle up.
-  suitcase: {family:'street',size:[.648,.46,.214],measures:{body:[.64,.41,.19],handle:.45}},
+  suitcase: {family:'street',size:[.648,.46,.214],measures:{body:[.64,.41,.19],cane:0,handle:.45}},
   hatBox: {family:'street',size:[.372,.316,.361],measures:{radius:.172,lid:.20,handle:.30}},
   gladstoneBag: {family:'street',size:[.453,.376,.238],measures:{frame:.27,handle:.355}},
   // Chocolate or matches from six drawers. pull opens the lowest one.
@@ -128,4 +128,11 @@ export function pose(plan,state,api) {
   if (!describe) throw new RangeError('Unknown travel object '+plan.kind)
   describe(plan.measures,state,api)
   return api.result
+}
+
+export const adjust={suitcase:{cane:[0,1]}}
+export function fit(plan) {
+  if (plan.kind!=='suitcase') return
+  const m=plan.measures
+  if (!Number.isInteger(m.cane)) throw new RangeError('Expected a whole number for cane')
 }

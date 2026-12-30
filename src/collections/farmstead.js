@@ -105,6 +105,11 @@ const emitters={
       const z0=-.44+i*.156,z=z0+.152,e=q=>[P(-X0(q)-.012,q,.041),P(X0(q)+.012,q,.041)]
       board(w,'floor.'+i,e(z0),e(z),.020,i+32,weathered)
     }
+    // Short offcuts are stacked along the sloped floor, three abreast.
+    for (let i=0;i<m.planks;i++) {
+      const x=(i%3-1)*.094,h=.068+.034*Math.floor(i/3)
+      rail(w,'offcut.'+i,P(x,-.38+.015*(i%3),h),P(x,.27-.012*(i%4),h),[.089,.034],70+i,pine,{...side,cut:.002,rough:0})
+    }
     // The front board leans over the wheel, the low tailboard drops between the sides.
     const F=(x,q,g)=>{const z=mix(-.426,mix(.330,.390,g)-.013,q);return P(x*(X0(z)+.001+.075*g),z,.055+.25*g)}
     for (const [i,[lo,hi]] of [[.004,.496],[.504,.97],[.978,1.30]].entries()) board(w,'front.'+i,[F(-1,1,lo),F(1,1,lo)],[F(-1,1,hi),F(1,1,hi)],.020,i+40,weathered)

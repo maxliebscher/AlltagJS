@@ -71,6 +71,10 @@ const emitters={
   gabion(w,b,m) {
     const {radius:R,height:H,stakes:N}=m,rods=[0x7d6446,0x6b543a,0x8c7353,0x5f4b35]
     for (let i=0;i<N;i++) { const a=i/N*TAU,h=i%3?m.stake-.02-.09*rnd(w.seed,i):m.stake;pole(w,'stake.'+i,[R*cos(a),0,R*sin(a)],[R*cos(a),h,R*sin(a)],[.017,.013],{color:tone(w,i,rods),key:i,bow:0,n:w.detail(7,5,4),steps:1}) }
+    if (b.near) for (let i=0;i<N;i++) {
+      const a=i/N*TAU
+      cord(w,'lash.'+i,path(32,t=>[R*cos(a)+.031*cos(t*TAU*3),H-.082+.044*t,R*sin(a)+.031*sin(t*TAU*3)]),.005)
+    }
     // Rods pass before one stake and behind the next, the row above the other way round.
     if (w.lod==='far') {
       w.skin('weave','wood',rods[0],N*2,10,(u,v,i,j)=>{const a=u*TAU,r=R+(j%2?.020:.004);return [r*cos(a),.01+v*(H-.02),-r*sin(a),u*9,v*4,(j%2?.95:.45)+.12*rnd(w.seed,i%(N*2)+j*31)]},{seam:true,wear:0,dirt:.15})
@@ -95,6 +99,10 @@ const emitters={
     const n=w.detail(44,24,12),rows=[[R*.85,H-.055],[R*.86,H+.01],[R*.70,H+.065],[.050,H+.125],[.042,H+.14],[.075,H+.17],[.115,m.neck]]
     w.skin('neck','cloth',leather,n,rows.length-1,(u,v,i,j)=>{const [r,y]=rows[j],f=j>1?.16*Math.min(1,(j-1)/2)*cos(u*TAU*11):0,q=r*(1+f*.9);return [q*sin(u*TAU),y-(j===rows.length-1?.012*abs(sin(u*TAU*5.5)):0),q*cos(u*TAU),u*4,v*1.2,.80+.9*f]},{seam:true,wear:.3,dirt:.1})
     cord(w,'tie',path(w.detail(26,16,9),t=>[.052*cos(t*TAU*2),H+.128+.012*t,.052*sin(t*TAU*2)]),.006)
+    if (!b.far) {
+      cord(w,'knot',path(28,t=>[.052+.009*sin(2*t*TAU),H+.136+.012*sin(t*TAU),.017*cos(t*TAU)]),.005)
+      w.sweep('seam','cloth',0x392519,rows.slice(0,5).map(([r,y])=>[0,y,r*(y>H+.01?1.144:1)]),.0025)
+    }
     cord(w,'tie.end',[[.05,H+.135,.01],[.10,H+.10,.03],[.135,H+.045,.045],[.17,H+.012,.05]],.006)
   },
   fireBasket(w,b,m) {

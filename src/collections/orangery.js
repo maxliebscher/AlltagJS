@@ -27,6 +27,11 @@ function hoop(w,id,count,radius,y,h,lap) {
   const a=radius(y)-.001,b=radius(y+h)-.001,n=w.lod==='far'?count:count*3
   turned(w,id,'steel',forged,[[a,y],[a+.0045,y],[b+.0045,y+h],[b,y+h]],{n,wear:.5,dirt:.3,light:u=>.88+.12*wobble(w.seed,h*900+y*70,u,3)})
   if (w.lod!=='near') return
+  const overlap=path(6,t=>lap+.14*(t-.5))
+  w.skin(id+'.lap','steel',forged,6,1,(u,v,i)=>{
+    const t=overlap[i],r=radius(y+h*v)+.005
+    return [r*sin(t),y+h*v,r*cos(t),u,v,1.15]
+  },{wear:.5})
   for (const s of signs) {const t=lap+s*.045,r=radius(y+h/2)+.0035;stone(w,id+'.rivet.'+s,[r*sin(t),y+h/2,r*cos(t)],[.005,.005,.005],{name:'steel',color:forged,rough:0,edge:1,n:8})}
 }
 

@@ -30,6 +30,7 @@ export const query=kind=>'?site=gate&view=table&item='+kind+'&seed='+seed
 
 // Short English headings by slug. A slug without one falls back to its own words.
 const headings={
+  period:'Station, street, garden and bath',
   cutting:'Cutting and pruning',hardware:'Hammers, pliers and spanners',tillage:'Soil and hand cultivation',
   enamel:'Enamelware',cellar:'Cellar and harvest',workshop:'Measuring and woodworking',
   preserve:'Preserving and storing food',laundry:'Laundry and ironing',potting:'Pots and propagation',

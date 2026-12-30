@@ -73,8 +73,13 @@ export interface PlanOptions<K extends Kind = Kind> {
   repaired?: boolean
   wear?: number
   path?: K extends 'hose' ? Point[] : never
-  /** Own dimensions in metres, for kinds that are cut to size. `bar` is the reach of the wagon pole, `split` 0 stacks round logs. */
-  measures?: K extends 'hewnBeam' ? Partial<Measures<'hewnBeam'>> : K extends 'ladderWagon' ? Partial<Pick<Measures<'ladderWagon'>, 'bar'>> : K extends 'logStack' ? Partial<Pick<Measures<'logStack'>, 'split'>> : never
+  /** Dimensions in metres or whole item counts. Set cane or tray to 1 to select that variant. `bar` is the reach of the wagon pole, `split` 0 stacks round logs. */
+  measures?: K extends 'foldedNewspaper' ? Partial<Pick<Measures<'foldedNewspaper'>, 'copies'>> :
+    K extends 'woodenBarrow' ? Partial<Pick<Measures<'woodenBarrow'>, 'planks'>> :
+    K extends 'suitcase' ? Partial<Pick<Measures<'suitcase'>, 'cane'>> :
+    K extends 'foldedTowels' ? Partial<Pick<Measures<'foldedTowels'>, 'towels'>> :
+    K extends 'teaService' ? Partial<Pick<Measures<'teaService'>, 'tray'>> :
+    K extends 'hewnBeam' ? Partial<Measures<'hewnBeam'>> : K extends 'ladderWagon' ? Partial<Pick<Measures<'ladderWagon'>, 'bar'>> : K extends 'logStack' ? Partial<Pick<Measures<'logStack'>, 'split'>> : never
   state?: Partial<State<K>>
 }
 export interface Plan<K extends Kind = Kind> {

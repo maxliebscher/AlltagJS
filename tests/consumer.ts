@@ -68,3 +68,11 @@ street(plan)
 buildObject(plan,{lod:'automatic'})
 // @ts-expect-error unknown object
 planObject('unspecified')
+
+const hamper = planObject('picnicBasket', { state: { lid: 1 } })
+describeObject(hamper).rigs.lid.origin
+planObject('suitcase', { measures: { cane: 1 } })
+planObject('woodenBarrow', { measures: { planks: 7 } })
+planObject('foldedNewspaper', { measures: { copies: 8 } })
+planObject('foldedTowels', { measures: { towels: 2 } })
+planObject('teaService', { measures: { tray: 1 } })

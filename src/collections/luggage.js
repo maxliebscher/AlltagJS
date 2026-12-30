@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { signs } from '../geometry.js'
 import { TAU, mix, path, smooth, rnd, noise } from '../skin.js'
 import { tone, sheet } from '../craft.js'
-import { arc, crispCuts, dressed, spun, pad, band, rod, wire, placed } from '../still.js'
+import { quads, stitches, ring, arc, crispCuts, dressed, spun, pad, band, rod, wire, placed } from '../still.js'
 
 const {sin,cos,abs,PI,exp}=Math,brass=0xb8934e
 const hide=[0x6b3f22,0x774a27,0x4f3220,0x86592f,0x43281d],dark=0x3b2517
@@ -54,6 +54,8 @@ const emitters={
     }
     // Leather bridge and handle above the roll.
     const [p,q]=m.straps,y=cy+r+.0022
+    if (b.near) for (const s of signs) quads(w,'bridge.thread.'+s,'cloth',0xd1ad7c,
+      stitches([[p,y+.0017,s*.007],[q,y+.0017,s*.007]],[0,1,0]))
     w.sweep('bridge','paint',strap,path(w.detail(8,4,2),t=>[mix(p-.012,q+.012,t),y,0]),[.011,.0017],{normal:[0,0,1],n:w.detail(8,6,4),...leather})
     wire(w,'handle','paint',strap,[[-.074,y+.002,0],[-.060,y+.022,0],[-.030,m.grip,0],[.030,m.grip,0],[.060,y+.022,0],[.074,y+.002,0]],t=>[mix(.0092,.0070,(2*abs(t-.5))**3),mix(.0075,.0030,(2*abs(t-.5))**3)],{normal:[0,0,1],steps:w.detail(26,14,8),n:w.detail(12,8,5),...leather})
     for (const s of signs) b.box('handle.plate.'+s,'brass',[s*.076,y+.003,0],[.020,.005,.018],{color:brass,radius:.0015})
@@ -120,6 +122,7 @@ const emitters={
     placed(w,[0,R-tilt*(T-R)+.0021,0],[0,0,-tilt],()=>{
       w.sweep('cane','wood',cane,path(w.detail(46,18,4),t=>[mix(-T+.050,T-.028,t),0,0]),t=>mix(m.radius,.0075,t)*(1+(w.lod==='near'?.035*exp(-(((((t*6.3)%1)-.5)/.045)**2)):0)),{n:w.detail(16,9,6),wear:.25,light:(t)=>.92+.12*sin(t*31+1)**2})
       spun(w,'collar','brass',silver,[[.0108,-T+.056],[.0116,-T+.054],[.0110,-T+.046],[.0118,-T+.040],[.0100,-T+.034],[.0098,-T+.030]].reverse(),{axis:'x',n:w.detail(24,14,8),reverse:false,wear:.1})
+      if (!b.far) for (const x of [.038,.043,.051]) ring(w,'inlay.'+x,'brass',brass,[-T+x,0,0],.011,.001,{axis:'x'})
       spun(w,'knob','brass',silver,[...arc(0,0,1,-PI/2,1.0,w.detail(14,8,5)).map(([r,y])=>[r*R,-T+R+y*R])],{axis:'x',n:w.detail(28,16,8),wear:.12})
       if (w.lod==='near') for (let i=0;i<14;i++) {const a=i/14*TAU;w.sweep('flute.'+i,'brass',0x9a998f,arc(0,0,1,-1.1,.75,8).map(([r,y])=>[-T+R+y*R*1.003,r*R*1.003*cos(a),r*R*1.003*sin(a)]),.0005,{n:4})}
       spun(w,'ferrule','brass',brass,[[.0078,T-.034],[.0084,T-.033],[.0066,T-.004],[.0058,T],[0,T]],{axis:'x',n:w.detail(16,9,6)})

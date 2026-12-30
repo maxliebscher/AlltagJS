@@ -33,6 +33,7 @@ import * as c_newsstand from '../collections/newsstand-plans.js'
 import * as c_orangery from '../collections/orangery-plans.js'
 import * as c_packing from '../collections/packing-plans.js'
 import * as c_pastime from '../collections/pastime-plans.js'
+import * as c_period from '../collections/period-plans.js'
 import * as c_platform from '../collections/platform-plans.js'
 import * as c_pottery from '../collections/pottery-plans.js'
 import * as c_potting from '../collections/potting-plans.js'
@@ -84,6 +85,7 @@ export default {
   'orangery':c_orangery,
   'packing':c_packing,
   'pastime':c_pastime,
+  'period':c_period,
   'platform':c_platform,
   'pottery':c_pottery,
   'potting':c_potting,

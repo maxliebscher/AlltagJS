@@ -66,9 +66,12 @@ const emitters={
     }
   },
   handLantern(w,b,m) {
-    const metal=brass,n=w.detail(48,26,14),o=polished
+    const metal=tone(w,19,[brass,0x987143,0xb78242]),n=w.detail(48,26,14),o=polished
     spun(w,'font','brass',metal,[[0,.004],[.060,.004],[.076,0],[.080,.003],[.081,.010],[.074,.016],[.0745,.046],[.066,.058],[.036,.064],[.034,.072],[.046,.074],[.046,.078],[0,.079]],{n,...o,dirt:(x,y)=>.1+.35*exp(-y/.012)})
     for (const y of [.024,.040]) ring(w,'bead.'+y,'brass',metal,[0,y,0],.0745,.0014,{n,sides:w.detail(6,5,4),...o})
+    if (b.near) for (const s of signs) {
+      ring(w,'lid.roll.'+s,'brass',metal,[0,.242+s*.002,0],.052,.0012,{n,...o})
+    }
     // Filler cap and wick wheel.
     spun(w,'filler','brass',metal,[[.0105,.050],[.0105,.0665],[.0085,.069],[0,.069]],{at:[.052,0,.0],n:w.detail(20,12,7),...o,light:u=>.9+.1*cos(u*TAU*16)})
     rod(w,'spindle','brass',metal,[0,.0715,.030],[0,.0715,.066],.0018,{n:w.detail(8,6,4)})

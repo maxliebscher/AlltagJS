@@ -130,6 +130,10 @@ const emitters={
   rungLadder(w,b,m) {
     const L=m.length/2,W=m.width/2,z=x=>W-.03*(x+L)/m.length
     for (const s of signs) pole(w,'rail.'+s,[-L,.033,s*z(-L)],[L,.033,s*z(L)],[.034,.030],{color:tone(w,s+2,pine),key:s+3,bow:.0008,n:w.detail(14,9,6)})
+    if (!b.far) for (const s of signs) for (const j of signs) {
+      const x=j*(L-.055),r=j>0?.030:.034
+      cord(w,'binding.'+s+j,path(w.detail(66,36,16),t=>[x+.042*t*j,.033+r*cos(t*TAU*5),s*z(x)+r*sin(t*TAU*5)]),.004)
+    }
     for (let i=0;i<m.rungs;i++) {
       const x=(i-(m.rungs-1)/2)*m.pitch,k=z(x)+.040
       w.sweep('rung.'+i,'wood',tone(w,i+10,oak),path(w.detail(8,4,1),t=>[x,.034,mix(-k,k,t)]),t=>.0125+.004*sin(Math.PI*t),{n:w.detail(10,7,5),wear:.45})

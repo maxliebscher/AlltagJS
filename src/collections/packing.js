@@ -113,6 +113,11 @@ function coalSack(b,plan) {
   if (!b.far) loft(b,'bag.liner','paper',rings.filter(ring=>ring[0]>=.5),n,(ring,a)=>wall(ring,a,.004,.014),
     {color:0xa98a63,wear:.2,dirt:.5,offset:false})
   if (!b.far) {
+    if (b.near) for (let i=0;i<20;i++) {
+      const u=.4+i*.38
+      b.rod('repair.'+i,'cloth',wall(splineAt(keys,u),1.5*Math.PI+tau/n-.024,-.002),
+        wall(splineAt(keys,u+.053),1.5*Math.PI+tau/n+.024,-.002),.0011,{color:0xb09364,n:5})
+    }
     // The pasted length seam laps down the back, a ply proud of the wall.
     const lap=[1,2].map(i=>Math.PI*1.5+tau*i/n)
     sheet(b,'bag.seam','paper',rings.slice(1).map(ring=>lap.map(a=>wall(ring,a,-.0012))),{flip:true,color:0x7d5f3e,wear:.45,dirt:.3})

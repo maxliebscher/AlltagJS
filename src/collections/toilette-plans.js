@@ -127,10 +127,10 @@ const poses = {
   },
   foldedTowels(m,s,{anchor,contact,surface,box,access}) {
     corners(contact,.14,.09,.03)
-    anchor('fold','hand',[0,.05,.125],'fixed',X,Z)
+    anchor('fold','hand',[0,m.top/2,.125],'fixed',X,Z)
     anchor('top','cargo',[0,m.top,0],'fixed',Y,Z)
     surface('top',[0,m.top,0],[.30,.18])
-    box('towels',[0,.057,0],[.37,.114,.25])
+    box('towels',[0,m.top/2,0],[.37,m.top,.25])
     access(.4,.5)
   },
 }
@@ -139,4 +139,13 @@ export function pose(plan,state,api) {
   if (!describe) throw new RangeError('Unknown toilette object '+plan.kind)
   describe(plan.measures,state,api)
   return api.result
+}
+
+export const adjust={foldedTowels:{towels:[1,6]}}
+export function fit(plan) {
+  if (plan.kind!=='foldedTowels') return
+  const m=plan.measures
+  if (!Number.isInteger(m.towels)) throw new RangeError('Expected a whole number for towels')
+  m.top=.038*m.towels
+  plan.size[1]=m.top-.002
 }

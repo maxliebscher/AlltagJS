@@ -18,7 +18,7 @@ export const specs = {
   decanter: {family:'market',size:[0.117,0.282,0.117],state:{stopper:0},measures:{neck:.222,wine:.105}},
   flowerVase: {family:'market',size:[0.219,0.397,0.209],measures:{mouth:.182,radius:.034}},
   // Pot, milk jug, sugar bowl and two cups on their saucers.
-  teaService: {family:'market',size:[0.376,0.141,0.321],state:{lid:0},measures:{pot:[-.075,0,-.055],top:.112,jug:[.085,0,-.095],sugar:[.155,0,-.030],left:[-.115,0,.105],right:[.070,0,.095]}},
+  teaService: {family:'market',size:[0.376,0.141,0.321],state:{lid:0},measures:{pot:[-.075,0,-.055],tray:0,top:.112,jug:[.085,0,-.095],sugar:[.155,0,-.030],left:[-.115,0,.105],right:[.070,0,.095]}},
 }
 const feet=(contact,x,z,r=.006)=>{for (const i of signs) for (const j of signs) contact('foot.'+i+'.'+j,[i*x,0,j*z],'fixed',r)}
 const ringed=(contact,r,at=O,id='foot')=>{for (const i of signs) {contact(id+'.x.'+i,[at[0]+i*r,0,at[2]],'fixed',.004);contact(id+'.z.'+i,[at[0],0,at[2]+i*r],'fixed',.004)}}
@@ -122,18 +122,23 @@ const poses = {
     access(.5,.5)
   },
   teaService(m,s,{rigs,anchor,contact,box,access}) {
-    const t=s.lid,u=Math.min(1,t/.35),v=Math.max(0,(t-.35)/.65),e=v*v*(3-2*v),[x,,z]=m.pot
+    const h=m.tray?.008:0,t=s.lid,u=Math.min(1,t/.35),v=Math.max(0,(t-.35)/.65),e=v*v*(3-2*v),[x,,z]=m.pot
     // The lid is set down behind the jug.
-    rigs.lid=hinge(Y,0,O,[x+.092*e,(m.top+.055*u)*(1-e)+.0085*e+.05*Math.sin(Math.PI*e),z-.075*e])
-    ringed(contact,.034,m.pot,'pot');ringed(contact,.019,m.jug,'jug');ringed(contact,.024,m.sugar,'sugar')
-    ;[m.left,m.right].forEach((c,i)=>ringed(contact,.036,c,'saucer.'+i))
-    anchor('pot','hand',[x-.082,.066,z],'fixed',Y,X)
-    anchor('spout','outlet',[x+.098,.100,z],'fixed',[.8,.6,0],[-.6,.8,0])
+    rigs.lid=hinge(Y,0,O,[x+.092*e,h+(m.top+.055*u)*(1-e)+.0085*e+.05*Math.sin(Math.PI*e),z-.075*e])
+    if (m.tray) {
+      feet(contact,.17,.15)
+      box('tray',[0,.004,0],[.434,.008,.398])
+    } else {
+      ringed(contact,.034,m.pot,'pot');ringed(contact,.019,m.jug,'jug');ringed(contact,.024,m.sugar,'sugar')
+      ;[m.left,m.right].forEach((c,i)=>ringed(contact,.036,c,'saucer.'+i))
+    }
+    anchor('pot','hand',[x-.082,h+.066,z],'fixed',Y,X)
+    anchor('spout','outlet',[x+.098,h+.100,z],'fixed',[.8,.6,0],[-.6,.8,0])
     anchor('knob','hand',[0,.026,0],'lid',Y,Z)
-    ;[m.left,m.right].forEach((c,i)=>{anchor('cup.'+i,'hand',[c[0]+.046,.040,c[2]],'fixed',Y,X);box('cup.'+i,[c[0],.030,c[2]],[.14,.06,.14])})
-    anchor('sugar','hand',[m.sugar[0],.065,m.sugar[2]],'fixed',Y,Z)
-    anchor('jug','hand',[m.jug[0]+.036,.045,m.jug[2]],'fixed',Y,X)
-    box('pot',[x,.06,z],[.20,.12,.12]);box('jug',[m.jug[0],.035,m.jug[2]],[.075,.07,.055]);box('sugar',[m.sugar[0],.032,m.sugar[2]],[.07,.064,.07])
+    ;[m.left,m.right].forEach((c,i)=>{anchor('cup.'+i,'hand',[c[0]+.046,h+.040,c[2]],'fixed',Y,X);box('cup.'+i,[c[0],h+.030,c[2]],[.14,.06,.14])})
+    anchor('sugar','hand',[m.sugar[0],h+.065,m.sugar[2]],'fixed',Y,Z)
+    anchor('jug','hand',[m.jug[0]+.036,h+.045,m.jug[2]],'fixed',Y,X)
+    box('pot',[x,h+.06,z],[.20,.12,.12]);box('jug',[m.jug[0],h+.035,m.jug[2]],[.075,.07,.055]);box('sugar',[m.sugar[0],h+.032,m.sugar[2]],[.07,.064,.07])
     access(.5,.6)
   },
 }
@@ -142,4 +147,12 @@ export function pose(plan,state,api) {
   if (!describe) throw new RangeError('Unknown service object '+plan.kind)
   describe(plan.measures,state,api)
   return api.result
+}
+
+export const adjust={teaService:{tray:[0,1]}}
+export function fit(plan) {
+  if (plan.kind!=='teaService') return
+  const m=plan.measures
+  if (!Number.isInteger(m.tray)) throw new RangeError('Expected a whole number for tray')
+  plan.size=m.tray?[.518,.149,.398]:[.376,.141,.321]
 }
