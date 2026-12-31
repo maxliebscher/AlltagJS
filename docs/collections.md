@@ -522,7 +522,7 @@ Each model name opens its item at the market gate with seed 1993. Hand tools res
 | [Dropside lorry](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=dropsideLorry&seed=1993) | `dropsideLorry` | 2.05 × 2.06 × 5.51 | roll | A bonneted lorry about 1936 with twin rear wheels and a timber bed. |
 | [Compact car](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=compactCar&seed=1993) | `compactCar` | 1.99 × 1.47 × 4.06 | roll | A five-door hatchback about 2010 for kerbs and car parks. The seed picks the paint. |
 | [Delivery van](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=deliveryVan&seed=1993) | `deliveryVan` | 2.34 × 2.37 × 5.42 | roll | A high-roofed van about 2010 with a sliding side door. |
-| [Motor scooter](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=motorScooter&seed=1993) | `motorScooter` | 0.67 × 1.1 × 1.81 | roll | A step-through scooter on its centre stand with room for two. |
+| [Motor scooter](https://maxliebscher.github.io/AlltagJS/?site=gate&view=table&item=motorScooter&seed=1993) | `motorScooter` | 0.67 × 1.1 × 1.77 | roll | A step-through scooter on its centre stand with room for two. |
 
 ## News and book stall
 

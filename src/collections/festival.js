@@ -79,7 +79,7 @@ function banner(w,m,patch) {
       const y=v<.25?mix(-.09,0,4*v):v>.75?mix(0,-.09,4*v-3):.024*cos(a)
       const d=v<.25?-.026*4*v:v>.75?.026*4*(1-v):.026*sin(a)
       return [x+.066*(u-.5),h+y,z+d,.22*u,.81*v,.88+.12*sin(PI*u)]
-    },{wear:.13})
+    },{reverse:true,wear:.13})
   }
   // Square insert, pieced in rings. There is only one skin through the
   // coloured seams, including where the eight pointed star meets the field.
@@ -286,6 +286,7 @@ function canopy(w,m) {
   for(const s of signs) {
     // A sewn band follows each scallop. Its top edge shares the canvas cut.
     const trim=(id,n,edge,offset,count,color,ends=false)=>{
+      const reverse=(offset[0]||-offset[2])<0
       const at=(u,v)=>{
         const a=u*TAU*count,p=edge(u),scallop=.5-.5*cos(a)
         const depth=.103+.071*scallop
@@ -296,7 +297,7 @@ function canopy(w,m) {
         if(ends)u=(seam[k]+1)/2
         const t=mix(lo,hi,v)
         return [...at(u,t),u*.98*count,t*.6,.86+.18*t+.07*sin(u*TAU*count)]
-      },{wear:.12,dirt:.046})
+      },{reverse,wear:.12,dirt:.046})
       section('.drop',0,.82,color,b.detail(4,2,1))
       section('.welt',.82,1,gold,1)
     }

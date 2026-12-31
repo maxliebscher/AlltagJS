@@ -47,7 +47,7 @@ export function leaf(w,id,p,reach,facing,width,key,large=false) {
     const z=curl*v*v*(large?.18:1)+r*(.26*(1-abs(a))+a*(roll+.23*v))
     const pt=add(add(p,mul(reach,v)),add(mul(side,a*r),mul(n,z)))
     return [...pt,u*.18,v*.34,.71+.31*v+(a===0?.19:0)+.07*sin(57*v+key)]
-  },{wear:0,dirt:.04})
+  },{reverse:true,wear:0,dirt:.04})
 }
 
 // Pleated cockade. The tails share the end of the pin with the rosette.
@@ -56,7 +56,7 @@ export function rosette(w,id,p,n,r) {
   for(const s of signs)w.skin(id+'.tail.'+s,'cloth',s<0?red:gold,b.detail(6,4,2),b.detail(10,5,2),(u,v)=>{
     const l=2*u-1,t=v*(2.08+.17*s+.24*abs(l))
     return [...at(l*.216+s*(.619*v+.085),-t,.07+.08*sin(v*7+s)+.083*v+.02*l*l),u*.19,v*.74,.98-.08*l*l]
-  },{wear:.08,dirt:.05})
+  },{reverse:s>0,wear:.08,dirt:.05})
   for(const [k,size] of [1,.59].entries()){
     w.skin(id+'.pleat.'+k,'cloth',k?ivory:red,b.detail(56,28,k?6:14),b.detail(5,2,1),(u,v,i)=>{
       const a=TAU*u,t=(.126+.874*v)*size,f=i%2?1:-1

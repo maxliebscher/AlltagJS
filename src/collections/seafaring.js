@@ -129,14 +129,14 @@ const emitters={
     // Limb, two radii and the pierced bracing of the frame.
     const limb=(id,name,color,r0,r1,y0,y1,a)=>{
       const n=w.detail(48,24,12),q=[[r0,y0],[r1,y0],[r1,y0],[r1,y1],[r1,y1],[r0,y1],[r0,y1],[r0,y0]]
-      w.skin(id,name,color,n,7,(u,v,i,j)=>{const p=P(mix(-a,a,u),...q[j]);return [...p,u*2,j*.05,1]},{reverse:true,...lacq})
-      for (const e of [0,1]) w.skin(id+'.end.'+e,name,color,1,1,(u,v)=>[...P(e?a:-a,mix(r0,r1,u),mix(y0,y1,v)),u,v,1],{reverse:e===0,...lacq})
+      w.skin(id,name,color,n,7,(u,v,i,j)=>{const p=P(mix(-a,a,u),...q[j]);return [...p,u*2,j*.05,1]},lacq)
+      for (const e of [0,1]) w.skin(id+'.end.'+e,name,color,1,1,(u,v)=>[...P(e?a:-a,mix(r0,r1,u),mix(y0,y1,v)),u,v,1],{reverse:e===1,...lacq})
     }
     limb('limb','brass',dark,R-.013,R+.007,-.006,.003,A+.05)
     limb('scale','brass',0xd2cfc3,R-.006,R+.0055,.003,.0036,A)
     if (w.lod!=='far') {
       const marks=[],k=w.lod==='near'?120:24
-      for (let i=0;i<=k;i++) {const a=mix(.52,-.52,i/k),deg=i/k*120,l=deg%10===0?.0068:deg%5===0?.0048:.0030,h=.00013*(w.lod==='near'?1:2);marks.push([[a-h/R,R+.0052],[a+h/R,R+.0052],[a+h/R,R+.0052-l],[a-h/R,R+.0052-l]].map(([g,r])=>P(g,r,.0039)).reverse())}
+      for (let i=0;i<=k;i++) {const a=mix(.52,-.52,i/k),deg=i/k*120,l=deg%10===0?.0068:deg%5===0?.0048:.0030,h=.00013*(w.lod==='near'?1:2);marks.push([[a-h/R,R+.0052],[a+h/R,R+.0052],[a+h/R,R+.0052-l],[a-h/R,R+.0052-l]].map(([g,r])=>P(g,r,.0039)))}
       quads(w,'graduation','paint',0x1b1b1b,marks)
       if (w.lod==='near') quads(w,'figures','paint',0x1b1b1b,path(12,(_,i)=>lettering(String(i*10),.0030,{map:(x,y)=>P(mix(.52,-.52,i/12)+x/(R-.010),R-.0052-y,.0039),weight:.16})).flat())
     }
@@ -164,7 +164,7 @@ const emitters={
     plate('horizon',-.062,tz,PI*.38,.0125,py+.004,py+.044,0xaebabd,'brass')
     const disc=(id,x,z,turn,color,y=py+.026)=>placed(w,[x,y,z],[0,turn,0],()=>{
       ring(w,id+'.rim','brass',dark,[0,0,0],.0118,.0015,{axis:'z',n:w.detail(26,14,8),sides:w.detail(6,5,4),...lacq})
-      for (const e of signs) w.skin(id+'.glass.'+e,'glass',color,w.detail(20,12,8),1,(u,v)=>[.011*v*cos(u*TAU),.011*v*sin(u*TAU),e*.0008,u,v,1],{seam:true,centre:true,reverse:e<0,...quiet})
+      for (const e of signs) w.skin(id+'.glass.'+e,'glass',color,w.detail(20,12,8),1,(u,v)=>[.011*v*cos(u*TAU),.011*v*sin(u*TAU),e*.0008,u,v,1],{seam:true,centre:true,reverse:e>0,...quiet})
       rod(w,id+'.arm','brass',dark,[0,-.0125,0],[0,py-y,0],.0016,{n:w.detail(7,5,4)})
     })
     ;[0x7a3126,0x39523c,0x20242b].slice(0,w.detail(3,3,1)).forEach((c,i)=>{disc('shade.'+i,-.028+i*.0062,-.078+i*.0025,PI*.42,c);disc('horizon.shade.'+i,-.074-i*.0060,-.028+i*.004,PI*.22,c,py+.022)})
@@ -182,7 +182,7 @@ const emitters={
     if (w.lod!=='far') {
       wire(w,'lens.arm','brass',brass,[[.012,.007,R-.050],[.014,.022,R-.036],[.006,.032,R-.016]],.0013,{steps:w.detail(12,7,4),n:w.detail(7,5,4),...lacq})
       ring(w,'lens.rim','brass',brass,[0,.033,R-.007],.0090,.0014,{n:w.detail(26,15,9),sides:w.detail(6,5,4),...lacq})
-      for (const e of signs) w.skin('lens.'+e,'window',0xdfe8e6,w.detail(24,14,8),1,(u,v)=>[.0085*v*sin(u*TAU),.033+e*.0014*(1-v),R-.007+.0085*v*cos(u*TAU),u,v,1],{seam:true,centre:true,reverse:e<0,...quiet})
+      for (const e of signs) w.skin('lens.'+e,'window',0xdfe8e6,w.detail(24,14,8),1,(u,v)=>[.0085*v*sin(u*TAU),.033+e*.0014*(1-v),R-.007+.0085*v*cos(u*TAU),u,v,1],{seam:true,centre:true,reverse:e>0,...quiet})
     }
     w.rig='fixed'
   },
@@ -267,7 +267,7 @@ const emitters={
     ring(w,'mouth','brass',metal,[.0600,y-.0035,z+.004],.0052,.0010,{axis:'x',n:w.detail(22,12,8),sides:w.detail(6,5,4),...o})
     spun(w,'bore','paint',0x15130f,[[.0042,0],[0,0]],{axis:'x',at:[.0607,y-.0035,z+.004],n:w.detail(16,10,7),...quiet})
     pad(w,'bowl','brass',metal,[-.0485,.0100,z-.001],[.0098,.0098,.0098],{edge:1,n:w.detail(28,16,9),...o})
-    placed(w,[-.0445,.0190,z-.001],[-PI/2,0,0],()=>slabDisc(w,'bowl.hole',0x15130f,.0026))
+    placed(w,[-.0444,.0193,z-.001],[-PI/2,.418,0],()=>slabDisc(w,'bowl.hole',0x15130f,.0026))
     slab(w,'keel','brass',metal,[.034,.0085],[y-.0032,y-.0014],{at:[-.004,z+.0125],r:.006,ease:.0004,...o})
     ring(w,'shackle','brass',metal,[.004,y-.0010,z+.0250],.0058,.0010,{n:w.detail(24,14,8),sides:w.detail(6,5,4),...o})
     // Plaited white lanyard in a loose loop.

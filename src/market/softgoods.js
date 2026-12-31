@@ -33,7 +33,7 @@ export function sack(b,plan) {
     }
     rows.push(row)
   }
-  const shell=profileGrid(rows,false,true)
+  const shell=profileGrid(rows,true,true)
   const {position,uv}=shell.attributes
   for (let i=0;i<position.count;i++) {
     const x=position.getX(i),z=position.getZ(i)

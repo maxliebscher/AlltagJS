@@ -111,7 +111,7 @@ function coalSack(b,plan) {
   loft(b,'bag.shell','paper',rings,n,(ring,a)=>wall(ring,a),{capStart:true,color:0x8b6b47,wear:.4,dirt:dust,offset:false})
   // The paler inner ply shows wherever the heavy wall is torn. Below the load it is never seen.
   if (!b.far) loft(b,'bag.liner','paper',rings.filter(ring=>ring[0]>=.5),n,(ring,a)=>wall(ring,a,.004,.014),
-    {color:0xa98a63,wear:.2,dirt:.5,offset:false})
+    {flip:false,color:0xa98a63,wear:.2,dirt:.5,offset:false})
   if (!b.far) {
     if (b.near) for (let i=0;i<20;i++) {
       const u=.4+i*.38

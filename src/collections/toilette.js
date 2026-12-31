@@ -107,7 +107,7 @@ const emitters={
     for (const s of signs) {
       const c=[s*cx,R+.0010]
       w.sweep('rim.'+s,'steel',wireC,path(w.detail(40,22,12),t=>{const a=t*TAU;return at(c[0]+R*1.06*cos(a),c[1]+R*sin(a))}),.0010,{closed:true,n,normal:[0,sin(rake),cos(rake)],...o})
-      for (const e of [1,-1]) w.skin('lens.'+s+'.'+e,'window',0xdfe6e4,w.detail(30,18,10),w.detail(4,2,1),(u,v)=>{const a=u*TAU,p=at(c[0]+R*1.05*v*cos(a),c[1]+R*.99*v*sin(a));return [p[0],p[1],p[2]+e*.0005+.0013*(1-v*v),u,v,1]},{seam:true,centre:true,reverse:e<0,...o})
+      for (const e of [1,-1]) w.skin('lens.'+s+'.'+e,'window',0xdfe6e4,w.detail(30,18,10),w.detail(4,2,1),(u,v)=>{const a=u*TAU,p=at(c[0]+R*1.05*v*cos(a),c[1]+R*.99*v*sin(a));return [p[0],p[1],p[2]+e*.0005+.0013*(1-v*v),u,v,1]},{seam:true,centre:true,reverse:e>0,...o})
       w.sweep('lug.'+s,'steel',wireC,[at(s*(cx+R*1.05),R*1.42),[s*(hx-.001),hy,.0005],[s*hx,hy,hz]],[.0016,.0010],{n,...o})
       spun(w,'screw.'+s,'steel',0x6a6c6a,[[0,-.0028],[.0013,-.0026],[.0013,.0026],[0,.0028]],{at:[s*hx,hy,hz],n:w.detail(10,7,5)})
       // Sprung side that curls behind the ear.
@@ -228,7 +228,7 @@ const emitters={
     const blade=[[-.030,-.004],[-.034,-.0078],[-.140,-.0078],[-.142,-.004],[-.142,.010],[-.036,.010],[-.031,.004]]
     for (const s of signs) w.skin('razor.blade.'+s,'steel',0xc9cbc6,w.detail(10,5,2),w.detail(6,4,2),(u,v)=>{const x=mix(-.0315,-.142,u),z=mix(-.0078,.0100,v),h=mix(.0024,.0001,v**.55);return [x,y+s*h,z,u,v,s>0?1:.9]},{reverse:s<0,wear:.05,dirt:.04})
     w.skin('razor.end','steel',0xc9cbc6,1,w.detail(6,4,2),(u,v)=>[-.142,y+mix(-1,1,u)*mix(.0024,.0001,v**.55),mix(-.0078,.0100,v),u,v,.9],{reverse:true})
-    w.skin('razor.spine','steel',0xc9cbc6,1,1,(u,v)=>[mix(-.0315,-.142,u),y+mix(-.0024,.0024,v),-.0078,u,v,1],{reverse:true})
+    w.skin('razor.spine','steel',0xc9cbc6,1,1,(u,v)=>[mix(-.0315,-.142,u),y+mix(-.0024,.0024,v),-.0078,u,v,1])
     w.skin('razor.shoulder','steel',0xc9cbc6,1,w.detail(6,4,2),(u,v)=>[-.0315,y+mix(-1,1,u)*mix(.0024,.0001,v**.55),mix(-.0078,.0100,v),u,v,.9],{reverse:false})
     w.rig='fixed'
   },
@@ -345,7 +345,7 @@ const emitters={
         const k=Math.min(N,Math.round(u*N)),p=mid[k],q=mid[Math.min(N,k+1)],r=mid[Math.max(0,k-1)],t=[q[0]-r[0],q[1]-r[1],q[2]-r[2]],L=hypot(...t),h=hypot(t[0],t[2])||1
         const sd=[-t[2]/h*s,0,t[0]/h*s],width=.047*sin(PI*limit(u*.90+.08))**.6*(1+.34*(w.lod==='near'?rnd(w.seed,k*3+i*200+(s>0?90:0))-.5:0)),d=v*width
         return [p[0]+sd[0]*d-t[0]/L*v*.010,p[1]-d*d*17-.005*v*(k%2)+.004*sin(v*2.4),p[2]+sd[2]*d-t[2]/L*v*.010]
-      },{size:[.3,.05],light:(u,v)=>.74+.32*v+.16*(Math.round(u*N)%2?1:-1)*v,...quiet})
+      },{size:[.3,.05],reverse:s>0,light:(u,v)=>.74+.32*v+.16*(Math.round(u*N)%2?1:-1)*v,...quiet})
     }
     // A pinned cluster of small silk roses.
     if (w.lod!=='far') for (let i=0;i<5;i++) {
@@ -434,7 +434,7 @@ const emitters={
     if (w.lod==='near') { // Blanket stitch along the open edge.
       const y=layers*p-.004,list=[]
       for (let i=0;i<44;i++) {const x=mix(-.245,.245,i/43);list.push([[x-.0008,y+.0050,.176],[x+.0008,y+.0050,.176],[x+.0008,y+.0050,.168],[x-.0008,y+.0050,.168]])}
-      quads(w,'stitch','cloth',stripe.getHex(),list.map(q2=>q2.map(([x,h,z])=>[x,h,layers%2?z:-z])))
+      quads(w,'stitch','cloth',stripe.getHex(),layers%2?list:list.map(q2=>q2.map(([x,h,z])=>[x,h,-z]).reverse()))
     }
   },
   foldedTowels(w,b,m) {

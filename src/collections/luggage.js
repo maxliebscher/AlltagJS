@@ -49,7 +49,7 @@ const emitters={
       band(w,'strap.'+i,'paint',strap,[...wrap].reverse(),.0028,[x-.011,x+.011],{ends:false,warp:([p,y,z])=>[z,y,-p],...leather})
       const a=.55,n=[0,sin(a),cos(a)]
       buckle(w,'buckle.'+i,[x,cy+(r+.0012)*sin(a),(r+.0012)*cos(a)],[0,cos(a),-sin(a)],[1,0,0],.030)
-      if (b.near) band(w,'strap.end.'+i,'paint',strap,path(8,t=>{const q=a-.15-t*.62,k=r+.0032+.0045*t*t;return [k*cos(q),cy+k*sin(q)]}).reverse(),.0024,[x-.0095,x+.0095],{warp:([p,y,z])=>[z,y,p],reverse:true,...leather})
+      if (b.near) band(w,'strap.end.'+i,'paint',strap,path(8,t=>{const q=a-.15-t*.62,k=r+.0032+.0045*t*t;return [k*cos(q),cy+k*sin(q)]}).reverse(),.0024,[x-.0095,x+.0095],{warp:([p,y,z])=>[z,y,p],...leather})
       w.sweep('keeper.'+i,'paint',dark,[-.013,-.013,.013,.013,-.013].map((dx,k)=>[x+dx,cy+(r+(k===1||k===2?.0052:.0004))*sin(.25),(r+(k===1||k===2?.0052:.0004))*cos(.25)]),[.0042,.0010],{normal:[0,cos(.25),-sin(.25)],n:4,...leather})
     }
     // Leather bridge and handle above the roll.
@@ -108,7 +108,7 @@ const emitters={
       const q=rad(v)*ridge*(1+.03*sin(v*50+a*3)*(w.lod==='near'?1:0))
       return [mix(L0,L1,v),A+q*cos(a),-q*sin(a),v*2.2,u*.5,(w.lod==='far'?.95:.62+.55*f)]
     },{seam:true,reverse:true,wear:.1,dirt:.05})
-    w.skin('cover.mouth','cloth',0x15161a,w.detail(24,12,8),1,(u,v)=>{const a=u*TAU,q=mix(.0055,rad(0)*.92,v);return [L0+.001,A+q*cos(a),-q*sin(a),u,v,.8]},{seam:true,wear:0})
+    w.skin('cover.mouth','cloth',0x15161a,w.detail(24,12,8),1,(u,v)=>{const a=u*TAU,q=mix(.0055,rad(0)*.92,v);return [L0+.001,A+q*cos(a),-q*sin(a),u,v,.8]},{seam:true,reverse:true,wear:0})
     // Rib tips stand out of the hem.
     if (w.lod!=='far') for (let i=0;i<8;i++) {const a=(i+.5)/8*TAU;rod(w,'rib.'+i,'steel',steel,[L0-.010,A+.0078*cos(a),.0078*sin(a)],[L0+.012,A+.0086*cos(a),.0086*sin(a)],.0010,{n:4});pad(w,'rib.tip.'+i,'brass',brass,[L0-.011,A+.0078*cos(a),.0078*sin(a)],[.0019,.0019,.0019],{edge:1,n:6})}
     band(w,'tie','cloth',silk,path(w.detail(28,16,10),t=>{const a=-t*TAU+1;return [.0247*cos(a),.0247*sin(a)]}),.0010,[-.150,-.134],{warp:([p,y,z])=>[z,A+y,-p],wear:0,dirt:0})

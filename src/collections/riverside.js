@@ -60,7 +60,7 @@ function perch(w,id,L,place,seed) {
       const color=side===1?fin:name==='spiny'&&u>.69&&u<.93&&v>.3?black:mark
       return [...at(x+v*(name==='pelvic'?.092:.037),-.02*v+.002*v*sin(u*PI*spines),z+side*(h-.012+v*(reach+.012))),
         u*.37,v*.1,.6+.22*(i%2)+.32*v,0,color]
-    },{wear:0,dirt:0})
+    },{reverse:side===1,wear:0,dirt:0})
   }
   const amber=new Color(0xbe994c),sclera=new Color(0x484534)
   // Conform the iris to the head rather than perching an eyeball on it.
@@ -137,7 +137,7 @@ function fishCrate(w,m) {
     w.skin('stalk.'+i,b.far||i%4?'cloth':'lacquer',tone(w,i,[0x78623b,0x997946,0xbca463,0x937647]),1,4,(u,v,k,j)=>{
       const [x,y,z]=stem[j],e=(u-.5)*(b.far?.004:.003)
       return [x+sin(a)*e,y+e*.47,z-cos(a)*e,v*l/.28,u*.01,.76+.18*u-.33*press(x,z)]
-    },{dirt:.41})
+    },{reverse:true,dirt:.41})
   }
   m.fish.forEach((L,i)=>{
     const a=[.035,PI-.038,.077][i],xx=[.035,-.03,-.061][i]

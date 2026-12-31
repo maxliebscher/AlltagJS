@@ -20,7 +20,7 @@ function pouch(w,id,name,color,rows,{e=.32,n=w.detail(44,28,18),...o}={}) {
   },{seam:true,...o})
   for (const k of [0,1]) {
     const [y,x,z]=rows[k?rows.length-1:0]
-    w.skin(id+(k?'.top':'.base'),name,color,n,1,(u,v)=>{const [p,q]=squircle(u,x*v,z*v,e);return [p,y,-q,p/.28,q/.28,.95]},{centre:true,seam:true,reverse:!k,...o})
+    w.skin(id+(k?'.top':'.base'),name,color,n,1,(u,v)=>{const [p,q]=squircle(u,x*v,z*v,e);return [p,y,-q,p/.28,q/.28,.95]},{centre:true,seam:true,reverse:!!k,...o})
   }
 }
 
@@ -104,7 +104,7 @@ const emitters={
     for (const [id,z,c,o] of [['back',z0,paint,0],['dash',z1,black,0]]) w.skin(id,'paint',c,w.detail(12,8,4),2,(u,v)=>{const y=mix(low(z),top(z),v),x=mix(-1,1,u)*wide(z,v);return [x,y,z+(id==='dash'?.05*v:-.03*v)*(1-o),x/.28,y/.28,1]},{reverse:id==='back'})
     w.skin('back.lining','cloth',cloth,w.detail(12,8,4),2,(u,v)=>{const y=mix(low(z0),top(z0),v),x=mix(-1,1,u)*(wide(z0,v)-.01);return [x,y,z0+.012-.03*v,x/.28,y/.28,.8]})
     // The underside follows the same line as the sides.
-    w.skin('belly','paint',black,2,nz,(u,v)=>{const z=mix(z0,z1,v);return [mix(-1,1,u)*wide(z,0),low(z),z,u*3,z/.28,.8]},{reverse:true})
+    w.skin('belly','paint',black,2,nz,(u,v)=>{const z=mix(z0,z1,v);return [mix(-1,1,u)*wide(z,0),low(z),z,u*3,z/.28,.8]})
     b.box('floor','wood',[0,m.floor-.012,.02],[.86,.024,.46],{color:tone(w,20,oak)})
     b.box('seat.riser','cloth',[0,(.66+m.floor)/2,-.46],[.88,.68-m.floor+.02,.024],{color:cloth})
     cushions(w,m,cloth)
@@ -199,12 +199,12 @@ const emitters={
       return [wide(q[2],T)+over,q[2]+(k>=3.999?over:0)]
     }
     const nr=w.detail(64,40,24),ze=(z0+z1)/2
-    w.skin('roof','cloth',black,nr,w.detail(8,5,3),(u,v)=>{const [x,z]=edge(u);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z,v),x*v/.28,z*v/.28,1]},{centre:true,reverse:true,wear:.15})
-    w.skin('roof.front','cloth',black,w.detail(16,10,6),w.detail(8,5,3),(u,v)=>{const x=mix(-1,1,u)*(wide(z1,T)+over);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z1+over,v),x*v/.28,v,1]},{centre:true,wear:.15})
+    w.skin('roof','cloth',black,nr,w.detail(8,5,3),(u,v)=>{const [x,z]=edge(u);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z,v),x*v/.28,z*v/.28,1]},{centre:true,wear:.15})
+    w.skin('roof.front','cloth',black,w.detail(16,10,6),w.detail(8,5,3),(u,v)=>{const x=mix(-1,1,u)*(wide(z1,T)+over);return [x*v,T+.012+.085*(1-v**2.4),mix(ze,z1+over,v),x*v/.28,v,1]},{centre:true,reverse:true,wear:.15})
     w.sweep('gutter','paint',black,path(nr,t=>{const [x,z]=edge(Math.min(t,.9999));return [x,T+.004,z]}),[.012,.016],{n:w.detail(8,6,4)})
     w.sweep('gutter.front','paint',black,[[-(wide(z1,T)+over),T+.004,z1+over],[wide(z1,T)+over,T+.004,z1+over]],[.012,.016],{n:w.detail(8,6,4)})
     w.skin('ceiling','cloth',cloth,2,2,(u,v)=>[mix(-1,1,u)*(X-.06),T-.012,mix(z0+.04,z1-.02,v),u*3,v*5,.8],{dirt:0})
-    w.skin('belly','paint',black,2,w.detail(30,18,9),(u,v)=>{const z=mix(z0,z1,v),y=low(z);return [mix(-1,1,u)*wide(z,y),y,z,u*3,z/.28,.8]},{reverse:true})
+    w.skin('belly','paint',black,2,w.detail(30,18,9),(u,v)=>{const z=mix(z0,z1,v),y=low(z);return [mix(-1,1,u)*wide(z,y),y,z,u*3,z/.28,.8]})
     b.box('floor','wood',[0,F-.012,-.12],[.84,.024,.62],{color:tone(w,20,oak)})
     b.box('seat.riser','cloth',[0,(.70+F)/2,-.46],[.86,.70-F,.024],{color:cloth})
     cushions(w,m,cloth,{back:-1.02,half:.425})
