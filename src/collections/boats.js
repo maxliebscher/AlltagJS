@@ -39,10 +39,14 @@ const emitters={
     const y=m.pivot,c=tone(w,7,pine),end=2.61,start=end-m.blade[0],n=w.detail(14,8,5)
     pole(w,'loom',[-m.inboard+.13,y,0],[start+.08,y,0],[.027,.021],{color:c,bow:.001,key:7,n:w.detail(14,10,6)})
     pole(w,'grip',[-m.inboard,y,0],[-m.inboard+.14,y,0],[.019,.019],{color:tone(w,9,pine),bow:0,key:9,n:w.detail(12,8,6)})
-    for (const f of signs) w.skin('blade.'+f,'wood',c,w.detail(6,4,2),n,(u,v)=>{
+    const blade=(u,v,f)=>{
       const x=mix(start,end,v),h=mix(.022,m.blade[1]/2,limit(v*2.4))*(v>.94?1-.25*(v-.94)/.06:1),q=2*u-1
       return [x,y+h*q,f*mix(.022,.005,limit(v*2))*Math.sqrt(Math.max(0,1-.98*q*q)),x/.5,u*.5,.95]
-    },{reverse:f<0})
+    }
+    for (const f of signs) w.skin('blade.'+f,'wood',c,w.detail(6,4,2),n,(u,v)=>blade(u,v,f),{reverse:f>0})
+    // The thin edges and the tip close the two faces.
+    for (const s of [0,1]) w.skin('blade.edge.'+s,'wood',c,1,n,(u,v)=>blade(s,v,2*u-1),{reverse:s===0})
+    w.skin('blade.tip','wood',c,w.detail(6,4,2),1,(u,v)=>blade(u,1,2*v-1),{})
     turned(w,'leather','cloth',0x5a3a26,[[.0275,-.12],[.032,-.11],[.032,.11],[.0275,.12]],{at:[0,y,0],axis:'x',n:w.detail(14,10,6)})
   },
   oarPair(w,b,m) {

@@ -25,7 +25,7 @@ export const specs = {
   // fan spreads seven cards of a hand around their lower ends.
   playingCards: {family:'market',size:[0.297,0.017,0.112],state:{fan:1},measures:{card:[.063,.088],pivot:[-.06,.105],spread:.95}},
   chessBoard: {family:'market',size:[0.42,0.104,0.42],measures:{pitch:.045,top:.019}},
-  violin: {family:'market',size:[0.599,0.089,0.211],measures:{body:.356,scale:.327,top:.0425}},
+  violin: {family:'market',size:[0.758,0.089,0.271],measures:{body:.356,scale:.327,top:.0425}},
   // Shaped wooden case with violin and bow. lid opens it to the rear.
   violinCase: {family:'market',size:[0.772,0.136,0.272],state:{lid:0},measures:{split:.076,top:.110,swing:1.8,rear:-.121}},
   teddyBear: {family:'market',size:[0.231,0.292,0.205],measures:{head:.222,seat:.075}},
@@ -109,6 +109,9 @@ const poses = {
     anchor('scroll','mount',[.27,.03,0],'fixed',X,Y)
     box('body',[-.10,.03,0],[.36,.06,.208])
     box('neck',[.19,.025,0],[.22,.05,.05])
+    contact('bow',[-.34,0,.150],'fixed',.006)
+    anchor('frog','hand',[-.34,.012,.150],'fixed',X,Y)
+    box('bow',[-.003,.006,.153],[.758,.012,.026])
     access(.5,.7)
   },
   violinCase(m,s,{rigs,anchor,contact,box,access}) {

@@ -178,8 +178,8 @@ const emitters={
     const flat=y=>wide(z0,y),nb=w.detail(10,6,3)
     w.skin('back','paint',paint,nb,w.detail(6,3,2),(u,v)=>{const y=mix(low(z0),T,v);return [mix(-1,1,u)*flat(y),y,z0,u*3,y/.28,1]},{reverse:true,wear:.1})
     w.skin('back.lining','cloth',cloth,nb,2,(u,v)=>{const y=mix(low(z0),T-.01,v);return [mix(-1,1,u)*(wide(z0+.028,y)-.02),y,z0+.028,u*3,y/.28,.8]},{dirt:0})
-    turned(w,'back.light','window',0x9fb0b0,[[.12,-.004],[0,-.004]].map(([q,z])=>[q,z]),{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0})
-    turned(w,'back.ring','paint',trim,[[.112,-.012],[.132,-.012],[.132,.002]],{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0,dirt:0,reverse:true})
+    turned(w,'back.light','window',0x9fb0b0,[[0,-.004],[.12,-.004]],{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0})
+    turned(w,'back.ring','paint',trim,[[.112,-.012],[.132,-.012],[.132,.002]],{at:[0,1.56,z0],axis:'z',n:w.detail(28,18,10),wear:0,dirt:0})
     const wx=.35,wy=[B+.05,T-.12],full=y=>wide(z1,y)
     for (const [side,z,name,color,flip] of [['out',z1,'paint',paint,false],['in',z1-.026,'cloth',cloth,true]]) {
       const plate=(id,f)=>w.skin('front.'+side+'.'+id,name,color,w.detail(6,4,2),2,(u,v)=>{const [x,y]=f(u,v);return [x,y,z,x/.28,y/.28,name==='cloth'?.8:1]},{reverse:flip,wear:.1,dirt:0})
@@ -318,7 +318,7 @@ const emitters={
     b.box('coin.lip','brass',[sx+.029,sy+.03,f+.017],[.022,.056,.014],{color:brass,radius:.003})
     b.box('coin.slot','paint',[sx+.029,sy+.03,f+.0246],[.004,.036,.0014],{color:ink})
     turned(w,'coin.return','brass',brass,[[.010,-.006],[.022,-.002],[.024,.012],[.019,.012],[.016,.002],[0,.001]],{at:[sx+.029,sy-.045,f+.012],axis:'z',n:w.detail(20,14,8)})
-    // Enamel plate and six drawers, the lowest one moves.
+    // Enamel plate and four drawers, the lowest one moves.
     b.box('plate','enamel',[0,1.612-.0,f+.004],[.36,.045,.008],{color:0xe9e2cd,radius:.003})
     if (w.lod!=='far') for (const y of [1.602,1.612,1.622]) b.box('plate.line.'+y,'paint',[0,y,f+.0084],[y===1.612?.28:.20,.003,.0008],{color:paint})
     for (let i=0;i<4;i++) {

@@ -94,3 +94,6 @@ planObject('festivalFlag', { state: { wind: .4 } })
 describeObject(planObject('washingPlank')).bailAngle.toFixed()
 // @ts-expect-error a garland has a wind state and no lamp control
 planObject('pennantGarland', { state: { light: 1 } })
+
+createGraphics({labels:{board:['Shop','Tea'],plate:'KAKAO'}})
+describeObject(planObject('treeTub')).litres?.toFixed()

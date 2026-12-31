@@ -375,7 +375,10 @@ const emitters={
     w.rig='fixed'
     b.bindings.set('leaf',mesh=>{
       const a=mesh.geometry.attributes.position,rest=a.array.slice(),normal=mesh.geometry.attributes.normal,n0=normal.array.slice()
+      let last
       return ({state:{turn:t}})=>{
+        if (t===last) return
+        last=t
         for (let i=0;i<a.count;i++) {
           const q=rest[3*i],y=rest[3*i+1],u=q/W,lag=.55*sin(PI*t)*(u-.55),g=PI*limit(t+lag*(1-abs(2*t-1))),s=sin(g),c=cos(g)
           a.setXYZ(i,q*c,y+q*s*(1-.10*u*s),rest[3*i+2])
@@ -508,7 +511,11 @@ const emitters={
       man(w,side+'.'+i,k,[x+j*(rnd(w.seed,i+200+(side==='white'?0:40))-.5)*2,T,z+j*(rnd(w.seed,i+300)-.5)*2],side==='white'?box:ebony,(side==='white'?PI/2:-PI/2)+.5*(rnd(w.seed,i+400)-.5))
     })
   },
-  violin(w,b,m) { fiddle(w,m) },
+  violin(w,b,m) {
+    fiddle(w,m)
+    // The bow lies on its side next to the lower bout.
+    bow(w,[0,.0058,.150],[PI/2,0,0])
+  },
   violinCase(w,b,m) {
     const black=0x262322,plush=tone(w,1,[0x2e5a45,0x6e2b30,0x2f4666]),S=m.split,o={wear:.35,dirt:.12},n=w.detail(64,36,20)
     // Outline shared by tray and lid, broad at the body and narrow at the scroll.

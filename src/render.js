@@ -39,7 +39,11 @@ function waterMesh(n,mat,rig) {
   mesh.name=rig+'/water'
   mesh.userData={rig,slot:'water'}
   mesh.receiveShadow=true
+  let lastLevel,lastLitres,lastX,lastY,lastZ
   function update({up,level,radius:r,taper,base,litres}) {
+    // The rest of the vessel never changes, so an unmoved surface stays as built.
+    if (level===lastLevel&&litres===lastLitres&&up[0]===lastX&&up[1]===lastY&&up[2]===lastZ) return
+    lastLevel=level;lastLitres=litres;lastX=up[0];lastY=up[1];lastZ=up[2]
     mesh.visible=litres>1e-5
     if (!mesh.visible) {g.setDrawRange(0,0);return}
     const points=[]
@@ -173,7 +177,9 @@ function build(emit,plan,{lod='near',materials,graphics}={}) {
         mesh.instanceMatrix.needsUpdate=true
       }
       mesh.name=rig+'/'+slot
-      mesh.castShadow=mesh.receiveShadow=true
+      mesh.receiveShadow=true
+      // The shadow pass ignores opacity, so clear slots must not cast.
+      mesh.castShadow=slot!=='window'&&slot!=='water'
       mesh.userData={slot,rig}
       attach(mesh,rig)
     }

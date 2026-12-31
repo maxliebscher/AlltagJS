@@ -19,6 +19,10 @@ const emitters={
       const n=noise(u,t,64,7,11),f=noise(u,t,190,26,23),bed=noise(u*.3,t,5,24,5),a=u*TAU,r=R(t)-.09+.10*n*limit(t*6)+.025*f,y=.05+t*(m.eaveY-.05)
       return [r*cos(a),y,r*sin(a),u*28,t*5,.86+.30*n+.20*f+.22*bed-.45*limit((t-.90)/.10)]
     },{seam:true,wear:0,dirt:.1,reverse:true})
+    w.skin('underside','hay',hay[2],U,1,(u,v)=>{
+      const r=(R(0)-.09+.025*noise(u,0,190,26,23))*v,a=u*TAU
+      return [r*cos(a),.05,r*sin(a),r*cos(a)*3,r*sin(a)*3,.68]
+    },{centre:true,reverse:true})
     for (let i=0;i<w.detail(1500,400,0);i++) {
       const r=k=>rnd(w.seed,3000+i*6+k),a=TAU*r(0),t=.03+.90*r(1),q=R(t)-.045,l=mix(.10,.34,r(2)**2),y=.05+t*(m.eaveY-.05),d=(r(3)-.5)*.8*l/q,h=-(.35+.65*r(4))*l*.9,o=.01+.05*r(5)
       w.sweep('stalk.'+i,'hay',hay[i%4],[0,.5,1].map(k=>[(q+o*sin(k*PI))*cos(a+d*k),Math.max(.01,y+h*k-.03*k*k),(q+o*sin(k*PI))*sin(a+d*k)]),w.detail(.0016,.0026,.004),{n:3,cap:false,wear:0,dirt:0,light:.7+.7*r(5)})
@@ -47,10 +51,27 @@ const emitters={
     // Straw ropes weighted with stones hold the thatch in a storm.
     for (let i=0;i<m.ropes;i++) {
       const a=(i+.5)/m.ropes*TAU,k=limit(rnd(w.seed,i+90)),drop=.35+.35*k,pts=path(w.detail(14,9,5),t=>{const [r,y]=P(1-t);return [(r+.055)*cos(a),y+.05,(r+.055)*sin(a)]})
-      cord(w,'rope.'+i,[...pts,[(m.eave-.02)*cos(a),m.eaveY-.12-drop,(m.eave-.02)*sin(a)]],.012,{color:0x9c7f42,n:w.detail(6,5,3)})
-      if (w.lod!=='far') stone(w,'weight.'+i,[(m.eave-.075)*cos(a),m.eaveY-.16-drop,(m.eave-.075)*sin(a)],[.055,.075,.055],{key:i+100})
+      cord(w,'rope.'+i,[...pts,[(m.eave-.02)*cos(a),m.eaveY-.12-drop,(m.eave-.02)*sin(a)]],.019,{color:0x6a4928,n:w.detail(6,5,3)})
+      const y=m.eaveY-.16-drop,r=m.eave-.075
+      cord(w,'sling.'+i,path(w.detail(16,10,6),t=>{
+        const d=r+.063*cos(t*TAU)
+        return [d*cos(a),y+.078*sin(t*TAU),d*sin(a)]
+      }),.009,{closed:true,n:4,color:0x654421})
+      stone(w,'weight.'+i,[(m.eave-.075)*cos(a),m.eaveY-.16-drop,(m.eave-.075)*sin(a)],[.061,.08,.066],{key:i+100})
     }
-    for (const [j,t] of [.28,.62].entries()) { const [r,y]=P(t);cord(w,'band.'+j,path(w.detail(48,24,12),k=>[(r+.05)*cos(k*TAU),y+.03,(r+.05)*sin(k*TAU)]),.013,{color:0x9c7f42,closed:true,n:w.detail(6,5,3)}) }
+    for (const [j,t] of [.28,.62].entries()) { const [r,y]=P(t);cord(w,'band.'+j,path(w.detail(48,24,12),k=>[(r+.05)*cos(k*TAU),y+.03,(r+.05)*sin(k*TAU)]),.018,{color:0x735533,closed:true,n:w.detail(6,5,3)}) }
+    // Cross lashings keep adjacent radial ropes from slipping off the stack.
+    for (let i=0;i<m.ropes;i++) {
+      const a=(i+.5)*TAU/m.ropes
+      cord(w,'stay.'+i,path(w.detail(18,10,6),u=>{
+        const [r,y]=P(.28+.34*u),q=a+u*TAU/m.ropes
+        return [(r+.066)*cos(q),y+.052,(r+.066)*sin(q)]
+      }),.015,{color:0x74502d,n:w.detail(6,4,3)})
+    }
+    cord(w,'binding',path(w.detail(36,20,10),t=>{
+      const r=.125-.024*t
+      return [r*cos(3*t*TAU),m.peak+.012+t*.055,r*sin(3*t*TAU)]
+    }),.012,{color:0x694529,n:5})
     // Twisted top knot around the rick pole.
     pole(w,'pole',[0,m.peak-.35,0],[0,m.peak+.27,0],[.035,.028],{color:tone(w,7,oak),key:7,bow:0,n:w.detail(10,7,5)})
     w.sweep('knot','paper',thatch[0],[[0,m.peak-.22,0],[0,m.peak-.06,0],[0,m.peak+.06,0],[0,m.peak+.17,0]],t=>mix(.17,.05,t)+.03*sin(t*PI),{n:w.detail(18,12,8),wear:0,dirt:0})

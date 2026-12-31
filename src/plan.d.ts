@@ -111,6 +111,8 @@ export interface PoseData<K extends Kind = Kind> {
   collision: Box[]
   spaces: Box[]
   water?: Liquid
+  /** Litres the vessel holds or currently contains. */
+  litres?: number
   cargo?: {litres: number, depth: number, heap: number}
   handleHeight?: number
   wheelAngle?: number

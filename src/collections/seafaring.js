@@ -99,7 +99,7 @@ const emitters={
     for (const s of signs) {
       const x=s*m.gap,o={at:[x,0,0],n}
       spun(w,'object.'+s,'brass',metal,[[.0245,.004],[.0265,0],[.0288,.0005],[.0292,.004],[.0290,.014],[.0278,.016]],{...o,...polished})
-      spun(w,'object.glass.'+s,'glass',0x33424a,[[0,.0075],[.0250,.0045]],{...o,reverse:true,...quiet})
+      spun(w,'object.glass.'+s,'glass',0x33424a,[[0,.0075],[.0250,.0045]],{...o,...quiet})
       spun(w,'barrel.'+s,'paint',hide,flow([[.0278,.015],[.0268,.035],[.0225,.066],[.0190,.094]],w.detail(12,7,4)),{...o,...leather})
       spun(w,'neck.'+s,'brass',metal,[[.0190,.094],[.0200,.0945],[.0200,.099],[.0165,.100],[.0160,.103]],{...o,...polished})
       w.rig='eyes'

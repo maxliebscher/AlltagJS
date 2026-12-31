@@ -39,8 +39,10 @@ function volume(w,id,[t,h,d],key) {
 function bookRow(w,m) {
   const L=m.length/2,z=m.depth/2;let x=-L,i=0;const end=L-m.pile-.012
   while (x<end-.012) {
-    const R=n=>rnd(w.seed,i*13+n+50),t=Math.min(mix(.013,.044,R(1)**1.4),end-x),h=i===3?m.height:mix(.165,.228,R(2)),d=i===0?m.depth:mix(.115,.16,R(3)),lean=end-x-t<.05&&t<.03
-    if (lean) {const a=.16;placed(w,[x+.001+h*sin(a)*0,sin(a)*0,z-R(4)*.008],[0,0,a],()=>volume(w,'book.'+i,[t,h*.94,d],i+1));break}
+    const R=n=>rnd(w.seed,i*13+n+50),t=Math.min(mix(.013,.044,R(1)**1.4),end-x),h=i===3?m.height:mix(.165,.228,R(2)),d=i===0?m.depth:mix(.115,.16,R(3))
+    // A thin last volume leans on its neighbour if its tipped head still fits.
+    const a=.16,base=x+.001+h*.94*sin(a),lean=end-x-t<.05&&t<.03&&base+t*cos(a)<=end
+    if (lean) {placed(w,[base,0,z-R(4)*.008],[0,0,a],()=>volume(w,'book.'+i,[t,h*.94,d],i+1));break}
     placed(w,[x,0,z-(i?R(4)*.012:0)],[0,0,0],()=>volume(w,'book.'+i,[t-.0006,h,d],i+1));x+=t;i++
   }
   // The pile lies on its side with the spines to the front.

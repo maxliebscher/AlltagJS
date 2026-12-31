@@ -62,6 +62,20 @@ const emitters={
     b.box('kick','wood',[0,.030,0],[1.50,.060,.90],{color:0x2c2926,radius:.002})
     block(w,'plinth','paint',ivory,[[.060,.76,.46],[r-.10,.78,.48]],{cut:.03,dirt:.08,wear:.1})
     b.box('gap','wood',[0,r-.095,0],[1.50,.010,.90],{color:0x2c2926,radius:0})
+    // Panel doors on both long faces, with a recessed centre joint.
+    for (const s of signs) for (const t of signs) {
+      const x=t*.36,z=s*.476,key=s+'.'+t
+      b.box('door.'+key,'wood',[x,r/2-.018,z],[.714,r-.22,.028],{color:oak[1],radius:.006})
+      b.box('field.'+key,'paint',[x,r/2-.018,z+s*.014],[.625,r-.31,.009],{color:0xc2b599,radius:.004,wear:.015})
+      b.rod('pull.'+key,'brass',[t*.031,r-.23,z],[t*.031,r-.23,z+s*.049],.009,{wear:.42})
+      b.ball('knob.'+key,'brass',[t*.031,r-.23,z+s*.045],.017,{color:brass})
+    }
+    for (const s of signs) {
+      b.box('end.frame.'+s,'wood',[s*.774,r/2-.018,0],[.025,r-.22,.846],{color:oak[1],radius:.006})
+      b.box('end.field.'+s,'paint',[s*.787,r/2-.018,0],[.01,r-.31,.75],{color:0xc2b599,radius:.004,wear:.015})
+      for (const t of signs) for (const y of [.19,r-.23])
+        b.rod('hinge.'+s+'.'+t+'.'+y,'brass',[t*.713,y-.034,s*.491],[t*.713,y+.034,s*.491],.008,{n:w.detail(12,8,6)})
+    }
     // Mitred oak rim around a sunk felt bed.
     const X=.90,Z=.60,t=(2*X-iw)/2,h=.09
     for (const s of signs) {
@@ -75,7 +89,19 @@ const emitters={
         },{reverse:(key==='x')===(s>0),wear:.2,dirt:.05})
       }
     }
+    // Flush brass corner keys bridge the mitres without covering the felt.
+    for (const i of signs) for (const j of signs) {
+      const x=i*(X-t*.52),z=j*(Z-t*.52)
+      b.box('key.'+i+'.'+j,'brass',[x,r-.001,z],[.064,.003,.013],
+        {rot:[0,i*j*Math.PI/4,0],color:brass,radius:.001,wear:.58})
+    }
     b.box('bed','cloth',[0,m.bed-.02,0],[iw+.02,.04,id+.02],{color:0x59645a,radius:0})
+    for (const s of signs) {
+      beam(w,'inlay.long.'+s,[-X+t,r-.001,s*(Z-t*.81)],[X-t,r-.001,s*(Z-t*.81)],
+        [.005,.003],{name:'brass',color:brass,rough:0,cut:.001})
+      beam(w,'inlay.short.'+s,[s*(X-t*.81),r-.001,-Z+t],[s*(X-t*.81),r-.001,Z-t],
+        [.005,.003],{side:[1,0,0],name:'brass',color:brass,rough:0,cut:.001})
+    }
     b.box('label','brass',[0,r-.045,Z+.001],[.20,.040,.003],{color:0xc7a866,radius:.0008})
     for (const s of signs) b.ball('label.pin.'+s,'steel',[s*.09,r-.045,Z+.0028],.003,{color:iron})
   },

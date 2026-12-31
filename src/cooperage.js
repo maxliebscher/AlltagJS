@@ -78,7 +78,7 @@ export function hoop(w,id,count,radius,y,h,lap) {
   for (const s of signs) {const t=lap+s*.045,r=radius(y+h/2)+.0035;stone(w,id+'.rivet.'+s,[r*sin(t),y+h/2,r*cos(t)],[.005,.005,.005],{name:'steel',color:forged,rough:0,edge:1,n:8})}
 }
 
-export function treeTub(w,b,m,seatClods=false) {
+export function treeTub(w,b,m) {
   const H=m.height,r=y=>mix(m.foot,m.top,y/H),t=m.wall,count=20
   coopered(w,'stave',count,[[r(.03)-t,.03],[r(0)-t,0],[r(0),0],[r(H*.5),H*.5],[r(H)-.003,H-.004],[r(H)-.006,H],[r(H)-t+.004,H],[r(H)-t,H-.005],[r(m.soil)-t,m.soil-.03]],{wear:.35,dirt:(x,y)=>.14+.5*Math.exp(-y/.07)})
   w.skin('bottom','wood',tone(w,91,oak),w.detail(40,24,12),1,(u,v)=>{const q=(r(.03)-t+.002)*v,a=u*TAU;return [q*sin(a),.03,q*cos(a),q*sin(a)/.28,q*cos(a)/.28,.6]},{centre:true,seam:true})
@@ -92,7 +92,7 @@ export function treeTub(w,b,m,seatClods=false) {
   },{centre:true,seam:true,reverse:true,wear:0,dirt:0})
   if (!b.far) for (let i=0;i<w.detail(26,9,0);i++) {
     const a=rnd(w.seed,i+200)*TAU,q=top*.92*Math.sqrt(rnd(w.seed,i+240)),s=.006+.011*rnd(w.seed,i+280)
-    const x=q*sin(a),z=q*cos(a),y=seatClods?soil(x,z,q/top):m.soil+.012*(1-q/top)
+    const x=q*sin(a),z=q*cos(a),y=soil(x,z,q/top)
     stone(w,'clod.'+i,[x,y,z],[s,s*.7,s*.85],{name:'earth',color:i%5?peat:0x7d776b,key:i,n:6})
   }
   // Rings hang in staples that are clenched through a strap under the middle hoop.
