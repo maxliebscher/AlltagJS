@@ -12,7 +12,7 @@ export function surfaces(root,visit) {
     for (let i=0;i<(mesh.isInstancedMesh?mesh.count:1);i++) {
       transform.copy(mesh.matrixWorld)
       if (mesh.isInstancedMesh) {mesh.getMatrixAt(i,cell);transform.multiply(cell)}
-      if (stop>start) visit(mesh,transform,index,start,stop)
+      if (stop>start) visit(mesh,transform,index,start,stop,mesh.isInstancedMesh?i:-1)
     }
   })
 }
@@ -34,5 +34,6 @@ export function measure(root) {
   base.y=bounds.min.y
   let r2=0
   scan(p=>{r2=Math.max(r2,(p.x-base.x)**2+(p.z-base.z)**2)})
-  return {base,radius:Math.sqrt(r2),height:bounds.max.y-base.y}
+  return {base,radius:Math.sqrt(r2),height:bounds.max.y-base.y,
+    width:bounds.max.x-bounds.min.x,depth:bounds.max.z-bounds.min.z}
 }

@@ -3,6 +3,8 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { makePattern } from '../src/patterns.js'
 import { Builder } from '../src/geometry.js'
 import { sample,clamp } from '../src/math.js'
+import { contactField, grounded, lowProfile } from './contact.js'
+import { measure } from './hall/measure.js'
 
 const stoneColors=[0xa49a87,0x918978,0xa19888,0x938774,0x908679,0x998473,0xa59a8a,0x847b71]
 const tmp=new T.Object3D()
@@ -114,8 +116,7 @@ export function paving(scene,patterns,seed,wet,mode) {
   return deck
 }
 
-// A small footprint ellipse adds the occlusion under feet and a broad, faint
-// penumbra under the chassis. It never substitutes for the sun's shadow map.
+// Tall equipment keeps the shared soft stamp under its base and supports.
 function shadowStamp() {
   const n=96,bytes=new Uint8Array(n*n*4)
   for (let y=0;y<n;y++) for (let x=0;x<n;x++) {
@@ -124,7 +125,7 @@ function shadowStamp() {
   }
   const map=new T.DataTexture(bytes,n,n)
   map.magFilter=T.LinearFilter
-  map.minFilter=T.LinearMipMapLinearFilter
+  map.minFilter=T.LinearMipmapLinearFilter
   map.generateMipmaps=true
   map.needsUpdate=true
   return map
@@ -133,6 +134,9 @@ export function occlusion() {
   const map=shadowStamp()
   const materials=new Map()
   const geometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
+  // Row zero in a projected map is the negative Z edge.
+  const uv=geometry.attributes.uv
+  for (let i=0;i<uv.count;i++) uv.setY(i,1-uv.getY(i))
   function add(parent,x,z,w,d,a=.5) {
     if (!materials.has(a)) materials.set(a,new T.MeshBasicMaterial({map,transparent:true,
       color:0x211810,opacity:a,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
@@ -143,7 +147,63 @@ export function occlusion() {
     parent.add(plane)
     return plane
   }
-  return {add,dispose(){map.dispose();geometry.dispose();materials.forEach(m=>m.dispose())}}
+  function stamps(parent,model,row) {
+    const [x,,z]=model.plan.size,lift=row.base??0
+    const [cx,cz,w,d]=row.shade??[0,0,x*1.72,z*1.23]
+    const shadow=add(parent,cx,cz,w,d,row.id==='cart'?.32:.46)
+    shadow.position.y+=lift
+    const dots=model.contacts.map(c=>add(parent,0,0,Math.max(.09,c.radius*5),Math.max(.09,c.radius*5),.64))
+    function update(row,active=true) {
+      const onFloor=active&&row.mode!=='hung'&&row.mode!=='mounted'
+      shadow.visible=onFloor&&row.id!=='hose'
+      if (row.id==='water') shadow.scale.y=1-model.state.tilt*.54
+      shadow.position.z=cz+(model.state.distance??0)
+      const contacts=model.contacts
+      for (let i=0;i<dots.length;i++) {
+        const c=contacts[i],dot=dots[i]
+        dot.visible=onFloor&&!!c?.active&&c.role==='ground'
+        if (dot.visible) dot.position.set(c.position[0],lift+.0012,c.position[2])
+      }
+    }
+    return {update,dispose(){}}
+  }
+  function place(parent,model,row) {
+    const bounds=measure(model.group)
+    if (!lowProfile(bounds)) {
+      const old=stamps(parent,model,row)
+      return {update(row){old.update(row,grounded(model.contacts))},dispose:old.dispose}
+    }
+    const base=row.base??0
+    // At a fold both sides of a sheet can share the table's depth.
+    // Leave at most 0.08 mm of extra clearance in the display.
+    const clearance=Math.min(.00008,Math.max(0,base+.00008-bounds.base.y))
+    const field=contactField(model.group,bounds,base-clearance)
+    const refresh=model.group.userData.staticSubtree?null:field.update
+    const {size,pixels,area}=field.mark
+    const bytes=new Uint8Array(4*pixels.length).fill(255)
+    const texture=new T.DataTexture(bytes,size,size)
+    texture.magFilter=texture.minFilter=T.LinearFilter
+    const material=new T.MeshBasicMaterial({map:texture,color:0,transparent:true,depthWrite:false})
+    const plane=new T.Mesh(geometry,material)
+    plane.name='contact'
+    parent.add(plane)
+    function upload() {
+      plane.position.set(area.left+area.width/2,base+.00001,area.back+area.depth/2)
+      plane.scale.set(area.width,1,area.depth)
+      for (let i=0;i<pixels.length;i++) bytes[i*4+3]=255-pixels[i]
+      texture.needsUpdate=true
+    }
+    upload()
+    return {
+      clearance,
+      update(row) {
+        plane.visible=row.mode!=='hung'&&row.mode!=='mounted'&&grounded(model.contacts)
+        if (plane.visible&&refresh?.()) upload()
+      },
+      dispose(){texture.dispose();material.dispose()}
+    }
+  }
+  return {place,stamps,dispose(){map.dispose();geometry.dispose();materials.forEach(m=>m.dispose())}}
 }
 
 export function sky(scene,wet) {

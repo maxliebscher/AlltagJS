@@ -2,6 +2,58 @@
 
 The library has **495 models**. All 495 have been compared on WebGL 2 and WebGPU. The [live hall](https://maxliebscher.github.io/AlltagJS/) uses WebGL 2.
 
+## Contact shadows
+
+Run `npm run dev` and open the [comparison page](http://127.0.0.1:4892/demo/contact-review.html?item=letterSet).
+The columns show the previous and current shadows. The upper surface is light and the lower one is dark.
+Choose a placement, object, camera and renderer. The arrows step through the list.
+Select **Skip unchanged** to visit just the new outlines and removed marks.
+The address keeps the selection. WebGPU requires a working WebGPU backend.
+The page uses fixed lights without the sun shadow pass so the contact term is visible on its own.
+
+Run `node tools/contact-audit.mjs` to list all 495 kinds in `test-results/contact-shadows.csv`.
+The 1,367 rows cover 499 studio placements, 495 turntable poses, 101 hall surface placements
+and 272 fixed hall props tested against the floor. Repeated kinds have different placement IDs.
+Use `?path=hall&item=4`, for example, to inspect row 4 of the hall plan.
+The floor rows isolate one prop at a time, including props that make no mark.
+
+Dimensions are measured from the visible triangles at the listed seed and detail level.
+Width and depth are the X and Z spans. Gap is the lowest Y above the receiver before the studio's
+display clearance of at most 0.08 mm. Peak is the combined opacity of the stamps or the fraction
+blocked in the ambient occlusion map, before lighting, coverage by the object and camera exposure.
+The audit samples the stamps on a 512 × 512 grid and reads occlusion maps at native resolution.
+Shadow width and depth cover samples at or above 1%. Outer margin is the largest extension past
+one of the four footprint bounds. The tests also check distances inside holes in the outline.
+
+| Studio kind | Footprint (mm) | Height (mm) | Old → new margin (mm) | Old → new peak |
+| --- | ---: | ---: | ---: | ---: |
+| `letterSet` | 335 × 227 | 17.4 | 60.8 → 4.5 | 79% → 40% |
+| `foldedNewspaper` | 301 × 215 | 12.5 | 51.8 → 6.0 | 66% → 39% |
+| `openNewspaper` | 737 × 552 | 17.1 | 126.1 → 10.0 | 67% → 40% |
+| `spectacles` | 126 × 149 | 42.6 | 40.0 → 2.5 | 65% → 39% |
+| `boatswainsCall` | 176 × 155 | 20.9 | 30.6 → 2.8 | 69% → 39% |
+| `chartSet` | 681 × 456 | 55.3 | 133.8 → 10.6 | 65% → 39% |
+
+The studio used a broad ellipse plus support stamps at least 90 mm wide.
+The hall used an ellipse per raised prop and a separate floor map. The turntable used the room's
+three blur widths on every model. Large upright objects keep those settings.
+The new outline applies when the longer horizontal span is at most 90 mm, height is at most 100 mm,
+or height is at most 200 mm and the object fits a 200 mm square or is at most 30% as high as its span.
+It uses the lowest visible surface at each sample. A glass base contributes at its own opacity
+when it is the only support. Without active ground contacts the object leaves no mark.
+
+The new masks peak at 40% and fade to zero at 6.5% of the longer span or 30 mm, whichever is less.
+Filter radius grows from 1.5 to at most 5.5 texels. Allow **8 texels** from the projected triangle
+for sampling, edge coverage and linear filtering. One texel on the longer axis spans 1.1 times
+the object span divided by 256 in the studio and on the turntable, or by 192 in the hall.
+The studio uses one quad per corrected shadow. The turntable uses its existing surface.
+The hall uses one draw and at most 216 triangles, up from 204, including seven floor outlines.
+The old extra circle under the watch is gone.
+
+`npm test` checks the masks, draw budgets and renderer material paths without a GPU.
+`node tools/contact-mutations.mjs` runs each fault separately in memory on Node 24.
+The comparison page is for the final hardware check.
+
 ## WebGL 2 benchmark
 
 Three.js 0.185.1 · Chrome 159 on Windows · 17 December 2026

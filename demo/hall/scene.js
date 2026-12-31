@@ -3,7 +3,8 @@ import { createMaterials } from '../../src/materials.js'
 import { props } from './plan.js'
 import { makeProp, mechanisms, looseFruit } from './stock.js'
 import { furnish, loadStock } from './load.js'
-import { buildRoom, contact } from './room.js'
+import { buildRoom } from './room.js'
+import { contact, propMark } from './marks.js'
 import { daylight, lightFinish } from './light.js'
 import { benchFocus } from './focus.js'
 import { assignLight } from './indirect.js'
@@ -14,7 +15,7 @@ export async function buildHall({shadowSize=3072,textureSize=128,load=loadStock,
   const plain=createMaterials({size:0}),detail=createMaterials({size:textureSize})
   const batches=load(plain)
   const lights=daylight(scene,shadowSize)
-  const shell=buildRoom(scene,!!maps),shadows=contact(scene)
+  const shell=buildRoom(scene,!!maps)
   const actors=new Map(),finishes=new Set()
   await Promise.all(mechanisms.map(async kind=>{
     const row=props.find(p=>p[0]===kind)
@@ -61,6 +62,17 @@ export async function buildHall({shadowSize=3072,textureSize=128,load=loadStock,
   actors.get('balanceScale').fruit=fruit
   const fixed=await batches
   furnish(scene,fixed,plain,lights.glass)
+  const marks=fixed.marks?.slice()??[]
+  for (const kind of mechanisms) {
+    const actor=actors.get(kind)
+    const mark=propMark(props.find(row=>row[0]===kind),actor.model)
+    const slot=mark?marks.push(mark)-1:-1
+    actor.show=visible=>{
+      actor.group.visible=visible
+      if (slot>=0) shadows.show(slot,visible)
+    }
+  }
+  const shadows=contact(scene,marks)
   const floor=scene.getObjectByName('room/boards')
   const ao=layContact(floor,fixed.contact??floorContact(scene))
   const bounce=assignLight(scene,await maps),focus=benchFocus()

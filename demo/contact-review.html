@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact shadows · AlltagJS</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1c211f;color:#f6f2e7;font:14px/1.35 system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;min-height:540px}
+header,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 18px}
+header{border-bottom:1px solid #494c43}
+h1{font:500 22px/1.25 Georgia,serif;margin:0 auto 0 0}
+select,button{font:inherit;color:inherit;padding:7px 10px;background:#303933;border:1px solid #556059;border-radius:4px;cursor:pointer}
+button:hover,select:hover{background:#46544a}
+label{display:flex;align-items:center;gap:4px;cursor:pointer}
+input{accent-color:#ffc580}
+:focus-visible{outline:2px solid #ffc580}
+#item{max-width:min(60vw,310px)}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(2,minmax(0,1fr));gap:2px;min-height:0}
+h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-align:center;padding:7px 0;margin:0;text-transform:uppercase}
+h2:nth-child(2){color:#ffd49f}
+canvas{display:block;width:100%;height:100%;min-height:0}
+footer{color:#d7d6c9;font-variant-numeric:tabular-nums;justify-content:space-between}
+#status{color:#ffd49f}
+@media(max-width:850px){h1{display:none}header,footer{padding:8px}select,button{padding:5px}}
+</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/webgpu":"../node_modules/three/build/three.webgpu.js","three/tsl":"../node_modules/three/build/three.tsl.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Contact shadows</h1>
+  <select id="path" aria-label="Placement">
+    <option value="studio">Studio</option><option value="pad">Turntable</option>
+    <option value="hall">Hall surfaces</option><option value="floor">Hall floor</option>
+  </select>
+  <button id="prev" aria-label="Previous object">←</button>
+  <select id="item" aria-label="Object"></select>
+  <button id="next" aria-label="Next object">→</button>
+  <label><input id="skip" type="checkbox">Skip unchanged</label>
+  <select id="view" aria-label="Camera">
+    <option value="angle">Oblique</option><option value="top">Top</option>
+    <option value="low">Low</option><option value="mask">Shadow only</option>
+  </select>
+  <select id="backend" aria-label="Renderer"><option value="gl">WebGL 2</option><option value="gpu">WebGPU</option></select>
+</header>
+<main>
+  <h2>Before</h2><h2>After</h2>
+  <canvas aria-label="Before on light ground"></canvas><canvas aria-label="After on light ground"></canvas>
+  <canvas aria-label="Before on dark ground"></canvas><canvas aria-label="After on dark ground"></canvas>
+</main>
+<footer><span id="info"></span><span id="status" role="status">Loading…</span></footer>
+<script type="module">
+import * as T from 'three'
+import { createMaterials } from '../src/materials.js'
+import { cases, compare } from './contact-cases.js'
+import { layContact } from './hall/contact.js'
+
+const get=id=>document.getElementById(id)
+const path=get('path'),item=get('item'),view=get('view'),backend=get('backend')
+const skip=get('skip')
+const status=get('status'),panels=Array.from(document.querySelectorAll('canvas'))
+const query=new URLSearchParams(location.search)
+skip.checked=query.has('skip')
+for (const el of [path,view,backend]) {
+  const value=query.get(el.id)
+  if (Array.from(el.options).some(o=>o.value===value)) el.value=value
+}
+const stack=new T.Scene(),camera=new T.OrthographicCamera()
+const sun=new T.DirectionalLight(0xfff5e1,1.35)
+sun.position.set(-4,7,3)
+stack.add(sun,new T.HemisphereLight(0xfffdf7,0xbecac8,1.94))
+const bank=createMaterials({size:128})
+let renderer,current,serial=0,frame=0,last=0
+
+function list(id) {
+  item.replaceChildren()
+  const rows=cases[path.value].slice().sort((a,b)=>a.kind.localeCompare(b.kind,'en'))
+  for (const {kind,id:key} of rows) item.add(new Option(kind+(key===kind?'':' · '+key),key))
+  const row=rows.find(r=>r.id===id)??rows.find(r=>r.kind===id)
+  if (row) item.value=row.id
+}
+function address() {
+  for (const el of [path,item,view,backend]) query.set(el.id,el.value)
+  if (skip.checked) query.set('skip','1')
+  else query.delete('skip')
+  history.replaceState(null,'','?'+query)
+}
+skip.onchange=address
+function release() {
+  if (!current) return
+  for (const layer of [current.before,current.after]) {
+    const {material,geometry}=layer.ground
+    material.aoMap?.dispose()
+    material.dispose()
+    geometry.dispose()
+    layer.removeFromParent()
+  }
+  current.dispose()
+  current=null
+}
+function fail(error) {
+  status.textContent=error.message
+  console.error(error)
+}
+function changed({mode,before}) {
+  if (mode!=='none') return mode==='outline'
+  return before.ao?before.ao.pixels.some(p=>p<255):before.children.some(m=>m.visible)
+}
+async function load(step=0) {
+  const ticket=++serial
+  delete document.body.dataset.ready
+  status.textContent='Loading…'
+  let pair,entry
+  for (let tried=1;tried<=item.length;tried++) {
+    if (step) item.selectedIndex=(item.selectedIndex+step+item.length)%item.length
+    entry=cases[path.value].find(e=>e.id===item.value)
+    pair=await compare(path.value,entry,bank)
+    if (serial!==ticket) {pair.dispose();return}
+    if (!step||!skip.checked||changed(pair)||tried===item.length) break
+    pair.dispose()
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    if (serial!==ticket) return
+  }
+  address()
+  release()
+  current=pair
+  const {model,bounds,base}=pair
+  const {width:w,depth:d,height:h}=bounds
+  const span=Math.max(w,d,h,Math.abs(bounds.base.y-base))
+  for (const layer of [pair.before,pair.after]) {
+    const g=new T.PlaneGeometry(span*60,span*60).rotateX(-Math.PI/2)
+    g.translate(bounds.base.x,base,bounds.base.z)
+    const ground=new T.Mesh(g,new T.MeshStandardMaterial({roughness:1}))
+    ground.material.polygonOffset=true
+    ground.material.polygonOffsetUnits=1
+    if (layer.ao) layContact(ground,layer.ao,layer.ao.area)
+    layer.ground=ground
+    layer.add(ground)
+    stack.add(layer)
+  }
+  stack.add(model.group)
+  get('info').textContent=entry.kind+' · '+[w,d,h].map(v=>(v*1000).toFixed(1)).join(' × ')+
+    ' mm (width × depth × height) · '+model.lod+' · Seed '+model.plan.seed
+  request()
+}
+function draw() {
+  const {model,bounds,before,after,base,mode}=current
+  const rect=panels[0].getBoundingClientRect(),ratio=Math.min(2,devicePixelRatio)
+  const width=Math.max(1,Math.round(rect.width*ratio)),height=Math.max(1,Math.round(rect.height*ratio))
+  renderer.setSize(width,height,false)
+  const mask=view.value==='mask',top=mask||view.value==='top'
+  const target=bounds.base.clone()
+  const span=Math.max(bounds.width,bounds.depth,bounds.height)
+  if (mask) target.y=base
+  else target.y+=bounds.height/2
+  const direction=top?[0,1,0]:[.34,view.value==='low'?.26:1.04,1]
+  camera.up.set(0,top?0:1,top?-1:0)
+  camera.position.set(...direction).setLength(span*4+Math.abs(target.y-base)).add(target)
+  camera.lookAt(target)
+  camera.updateMatrixWorld(true)
+  const box=new T.Box3(),point=new T.Vector3()
+  function include(x,y,z) {
+    box.expandByPoint(point.set(x,y,z).applyMatrix4(camera.matrixWorldInverse))
+  }
+  for (const s of [-1,1]) for (const t of [-1,1]) {
+    const x=target.x+s*bounds.width/2,z=target.z+t*bounds.depth/2
+    include(x,base,z)
+    if (!mask) {include(x,bounds.base.y,z);include(x,bounds.base.y+bounds.height,z)}
+  }
+  const centre=box.getCenter(new T.Vector3()),extent=box.getSize(new T.Vector3())
+  const half=Math.max(extent.y,extent.x*height/width)*.67,across=half*width/height
+  Object.assign(camera,{left:centre.x-across,right:centre.x+across,top:centre.y+half,bottom:centre.y-half,
+    near:span*.001,far:camera.position.distanceTo(target)+span*24+Math.abs(target.y-base)})
+  camera.updateProjectionMatrix()
+  model.group.visible=!mask
+  for (let i=0;i<4;i++) {
+    const panel=panels[i],color=i<2?0xede8d9:0x394244
+    before.visible=i%2===0
+    after.visible=!before.visible
+    before.ground.material.color.setHex(color)
+    after.ground.material.color.setHex(color)
+    renderer.setClearColor(color)
+    renderer.render(stack,camera)
+    panel.width=width
+    panel.height=height
+    panel.getContext('2d').drawImage(renderer.domElement,0,0)
+  }
+  status.textContent=(item.selectedIndex+1)+' / '+item.length+' · '+mode+' · '+width+' × '+height+' px per view'
+  document.body.dataset.ready=item.value
+}
+// Capture each panel immediately. No render loop runs between changes.
+function request() {
+  if (!frame&&current) frame=requestAnimationFrame(t=>{
+    frame=0
+    if (t-last<1000/30) {request();return}
+    last=t
+    try {draw()} catch (error) {fail(error)}
+  })
+}
+function step(n) {
+  load(n).catch(fail)
+}
+list(query.get('item')??'letterSet')
+backend.onchange=()=>{address();location.reload()}
+try {
+  if (backend.value==='gpu') {
+    const {WebGPURenderer}=await import('three/webgpu')
+    renderer=new WebGPURenderer({antialias:true})
+    await renderer.init()
+    if (!renderer.backend.isWebGPUBackend) throw Error('WebGPU unavailable. Select WebGL 2 to continue.')
+  } else renderer=new T.WebGLRenderer({antialias:true})
+  path.onchange=()=>{
+    const kind=item.selectedOptions[0].text.split(' · ')[0]
+    list(kind)
+    load().catch(fail)
+  }
+  item.onchange=()=>load().catch(fail)
+  get('prev').onclick=()=>step(-1)
+  get('next').onclick=()=>step(1)
+  view.onchange=()=>{address();request()}
+  addEventListener('keydown',e=>{
+    if (e.target.tagName==='SELECT'||e.altKey||e.ctrlKey||e.metaKey) return
+    if (e.key==='ArrowRight') step(1)
+    if (e.key==='ArrowLeft') step(-1)
+  })
+  new ResizeObserver(request).observe(panels[0])
+  addEventListener('pagehide',e=>{
+    if (!e.persisted) {serial++;cancelAnimationFrame(frame);release();bank.dispose();renderer.dispose()}
+  })
+  await load()
+} catch (error) {fail(error)}
+</script>
+</body>
+</html>
