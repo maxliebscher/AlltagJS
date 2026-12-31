@@ -2,7 +2,7 @@ import {Vector3, BufferGeometry, Float32BufferAttribute, Uint8BufferAttribute, B
   LatheGeometry, Vector2, Quaternion, Euler, SphereGeometry, TubeGeometry, CatmullRomCurve3,
   Shape, Path, ExtrudeGeometry, TorusGeometry} from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { add,mul,sub,clamp,sample,unit } from './math.js'
+import { add,mul,sub,clamp,cross,dot,sample,unit } from './math.js'
 import { finishes, tint } from './materials.js'
 
 const V = p=>new Vector3(...p), up = new Vector3(0,1,0)
@@ -93,6 +93,21 @@ function uvScale(g,u,v,swap=false) {
   for (let i=0;i<a.count;i++) {
     const s=a.getX(i)*u/.64,t=a.getY(i)*v/.64
     a.setXY(i,swap?t:s,swap?s:t)
+  }
+}
+
+// Extruded plates are closed and not indexed. A mirroring warp turns them inside out.
+function volume(p) {
+  let sum=0
+  for (let i=0;i<p.count;i+=3) {
+    const [a,b,c]=[i,i+1,i+2].map(k=>[p.getX(k)-p.getX(0),p.getY(k)-p.getY(0),p.getZ(k)-p.getZ(0)])
+    sum+=dot(a,cross(b,c))
+  }
+  return sum
+}
+function mirror(g) {
+  for (const {array,itemSize,count} of Object.values(g.attributes)) for (let i=0;i<count;i+=3) for (let k=0;k<itemSize;k++) {
+    const b=(i+1)*itemSize+k,c=(i+2)*itemSize+k,v=array[b];array[b]=array[c];array[c]=v
   }
 }
 
@@ -213,6 +228,8 @@ export class Builder {
     this.add(id,slot,g,o)
   }
   plate(id,slot,outline,depth,o={}) {
+    // Shape only turns the holes round for an outline that runs anticlockwise.
+    if (outline.reduce((s,[x,y],i)=>{const [p,q]=outline[(i+1)%outline.length];return s+x*q-p*y},0)<0) outline=[...outline].reverse()
     const shape=new Shape(outline.map(p=>new Vector2(...p)))
     for (const hole of o.holes??[]) shape.holes.push(new Path(hole.map(p=>new Vector2(...p))))
     const bevel=this.near?Math.min(o.bevel??.0008,depth*.23):0
@@ -222,6 +239,7 @@ export class Builder {
     if (o.warp) {
       const p=g.attributes.position
       for (let i=0;i<p.count;i++) p.setXYZ(i,...o.warp(p.getX(i),p.getY(i),p.getZ(i)))
+      if (volume(p)<0) mirror(g)
       g.computeVertexNormals()
     }
     uvScale(g,1,1)
