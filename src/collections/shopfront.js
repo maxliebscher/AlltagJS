@@ -135,11 +135,11 @@ const emitters={
       w.skin(id,'paint',paint,w.detail(8,5,3),N,(u,v)=>{
         const a=mix(a0,a1,v),k=(u-.5)*2,d=r-.013*k*k
         return [x+.027*k,y+d*cos(a),z+d*sin(a),u*.2,v*4,1]
-      },{wear:.15,dirt:.3})
+      },{reverse:true,wear:.15,dirt:.3})
       w.skin(id+'.under','paint',paint,w.detail(8,5,3),N,(u,v)=>{
         const a=mix(a0,a1,v),k=(u-.5)*2,d=r-.0015-.013*k*k
         return [x+.027*k,y+d*cos(a),z+d*sin(a),u*.2,v*4,.6]
-      },{reverse:true,dirt:.6})
+      },{dirt:.6})
       const e=a=>[y+(r-.013)*cos(a),z+(r-.013)*sin(a)]
       for (const s of signs) { const [Y,Z]=e(mix(a0,a1,id==='guard.rear'?.12:.88)); chrome(id+'.stay.'+s,[[x+s*.05,y,z],[x+s*.027,Y,Z]],.0024,{n:4}) }
     }
@@ -172,11 +172,11 @@ const emitters={
     w.skin('saddle','cloth',leather,w.detail(20,12,7),w.detail(18,10,5),(u,v)=>{
       const k=(u-.5)*2,wide=mix(.105,.022,Math.min(1,v*1.25)**.8)*(v<.08?.75+.25*v/.08:1),z=sz-.12+.27*v
       return [wide*sin(k*1.45)/sin(1.45),sy-.048*k*k*(1-.35*v)-.010*sin(PI*v)-.004,z,u*.5,v,1-.12*k*k]
-    },{wear:.4,own:0})
+    },{reverse:true,wear:.4,own:0})
     w.skin('saddle.under','cloth',0x3a271a,w.detail(20,12,7),w.detail(18,10,5),(u,v)=>{
       const k=(u-.5)*2,wide=mix(.105,.022,Math.min(1,v*1.25)**.8)*(v<.08?.75+.25*v/.08:1),z=sz-.12+.27*v
       return [wide*sin(k*1.45)/sin(1.45),sy-.004-.048*k*k*(1-.35*v)-.010*sin(PI*v)-.004,z,u*.5,v,.7]
-    },{reverse:true})
+    })
     for (const s of signs) {
       chrome('rail.'+s,[[s*.012,sy-.022,sz+.13],[s*.022,sy-.055,sz+.03],[s*.03,sy-.058,sz-.04],[s*.045,sy-.03,sz-.10]],.0035)
       const coil=w.detail(48,24,8)

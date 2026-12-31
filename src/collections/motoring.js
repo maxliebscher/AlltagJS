@@ -35,10 +35,10 @@ function wing(w,id,s,x,pts,half,color) {
   const line=curve(pts,w.detail(26,13,7)),n=w.detail(9,6,4)
   const bow=(u,down)=>{const a=2*u-1;return [a*half,-(1-Math.sqrt(Math.max(0,1-(a*.93)**2)))*half*.72-down]}
   for (const [k,d] of [['top',0],['under',.012]]) w.skin(id+'.'+k,k==='top'?'lacquer':'rubber',k==='top'?color:black,n,line.length-1,(u,v,i,j)=>{
-    const p=line[j],a=line[Math.max(0,j-1)],b=line[Math.min(line.length-1,j+1)],L=Math.hypot(b[1]-a[1],b[2]-a[2]),N=[(b[2]-a[2])/L,-(b[1]-a[1])/L],[q,h]=bow(u,d)
+    const p=line[j],a=line[Math.max(0,j-1)],b=line[Math.min(line.length-1,j+1)],L=Math.hypot(b[1]-a[1],b[2]-a[2]),N=[(a[2]-b[2])/L,(b[1]-a[1])/L],[q,h]=bow(u,d)
     return [x+q,p[1]+h*N[0],p[2]+h*N[1],u*2,v*6,1]
   },{reverse:k!=='top',wear:.06,dirt:.2})
-  for (const u of [0,1]) w.sweep(id+'.edge.'+u,'lacquer',color,line.map((p,j)=>{const a=line[Math.max(0,j-1)],b=line[Math.min(line.length-1,j+1)],L=Math.hypot(b[1]-a[1],b[2]-a[2]),[q,h]=bow(u,.004);return [x+q,p[1]+h*(b[2]-a[2])/L,p[2]-h*(b[1]-a[1])/L]}),.008,{n:w.detail(6,4,3),wear:.06})
+  for (const u of [0,1]) w.sweep(id+'.edge.'+u,'lacquer',color,line.map((p,j)=>{const a=line[Math.max(0,j-1)],b=line[Math.min(line.length-1,j+1)],L=Math.hypot(b[1]-a[1],b[2]-a[2]),[q,h]=bow(u,.004);return [x+q,p[1]-h*(b[2]-a[2])/L,p[2]+h*(b[1]-a[1])/L]}),.008,{n:w.detail(6,4,3),wear:.06})
 }
 /** Upright radiator with a bright shell and thin bars. */
 function radiator(w,b,z,[half,y0,y1],color) {

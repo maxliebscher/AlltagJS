@@ -9,8 +9,8 @@ const quiet={wear:0,dirt:0},polished={wear:.10,dirt:.08},glaze={wear:.02,dirt:.0
 /** Side casting between a base line and a crown y(z), from x0 to x1. */
 function casting(w,id,name,color,crown,[x0,x1],base,n,o) {
   const e=.0022,k=[[x0,0],[x0,1],[x0+e,2],[x1-e,2],[x1,1],[x1,0]]
-  w.skin(id,name,color,n,5,(u,_,i,j)=>{const [z,y]=crown(u),[x,q]=k[j];return [x,q===0?base(z):q===1?y-e:y,z,z/.28,y/.28,1]},{reverse:false,...o})
-  for (const s of [0,1]) w.skin(id+'.end.'+s,name,color,1,1,(u,v)=>{const [z,y]=crown(s);return [mix(x0,x1,u),mix(base(z),y-e,v),z,u*.1,v*.3,1]},{reverse:s===0,...o})
+  w.skin(id,name,color,n,5,(u,_,i,j)=>{const [z,y]=crown(u),[x,q]=k[j];return [x,q===0?base(z):q===1?y-e:y,z,z/.28,y/.28,1]},{reverse:true,...o})
+  for (const s of [0,1]) w.skin(id+'.end.'+s,name,color,1,1,(u,v)=>{const [z,y]=crown(s);return [mix(x0,x1,u),mix(base(z),y-e,v),z,u*.1,v*.3,1]},{reverse:s===1,...o})
 }
 
 const ribbonBlack=0x171724,ribbonRed=0x802534
@@ -163,7 +163,7 @@ const emitters={
     const exit=.61,line=[...arc(pz,py,paperRadius,-2.36,0,w.detail(20,12,8)),
       ...arc(pz,py,paperRadius,0,exit,w.detail(6,4,3)).slice(1),
       [pz+(paperRadius-(.286-py)*sin(exit))/cos(exit),.286]]
-    band(w,'paper','paper',0xefe7d2,line,.0004,[-.098,.098],{warp:([z,y,x])=>[x,y,z],nz:1,reverse:true,...quiet})
+    band(w,'paper','paper',0xefe7d2,line,.0004,[-.098,.098],{warp:([z,y,x])=>[x,y,z],nz:1,...quiet})
     if (w.lod!=='far') {
       const run=[0];for (let i=1;i<line.length;i++) run.push(run[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
       const total=run.at(-1),put=(x,y)=>{const d=limit((total-.012+y)/total)*total;let i=1;while(i<line.length-1&&run[i]<d)i++;const f=(d-run[i-1])/(run[i]-run[i-1]),z=mix(line[i-1][0],line[i][0],f),h=mix(line[i-1][1],line[i][1],f),t=[line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]],L=hypot(...t);return [x-.080,h-t[0]/L*.00031,z+t[1]/L*.00031]}

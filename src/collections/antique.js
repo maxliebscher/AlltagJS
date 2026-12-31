@@ -88,7 +88,7 @@ const emitters={
     w.skin('seat','cloth',hide,k,2,(u,v)=>at(u,1-v,0),{wear:.35})
     for (const s of signs) {
       const row=u=>at(u,s>0?1:0,0).slice(0,3)
-      w.skin('hem.'+s,'cloth',0x56321f,k,1,(u,v)=>at(u,s>0?1:0,.005*v),{reverse:s<0})
+      w.skin('hem.'+s,'cloth',0x56321f,k,1,(u,v)=>at(u,s>0?1:0,.005*v),{reverse:s>0})
       if (b.near) quads(w,'thread.'+s,'cloth',0xd1a977,stitches(path(k,u=>{
         const [x,y,z]=row(u)
         return [x,y+.0004,z-s*.007]

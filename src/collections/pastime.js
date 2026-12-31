@@ -18,13 +18,13 @@ function volume(w,id,[X,H,Z],y0,key,{gild=false}={}) {
   const inner=[[x,y0+t],[-x+.012,y0+t],...arc(-x+H*.32+.002,y0+H/2,H*.5-t,PI*1.5,PI*.5,w.detail(8,5,2)).map(([a,b])=>[-x+t+(a+x-.002)*.62,b]),[-x+.012,y0+H-t],[x,y0+H-t]]
   // The case and its text block are extruded along Z with closed ends.
   const n=outer.length-1
-  w.skin(id+'.case','cloth',c,n,1,(_,v,i)=>[...outer[i],mix(-z,z,v),i*.05,v*Z/.28,1],{reverse:false,...worn})
-  w.skin(id+'.case.in','cloth',c,inner.length-1,1,(_,v,i)=>[...inner[i],mix(-z,z,v),i*.05,v*Z/.28,.7],{reverse:true,...quiet})
+  w.skin(id+'.case','cloth',c,n,1,(_,v,i)=>[...outer[i],mix(-z,z,v),i*.05,v*Z/.28,1],{reverse:true,...worn})
+  w.skin(id+'.case.in','cloth',c,inner.length-1,1,(_,v,i)=>[...inner[i],mix(-z,z,v),i*.05,v*Z/.28,.7],{reverse:false,...quiet})
   const m=Math.min(outer.length,inner.length)
   for (const s of signs) w.skin(id+'.case.edge.'+s,'cloth',c,m-1,1,(u,v,i)=>{
     const a=outer[Math.round(i*(outer.length-1)/(m-1))],b=inner[Math.round(i*(inner.length-1)/(m-1))]
     return [mix(a[0],b[0],v),mix(a[1],b[1],v),s*z,u,v,.8]
-  },{reverse:s<0,...worn})
+  },{reverse:s>0,...worn})
   for (const s of signs) b_edge(w,id+'.fore.'+s,c,x,[s>0?y0+H-t:y0,s>0?y0+H:y0+t],z)
   const px=x-inset,by=[y0+t,y0+H-t],pc=gild?gilt:p
   // Page edges with a hollow fore-edge. Leaves show as fine light and dark lines.
@@ -391,7 +391,7 @@ const emitters={
     })
     if (w.lod!=='far') {
       const x=.012
-      band(w,'ribbon','cloth',0x8c2f2c,[...path(8,t=>[mix(-Z-.001,Z+.002,t),page(x,P)+.0013+.0004*sin(t*9)]),[Z+.0045,.006]],.0004,[x-.0022,x+.0022],{warp:([z,y,q])=>[q,y,z],reverse:true,...quiet})
+      band(w,'ribbon','cloth',0x8c2f2c,[...path(8,t=>[mix(-Z-.001,Z+.002,t),page(x,P)+.0013+.0004*sin(t*9)]),[Z+.0045,.006]],.0004,[x-.0022,x+.0022],{warp:([z,y,q])=>[q,y,z],...quiet})
     }
   },
   foldedNewspaper(w,b,m) {
@@ -409,7 +409,7 @@ const emitters={
     const [A,B]=m.sheet,f=(x,z)=>.0025+.010*smooth(.03,.17,abs(x))*(1-smooth(.20,.36,abs(x)))+.014*smooth(.26,.375,abs(x))*(.4+.6*abs(sin(z*5+x*3+1)))+.013*exp(-abs(x)/.012)+.004*noise(x*1.1+.5,z+.5,6,5,w.seed)+.004
     const nx=w.detail(60,30,12),nz=w.detail(20,10,5)
     const at=(x,z,l=0)=>[x*(1-.6*smooth(0,.4,abs(x))*.03),Math.max(.0012,f(x,z)-.0052)+l,z]
-    for (const [i,d] of [[0,0],[1,.0012]]) w.skin('sheet.'+i,'paper',[0xe2d8bf,0xd8cdb2][i],nx,nz,(u,v)=>{const x=mix(-A/2+.004*i,A/2-.004*i,u),z=mix(-B/2+.003*i,B/2+.002*i,v),p=at(x,z);return [p[0],Math.max(0,p[1]-(p[1]<.002?.0012:d)),p[2],u*2.6,v*1.9,(i?.85:1)*(1-.25*exp(-abs(x)/.006))]},{reverse:true,...quiet})
+    for (const [i,d] of [[0,0],[1,.0012]]) w.skin('sheet.'+i,'paper',[0xe2d8bf,0xd8cdb2][i],nx,nz,(u,v)=>{const x=mix(-A/2+.004*i,A/2-.004*i,u),z=mix(-B/2+.003*i,B/2+.002*i,v),p=at(x,z);return [p[0],Math.max(0,p[1]-(p[1]<.002?.0012:d)),p[2],u*2.6,v*1.9,(i?.85:1)*(1-.25*exp(-abs(x)/.006))]},{reverse:i===0,...quiet})
     if (w.lod==='far') return
     const tint={...quiet}
     for (const [i,x0] of [[0,-A/2],[1,0]]) newsprint(w,'page.'+i,[A/2,B],(x,y)=>at(x0+x,-B/2+y,.0011),i+3,i===1)
@@ -447,7 +447,7 @@ const emitters={
       quads(w,'stamp','paper',0x9c3434,[q(.045,-.045,.066,-.020)])
       quads(w,'stamp.frame','paper',0xeee3cc,[[.0462,-.0438,.0648,-.0428],[.0462,-.0222,.0648,-.0212],[.0462,-.0438,.0472,-.0212],[.0638,-.0438,.0648,-.0212]].map(a=>q(...a).map(([x,h,z])=>[x,h+.000055,z])))
       quads(w,'stamp.head','paper',0xeed9c8,cover(arc(0,0,.0058,0,TAU*.95,10),0,0,1,false,(x,z)=>[.0555+x*.85,y+.000055,-.0325-z]))
-      if (w.lod==='near') quads(w,'postmark','paper',0x33312e,[.0110,.0098,.0060].flatMap(r=>path(23,t=>t).map((t,i,l)=>{const a=t*TAU,b=(t+1/24)*TAU,p=(g,k)=>[.040+k*cos(g),y+.000110,-.031+k*sin(g)];return [p(a,r),p(b,r),p(b,r-.0004),p(a,r-.0004)]})))
+      if (w.lod==='near') quads(w,'postmark','paper',0x33312e,[.0110,.0098,.0060].flatMap(r=>path(23,(_,i)=>i/24).map(t=>{const a=t*TAU,b=(t+1/24)*TAU,p=(g,k)=>[.040+k*cos(g),y+.000110,-.031+k*sin(g)];return [p(b,r),p(a,r),p(a,r-.0004),p(b,r-.0004)]})))
       quads(w,'address','paper',blue,script(w,5,[.075,.045],w.lod==='near'?.0125:.016,(x,yy)=>[-.030+x,y,-.004-yy],{pen:w.lod==='near'?.0006:.0009,short:.55}))
     })
     // Fountain pen with its cap beside it.
@@ -598,7 +598,7 @@ const emitters={
       const red=tone(w,5,[0x8c2f2c,0x2f4666,0x3f6048])
       band(w,'bow.collar','cloth',red,path(w.detail(28,16,10),t=>{const a=-t*TAU;return [.040*sin(a),-.030+.037*cos(a)]}),.0012,[-.007,.007],{warp:([x,z,y])=>[x,m.head-.049+y+.10*(z+.03)*-.25,z],...quiet})
       for (const s of signs) {
-        sheet(w,'bow.loop.'+s,red,w.detail(8,5,3),w.detail(12,7,4),(u,v)=>{const q=(u-.5)*(.010+.018*sin(PI*v*.9)),a=v*PI*1.15;return [s*(.002+.030*sin(a*.86)),m.head-.052+q-.004*v,.013+.006*(1-cos(a))+.002*cos(u*9)]},{...quiet})
+        sheet(w,'bow.loop.'+s,red,w.detail(8,5,3),w.detail(12,7,4),(u,v)=>{const q=(u-.5)*(.010+.018*sin(PI*v*.9)),a=v*PI*1.15;return [s*(.002+.030*sin(a*.86)),m.head-.052+q-.004*v,.013+.006*(1-cos(a))+.002*cos(u*9)]},{reverse:s<0,...quiet})
         sheet(w,'bow.end.'+s,red,4,w.detail(8,4,2),(u,v)=>[s*(.002+.020*v)+(u-.5)*(.010+.008*v),m.head-.054-.036*v,.015+.012*sin(v*2)+.0015*cos(u*12)],{...quiet})
       }
       pad(w,'bow.knot','cloth',red,[0,m.head-.052,.0165],[.006,.0065,.0045],{edge:.7,n:9,...quiet})
@@ -637,7 +637,7 @@ function drawPaper(w,m) {
   const X=.150,Z=.110,c=[0xe3d9c1,0xddd2b8],lay=w.detail(14,8,4)
   for (let i=0;i<m.layers;i++) {
     const y=.0011+i*.0027,q=.0014*(rnd(w.seed,i)-.5)
-    band(w,'fold.'+i,'paper',c[i%2],[[-Z+.002+i*.0012,y-.0004],...path(lay,t=>[mix(-Z*.9,Z-.004,t),y+.0006*sin(PI*t)]).slice(0,-1),[Z-.0045,y],...arc(Z-.0045,y+.0010,.0010,-PI/2,PI/2,w.detail(5,3,2)).slice(1),...path(lay,t=>[mix(Z-.006,-Z+.003+i*.0009,t),y+.0021+.0005*sin(PI*t)]).slice(1)],.0011,[-X+q,X-.001+q],{warp:([z,y,x],s)=>[x+.0006*sin(s*7+i),Math.max(0,y),z],reverse:true,...quiet,light:(s,q,e)=>e?.97:.82})
+    band(w,'fold.'+i,'paper',c[i%2],[[-Z+.002+i*.0012,y-.0004],...path(lay,t=>[mix(-Z*.9,Z-.004,t),y+.0006*sin(PI*t)]).slice(0,-1),[Z-.0045,y],...arc(Z-.0045,y+.0010,.0010,-PI/2,PI/2,w.detail(5,3,2)).slice(1),...path(lay,t=>[mix(Z-.006,-Z+.003+i*.0009,t),y+.0021+.0005*sin(PI*t)]).slice(1)],.0011,[-X+q,X-.001+q],{warp:([z,y,x],s)=>[x+.0006*sin(s*7+i),Math.max(0,y),z],...quiet,light:(s,q,e)=>e?.97:.82})
   }
   const top=.0011+3*.0027+.0021+.0006+.0003,lift=z=>top+.0005*sin(PI*limit((Z-.006-z)/(2*Z)))
   newsprint(w,'front',[2*X-.004,2*Z-.010],(x,y)=>[-X+.002+x,lift(-Z+.005+y),-Z+.005+y],1,true)

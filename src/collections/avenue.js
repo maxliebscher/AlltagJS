@@ -145,7 +145,7 @@ function arcLamp(w,b,m) {
 /** Arc lamp hung at the origin: porcelain insulator, works in a sheet case, hood, opal globe and ash pan. */
 function lantern(w,b,id,f,hang,k,i) {
   const g=f.globe,c=f.axis-hang,far=w.lod==='far',n=w.detail(44,28,16),sheet=0x343b38,o={wear:.08,dirt:.05},T=c+g*.80
-  spun(w,id('socket'),'lacquer',cast,[[.012,.02],[.034*k,.014],[.036*k,-.004],[.030*k,-.016],[0,-.018]],{n:w.detail(20,12,7),...o})
+  spun(w,id('socket'),'lacquer',cast,[[.012,.02],[.034*k,.014],[.036*k,-.004],[.030*k,-.016],[0,-.018]],{n:w.detail(20,12,7),reverse:true,...o})
   if (!far) {ring(w,id('shackle'),'lacquer',cast,[0,-.036,0],.020,.0052,{axis:'z',n:w.detail(20,10,6)});spun(w,id('insulator'),'china',0x6b4a36,flow([[.010,-.050],[.032,-.062],[.026,-.078],[.036,-.092],[.026,-.108],[.010,-.116]].reverse(),w.detail(18,9,4)),{n:w.detail(22,12,6)})}
   else rod(w,id('shackle'),'lacquer',cast,[0,-.01,0],[0,-.13,0],.02,{n:5})
   // Works case with a vented cap; the hood sheds rain over the neck of the globe.

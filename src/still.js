@@ -115,17 +115,21 @@ export function band(w,id,name,color,line,t,[z0,z1],{nz=1,cuts,warp=p=>p,light=(
     const a=line[Math.max(0,i-1)],b=line[Math.min(last,i+1)],d=hypot(b[0]-a[0],b[1]-a[1])||1
     return [-(b[1]-a[1])/d,(b[0]-a[0])/d]
   })
+  // A warp or a swapped depth may mirror the strip, and with it every winding.
+  const e=1e-3,mid=[line[last>>1][0],line[last>>1][1],mix(z0,z1,.5)],o0=warp(mid,.5,.5)
+  const [A,B,C]=[0,1,2].map(k=>warp(mid.map((v,i)=>v+(i===k?e:0)),.5,.5).map((v,i)=>v-o0[i]))
+  const mirrored=(A[0]*(B[1]*C[2]-B[2]*C[1])+A[1]*(B[2]*C[0]-B[0]*C[2])+A[2]*(B[0]*C[1]-B[1]*C[0]))*(z1-z0)<0
   const at=(i,side,q)=>warp([line[i][0]+normal[i][0]*side*t/2,line[i][1]+normal[i][1]*side*t/2,mix(z0,z1,q)],runs[i]/run,q)
   for (const side of [1,-1]) w.skin(id+(side>0?'.face':'.back'),name,color,last,nz,(_,q,i,j)=>{
     const v=across[j]
     return [...at(i,side,v),runs[i]/.28,mix(z0,z1,v)/.28,light(runs[i]/run,v,side),0,own?.(runs[i],mix(z0,z1,v),side,i,j)]
-  },{reverse:side>0,...o})
+  },{reverse:side>0!==mirrored,...o})
   for (const e of [0,1]) w.skin(id+(e?'.front':'.rear'),name,color,last,1,(_,v,i)=>
-    [...at(i,v*2-1,e),runs[i]/.28,v*t/.28,.9*light(runs[i]/run,e,0),0,own?.(runs[i],mix(z0,z1,e),0)],{reverse:e===0,...o})
+    [...at(i,v*2-1,e),runs[i]/.28,v*t/.28,.9*light(runs[i]/run,e,0),0,own?.(runs[i],mix(z0,z1,e),0)],{reverse:e===0!==mirrored,...o})
   if (ends) for (const e of [0,1]) w.skin(id+(e?'.tail':'.head'),name,color,1,nz,(u,_,i,j)=>{
     const v=across[j]
     return [...at(e?last:0,u*2-1,v),u*t/.28,mix(z0,z1,v)/.28,.92,0,own?.(e?run:0,mix(z0,z1,v),0,e?last:0,j)]
-  },{reverse:e===1,...o})
+  },{reverse:e===0!==mirrored,...o})
 }
 /** Centre line of cloth folded back and forth: layers of half width x, pitch p, starting at height y. */
 export function pleat(x,y,p,layers,k=5) {

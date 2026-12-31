@@ -65,7 +65,7 @@ function dummy(w,b,m) {
   }
   for (const [i,[x,y,W,H]] of [[-.085,1.27,.10,.11],[.09,1.16,.09,.08],[.05,.86,.11,.10]].entries()) sheet(w,'patch.'+i,patch[i],w.detail(6,4,2),w.detail(6,4,2),(u,v)=>{
     const q=x+(u-.5)*W,h=y+(.5-v)*H,[rz,rx]=R((neck-h)/(neck-hem));return [q,h,rz*Math.sqrt(Math.max(0,1-(q/rx)**2))+.014]
-  },{size:[W,H]})
+  },{size:[W,H],reverse:true})
   // Head: a sack tied at the neck, below a worn straw hat.
   const face=[[neck-.02,.045],[neck+.012,.040],[neck+.05,.082],[head-.035,.104],[head+.02,.108],[head+.075,.090],[head+.115,.045],[head+.125,.006]]
   w.sweep('head','cloth',tone(w,5,[0xe2d5b4,0xd8c8a2]),face.map(q=>[0,q[0],.012]),(t,i)=>[face[i][1]*1.04,face[i][1]],{n:w.detail(22,14,8),normal:[0,0,1],light:(t,a)=>.92+.12*noise(a,t,8,5,w.seed+9)})
@@ -74,7 +74,7 @@ function dummy(w,b,m) {
   const brim=t=>t<.45?[mix(.004,.100,Math.sqrt(t/.45)),mix(.205,.085,(t/.45)**2.2)]:[mix(.104,.185,(t-.45)/.55),.085-.028*((t-.45)/.55)]
   for (const reverse of [false,true]) w.skin(reverse?'hat.under':'hat','paper',0xc2a55c,w.detail(40,22,12),w.detail(14,9,5),(u,t)=>{
     const a=u*TAU,[r,y]=brim(t),sagging=limit((t-.45)/.55)*(.020*sin(a*2+1)+.012*sin(a*5));return [r*cos(a),head+y+sagging-(reverse?.003:0)-.05*r*cos(a+.6),.008+r*sin(a),u*9,t*3,.82+.22*sin(t*70)*.5+.1*rnd(w.seed,Math.floor(u*40))]
-  },{seam:true,reverse:!reverse,wear:0,dirt:.1})
+  },{seam:true,reverse,wear:0,dirt:.1})
 }
 
 const emitters={
@@ -695,7 +695,7 @@ const emitters={
       turned(w,'skep.knob.'+i,'cloth',c,[[.020,-.012],[.024,.004],[.016,.022],[0,.030]],{at:[cx,B+H,cz],n:w.detail(14,9,6),crisp:false})
       // Flight hole with a landing chip.
       const hole=path(w.detail(12,8,6),t=>{const a=PI*t;return [cx+.026*cos(a),B+.012+.026*sin(a)]})
-      w.skin('flight.'+i,'cloth',0x14100c,hole.length-1,1,(_,t,k)=>{const [x,y]=t?hole[k]:[mix(cx+.026,cx-.026,k/(hole.length-1)),B+.001];return [x,y,cz+R*.985+.006,x,y,1]},{wear:0,dirt:0,reverse:false})
+      w.skin('flight.'+i,'cloth',0x14100c,hole.length-1,1,(_,t,k)=>{const [x,y]=t?hole[k]:[mix(cx+.026,cx-.026,k/(hole.length-1)),B+.001];return [x,y,cz+R*.985+.006,x,y,1]},{wear:0,dirt:0,reverse:true})
       w.sweep('flight.edge.'+i,'cloth',c,hole.map(([x,y])=>[x,y,cz+R*.985+.004]),.006,{n:w.detail(7,5,3)})
       board(w,'landing.'+i,[[cx-.05,B+.005,cz+R+.055],[cx+.05,B+.005,cz+R+.055]],[[cx-.06,B+.005,cz+R-.012],[cx+.06,B+.005,cz+R-.012]],.010,i+74,oak,{cut:.002,rough:0})
     }
@@ -726,7 +726,7 @@ const emitters={
       for (const reverse of [false,true]) sheet(w,'rag.'+i+(reverse?'.back':''),color,w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
         const q=(u-.5)*W*(.21+.85*Math.sqrt(v)),z=.016+.02*v*sin(u*5+i)+.03*v*(e(5)-.5)
         return [x+q*cos(turn)+.065*v*v*sin(i+1),y(x)+.004-H*v*(1+.16*wobble(w.seed,i*7,u,2)*v+.085*v**5*sin(u*17+i)),z+.6*q*sin(turn)+(reverse?-.0008:.0008)]
-      },{size:[W,H],reverse,light:(u,v)=>.82+.14*sin(9*u+i)+.17*v})
+      },{size:[W,H],reverse:!reverse,light:(u,v)=>.82+.14*sin(9*u+i)+.17*v})
     }
   },
   sheafStook(w,b,m) {

@@ -114,7 +114,7 @@ const emitters={
       sheet(w,'roof.'+i,colour(i),k,rows,(u,v)=>ring(at(u),mix(.07,r*1.07,v),wall+(peak-wall)*(1-v)**1.28,.05*4*v*(1-v),.10*v),
         {size:[.9,3.4],light:(u,v)=>shade(u)*(.92+.08*v)})
       const scallop=u=>wall-.21-.09*abs(cos(Math.PI*u))**.6*0-.10*sin(Math.PI*u)
-      sheet(w,'valance.'+i,colour(i+1),w.detail(8,6,4),2,(u,v)=>ring(at(u),r*(1.07+.03*v),mix(wall,scallop(u),v),0,.10-.02*v),{size:[.9,.3],light:shade})
+      sheet(w,'valance.'+i,colour(i+1),w.detail(8,6,4),2,(u,v)=>ring(at(u),r*(1.07+.03*v),mix(wall,scallop(u),v),0,.10-.02*v),{size:[.9,.3],reverse:true,light:shade})
       const front=i===0||i===n-1
       if (!front) sheet(w,'wall.'+i,0xd6cbb0,k,w.detail(6,4,2),(u,v)=>{
         const a=at(u),q=r*(1+.05*v)-.05*v*sag(a)+.025*v*sin(a*n*1.5)
@@ -227,7 +227,7 @@ const emitters={
       return [x,m.top-.13*cw*u**1.6-ch/2+(.5-v)*ch*tip,(.13*sin(u*7.5-v*1.1)+.045*sin(u*15+v*2))*Math.min(1,u*1.6)]
     }
     sheet(w,'cloth',dye,w.detail(40,22,12),w.detail(12,7,4),wave,{size:m.cloth,light:(u,v)=>(abs(v-.5)<.13?1.0:.92)-(u>.975?.18:0)})
-    for (const z of signs) sheet(w,'band.'+z,0xe6dcc0,w.detail(40,22,12),2,(u,v)=>{const [x,y,q]=wave(u,.38+.24*v);return [x,y,q+z*.0016]},{size:[cw,.2],reverse:z<0})
+    for (const z of signs) sheet(w,'band.'+z,0xe6dcc0,w.detail(40,22,12),2,(u,v)=>{const [x,y,q]=wave(u,.38+.24*v);return [x,y,q+z*.0016]},{size:[cw,.2],reverse:z>0})
     for (const y of [m.top-.03,m.top-ch/2,m.top-ch+.03]) b.ring('ring.'+y.toFixed(2),'steel',[.004,y,0],.040,.004,{color:iron,n:b.detail(20,12,8)})
   },
 }

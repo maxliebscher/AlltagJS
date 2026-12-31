@@ -15,7 +15,7 @@ function folded(w,id,y,h,[x,z],color,key) {
     const k=1-.03*X**8,d=.004*wobble(w.seed,key,v,2),sag=.004*sin(v*Math.PI)*Y
     return [X*(x+.003*wobble(w.seed,key+9,u,2)),Math.max(0,y+h/2+Y*h/2*k+(Y>0?sag:0)),(z+d)*Z*k,v*2*x/.28,u*1.6,
       .94+.06*sin(v*31+key)-(c<-.2?.16*Math.max(0,sin(Y*layers*Math.PI)):0)]
-  },{seam:true})
+  },{seam:true,reverse:true})
   for (const e of signs) w.skin(id+'.side.'+e,'cloth',color,w.detail(32,22,14),w.detail(8,4,2),(u,v)=>{
     const a=u*TAU,c=cos(a),s=sin(a),Z=Math.sign(c)*abs(c)**q*v*.97,Y=Math.sign(s)*abs(s)**.75*v*.97
     return [e*(x+.003*wobble(w.seed,key+9,u,2)*v),Math.max(0,y+h/2+Y*h/2),z*Z,Z*z/.28,Y*h/.28,.80+.20*cos(Y*layers*Math.PI)]
@@ -205,7 +205,7 @@ const emitters={
     for (const s of signs) w.skin('bolt.end.'+s,'cloth',0x8a4b3a,w.detail(28,18,12),w.detail(12,6,3),(u,v)=>{
       const a=u*TAU,q=r*v
       return [s*(X+.0004),y+r-.003+q*cos(a),s*q*sin(a)*-1,q*cos(a)/.28,q*sin(a)/.28,v<.12?.35:.72+.28*cos(v*42-a)]
-    },{seam:true,centre:true,reverse:true})
+    },{seam:true,centre:true})
     // Loose tail of the bolt and two ties.
     w.sweep('tail','cloth',0x8a4b3a,[[0,y+r+.02,r*.86],[0,y+.045,r+.012],[0,y+.012,r+.030],[0,y+.004,r+.075]],[X-.002,.0016],{n:w.detail(14,10,6),normal:[1,0,0]})
     for (const s of signs) cord(w,'tie.'+s,path(w.detail(36,20,12),t=>[s*.19,y+r-.003+(r+.0025)*cos(t*TAU),(r+.0025)*sin(t*TAU)]),.003,{color:c,closed:true,n:w.detail(6,5,3)})
@@ -288,7 +288,7 @@ const emitters={
       sheet(w,'valance.'+axis+s,linen,n*w.detail(8,4,2),w.detail(4,2,1),(u,v)=>{
         const q=mix(-L,L,u),drop=.075+.028*abs(sin(u*n*Math.PI)),o=D+.003+.006*sin(u*n*TAU)*v,y=y1+.030-drop*v
         return axis==='x'?[s*o,y,q]:[q,y,s*o]
-      },{size:[2*L,.1],light:(u,v)=>.92+.08*sin(u*n*TAU)*v})
+      },{size:[2*L,.1],reverse:(axis==='x')===(s<0),light:(u,v)=>.92+.08*sin(u*n*TAU)*v})
     }
     // Ice cans sunk in the box, their domed lids on top. The first lid slides aside.
     cansOf(m).forEach(([x,z],i)=>{

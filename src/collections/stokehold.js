@@ -14,7 +14,7 @@ function forging(w,id,color,n,a,b,[y0,y1],o={}) {
     const d=[q[0]-p[0],q[1]-p[1]],L=Math.hypot(...d)||1,m=f?q:p
     return [m[0]+d[0]/L*g,h,m[1]+d[1]/L*g,m[0]/.28,m[1]/.28,1]
   },{...forged,...o})
-  for (const s of [0,1]) w.skin(id+'.tip.'+s,'steel',color,1,1,(u,v)=>{const p=a(s),q=b(s);return [mix(p[0],q[0],u),mix(y0,y1,v),mix(p[1],q[1],u),u*.1,v*.1,.95]},{reverse:s===0,...forged,...o})
+  for (const s of [0,1]) w.skin(id+'.tip.'+s,'steel',color,1,1,(u,v)=>{const p=a(s),q=b(s);return [mix(p[0],q[0],u),mix(y0,y1,v),mix(p[1],q[1],u),u*.1,v*.1,.95]},{reverse:s===1,...forged,...o})
 }
 
 const emitters={
@@ -26,9 +26,9 @@ const emitters={
       const rise=.074*abs(q)**3.2*(1-u*.80)+.052*(1-smooth(0,.30,u))
       return [x+(abs(q)<.999?0:0),.0004+rise+k*.0022,q*half]
     }
-    for (const k of [0,1]) w.skin('blade.'+k,'steel',steel,nx,nz,(u,v)=>{const [x,y,z]=at(u,v,k);return [x,y,z,x/.28,z/.28,k?.92+.2*smooth(.5,1,u):.75]},{reverse:!k,wear:(x)=>.2+.6*smooth(.44,.56,x),dirt:(x,y)=>.35})
+    for (const k of [0,1]) w.skin('blade.'+k,'steel',steel,nx,nz,(u,v)=>{const [x,y,z]=at(u,v,k);return [x,y,z,x/.28,z/.28,k?.92+.2*smooth(.5,1,u):.75]},{reverse:!!k,wear:(x)=>.2+.6*smooth(.44,.56,x),dirt:(x,y)=>.35})
     const edge=(id,f,rev)=>w.skin(id,'steel',steel,id==='blade.lip'||id==='blade.heel'?nz:nx,1,(t,k)=>[...at(...f(t),k),t,k*.02,1],{reverse:rev,...forged})
-    edge('blade.lip',t=>[1,t],false);edge('blade.left',t=>[t,0],true);edge('blade.right',t=>[t,1],false);edge('blade.heel',t=>[0,t],true)
+    edge('blade.lip',t=>[1,t],true);edge('blade.left',t=>[t,0],true);edge('blade.right',t=>[t,1],false);edge('blade.heel',t=>[0,t],false)
     // Socket with two straps, ash shaft and turned T-handle.
     const shaft=curve([[.198,.0755,0],[.16,.084,0],[.0,.098,0],[-.20,.088,0],[-.42,.054,0],[-.566,.022,0]],w.detail(34,18,9))
     w.sweep('socket','steel',steel,curve([[.275,.0125,0],[.250,.040,0],[.215,.069,0],[.16,.084,0],[.04,.097,0]],w.detail(18,10,6)),t=>[mix(.0050,.0198,smooth(.05,.42,t)),mix(.032,.0198,smooth(.05,.42,t))],{normal:[0,1,0],n:w.detail(16,10,6),...forged})

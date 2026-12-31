@@ -39,7 +39,7 @@ export function creel(w,m) {
       w.skin(id,'cloth',0x9f754a,N*2,rows*2,(u,t,i,j)=>{
         const ridge=j%2,turn=(i+Math.floor(j/2))%2
         return [...at(u,t,ridge?.003*turn:-.0015),u*2,t,ridge?.76+.41*turn:.4+.13*turn]
-      },{seam:true,dirt:damp})
+      },{seam:true,reverse:top,dirt:damp})
       return
     }
     for(let i=0;i<N;i++) {
@@ -52,7 +52,7 @@ export function creel(w,m) {
         const t=(j+.06+.88*v)/rows,p=cos(TAU*u*N/2)*(j%2?1:-1)
         const d=(top?.0034:.0045)*p+.0011*sin(v*PI)
         return [...at(u,t,d),u*3+j*.31,v*.035,.67+.25*sin(PI*v)+.14*p]
-      },{seam:true,dirt:top?.13:damp,wear:top?.34:.17})
+      },{seam:true,reverse:top,dirt:top?.13:damp,wear:top?.34:.17})
     }
   }
   border('base',u=>side(u,0),.007,2)
@@ -62,7 +62,7 @@ export function creel(w,m) {
   for(const s of far?[1]:signs)w.skin('bottom.'+s,far?'cloth':'wood',reed(w,42),N,w.detail(14,7,2),(u,v,i,j)=>{
     const [x,,z]=side(u,0)
     return [x*v,.009+.0035*s,z*v,x*v/.28,z*v/.28,.59+.15*((i+j)%2)]
-  },{seam:true,centre:true,reverse:s>0,dirt:damp})
+  },{seam:true,centre:true,reverse:s>0&&!far,dirt:damp})
   const leather=0x5d3523,edge=0x8c5433
   for(const s of signs){
     const x=s*.08
