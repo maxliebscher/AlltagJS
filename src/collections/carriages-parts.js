@@ -74,7 +74,7 @@ export function coachBody(w,b,m,{paint,upper=hide,top=upper,line,lining,seats,ro
       panel('end.in.'+part+'.'+id,'cloth',lining,[sx,sz],a,c,2,3,{inset:g,inner:true})
     }
     // Door post, closing the wall thickness.
-    w.skin('post.'+id,'lacquer',upper,1,n,(u,v)=>{const y=mix(F,H,v),x=W(y)-g*u;return [sx*x,y,sz*D,u*.1,y/.28,.8]},{reverse:sx*sz>0})
+    w.skin('post.'+id,'lacquer',upper,1,n,(u,v)=>{const y=mix(F,H,v),x=W(y)-g*u;return [sx*x,y,sz*D,u*.1,y/.28,.8]},{reverse:sx*sz<0})
   }
   // Front window: post, frame and two panes.
   const zf=L(1.6),xw=W(1.6)-r

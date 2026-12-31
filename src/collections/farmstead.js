@@ -405,7 +405,7 @@ const emitters={
     // Uncut wood below the blade: a disc trimmed at the kerf floor.
     const rim=(state,u,v)=>{const a=u*TAU,q=r*.93,f=cy+r-state.cut*(2*r-.022);return [c+(v-.5)*.0046,Math.min(f,cy+q*cos(a)),q*sin(a)]},nu=w.detail(40,26,14)
     w.rig='kerf'
-    w.skin('kerf','wood',0xc49c66,nu,1,(u,v)=>[...rim(w.plan.state,u,v),v*.02,u*2,.8],{reverse:true})
+    w.skin('kerf','wood',0xc49c66,nu,1,(u,v)=>[...rim(w.plan.state,u,v),v*.02,u*2,.8])
     b.bindings.set('kerf',mesh=>{
       const g=mesh.geometry,p=g.attributes.position
       return ({state})=>{
@@ -497,7 +497,7 @@ const emitters={
       return mix(deep[i-1][0],deep[i][0],limit((deep[i-1][1]-y)/(deep[i-1][1]-deep[i][1])))
     }
     w.rig='water'
-    w.skin('water','water',0x55675f,nu,1,(u,v)=>{const y=level(w.plan.state),[x,z]=ring(inset(y),u);return [x*v,y,z*v,x*v,z*v,1]},{centre:true,reverse:false,wear:0,dirt:0})
+    w.skin('water','water',0x55675f,nu,1,(u,v)=>{const y=level(w.plan.state),[x,z]=ring(inset(y),u);return [x*v,y,z*v,x*v,z*v,1]},{centre:true,reverse:true,wear:0,dirt:0})
     w.rig='fixed'
     b.bindings.set('water',mesh=>({state})=>{
       mesh.visible=state.fill>0
@@ -727,8 +727,8 @@ const emitters={
       w.skin(id,'paper',c,N,V,(u,v,h)=>{
         const a=u*TAU,q=rnd(w.seed,k*97+h%N),g=q-.5+.5*noise(u,v*.12+k*.1,12,3,61+k),t=v*.98
         return [...at(a,t,R(t)*(1+.13*g)),u,v,.62+.75*q+.30*noise(u,v,24,5,17+k)-.22*(1-limit(abs(t-T)*14))]
-      },{seam:true,wear:0,dirt:.05})
-      w.skin(id+'.top','paper',0x7d6636,N,1,(u,q)=>{const p=at(u*TAU,.98,R(.98)*q);return [p[0],p[1]+.03*(1-q),p[2],q,u,.62]},{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+      },{seam:true,reverse:true,wear:0,dirt:.05})
+      w.skin(id+'.top','paper',0x7d6636,N,1,(u,q)=>{const p=at(u*TAU,.98,R(.98)*q);return [p[0],p[1]+.03*(1-q),p[2],q,u,.62]},{seam:true,centre:true,wear:0,dirt:0})
       cord(w,id+'.band',path(w.detail(28,16,10),t=>at(t*TAU,T,m.tie+.008)),.011,{color:0x9c7f42,closed:true,n:w.detail(6,5,3)})
       // Ears nod outwards on short stalks above the bundle.
       for (let j=0;j<w.detail(104,42,16);j++) {
@@ -751,9 +751,9 @@ const emitters={
       const R=t=>t<.42?mix(r,m.tie,sin(t/.42*PI/2)**1.8):mix(m.tie,r*1.08,limit((t-.42)/.58)**1.3)
       const at=(u,t,q=1)=>{const c=R(t)*q,n=add(mul(s,c*cos(u)),[0,c*sin(u)*.94,0]),p=add(add(o,mul(d,t*L)),n);return [p[0],Math.max(0,p[1]),p[2]]}
       const N=w.detail(28,14,9)
-      w.skin(id,'hay',tone(w,i+610,gold),N,w.detail(12,7,4),(u,v,h)=>[...at(u*TAU,v*.94,1+.07*(rnd(w.seed,i*50+h%N)-.5)),u*3,v*3,.98+.26*rnd(w.seed,i*90+h%N)-.30*limit(1-abs(v*.94-.42)*16)],{seam:true,wear:0,dirt:.1})
-      w.skin(id+'.butt','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,0,v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.55+.25*v],{seam:true,centre:true,reverse:false,wear:0,dirt:0})
-      w.skin(id+'.heads','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,mix(1.0,.94,v),v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.60],{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+      w.skin(id,'hay',tone(w,i+610,gold),N,w.detail(12,7,4),(u,v,h)=>[...at(u*TAU,v*.94,1+.07*(rnd(w.seed,i*50+h%N)-.5)),u*3,v*3,.98+.26*rnd(w.seed,i*90+h%N)-.30*limit(1-abs(v*.94-.42)*16)],{seam:true,reverse:true,wear:0,dirt:.1})
+      w.skin(id+'.butt','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,0,v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.55+.25*v],{seam:true,centre:true,reverse:true,wear:0,dirt:0})
+      w.skin(id+'.heads','hay',0x8f7741,N,1,(u,v)=>[...at(u*TAU,mix(1.0,.94,v),v),v*cos(u*TAU)*.9,v*sin(u*TAU)*9,.60],{seam:true,centre:true,wear:0,dirt:0})
       for (let j=0,n=w.detail(230,115,34);j<n;j++) {
         const q=k=>rnd(w.seed,41000+i*4000+j*6+k),head=j%5>1,u=j*2.39996,t=head?mix(.47,.94,q(0)):mix(.04,.37,q(0)),l=mix(.34,.58,q(1))*w.detail(1,1,1.2),out=add(mul(s,cos(u)),[0,sin(u),0])
         wisp(w,id+'.wisp.'+j,at(u,t),out,{along:head?d:mul(d,-1),color:gold[(i+j)%4],length:l,width:l*mix(.20,.32,q(2)),angle:(q(3)-.5)*.16,lift:.010+.022*q(4),root:.012,shade:mix(.84,1.14,q(5)),key:j,sag:.03,
@@ -805,7 +805,7 @@ function pail(w,b,id,r,h,bail) {
   const n=w.detail(48,30,16),staves=12,light=u=>abs((u*staves)%1-.5)>.46?.6:.92+.10*rnd(w.seed,Math.floor(u*staves)+400),c=tone(w,402,oak),t=.014
   turned(w,id,'wood',c,[[0,.014],[r*.86-t,.014],[r*.86-t,0],[r*.86,0],[r,h],[r-t,h],[r*.875-t,.028],[0,.028]],{n,light,wear:.4,dirt:.15})
   for (const y of [.045,h-.055]) {const q=mix(r*.86,r,y/h);turned(w,id+'.hoop.'+y.toFixed(2),'steel',forged,[[q-.002,y],[q+.0025,y],[q+.0045,y+.024],[q,y+.024]],{n})}
-  w.skin(id+'.water','water',0x51625a,w.detail(28,18,10),1,(u,v)=>{const a=u*TAU,q=(r*.965-t)*v;return [q*sin(a),h*.72,q*cos(a),q*sin(a),q*cos(a),1]},{seam:true,centre:true,wear:0,dirt:0})
+  w.skin(id+'.water','water',0x51625a,w.detail(28,18,10),1,(u,v)=>{const a=u*TAU,q=(r*.965-t)*v;return [q*sin(a),h*.72,q*cos(a),q*sin(a),q*cos(a),1]},{seam:true,centre:true,reverse:true,wear:0,dirt:0})
   const ears=h-.012
   bar(w,id+'.bail',path(w.detail(22,14,8),k=>{const a=PI*k;return [(r+.004)*cos(a),ears+(bail-ears)*sin(a)**.8,0]}),.0055)
   for (const s of signs) b.box(id+'.ear.'+s,'steel',[s*(r+.001),h-.020,0],[.006,.060,.030],{rig:w.rig,color:forged,radius:.001})

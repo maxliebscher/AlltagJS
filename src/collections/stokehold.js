@@ -94,10 +94,19 @@ const emitters={
     w.rig='fixed'
     b.bindings.set('coal',mesh=>{
       const p=mesh.geometry.attributes.position,rest=p.array.slice(),y0=f+.006-ay
+      const q=mesh.geometry.attributes.normal,n0=q.array.slice()
+      let last
       return ({state:{load}})=>{
+        if (load===last) return
+        last=load
         const k=mix(.70,1,load)
         for (let i=0;i<p.count;i++) load?p.setXYZ(i,rest[3*i]*k,y0+(rest[3*i+1]-y0)*load,mix(.02-az,cz,load)+(rest[3*i+2]-cz)*k):p.setXYZ(i,0,y0-.003,.02-az)
-        p.needsUpdate=true
+        // A flattened heap turns its faces upwards: normals take the inverse scale.
+        if (load) for (let i=0;i<p.count;i++) {
+          const x=n0[3*i]/k,y=n0[3*i+1]/load,z=n0[3*i+2]/k,l=Math.hypot(x,y,z)||1
+          q.setXYZ(i,x/l,y/l,z/l)
+        }
+        p.needsUpdate=q.needsUpdate=true
         mesh.geometry.computeBoundingSphere();mesh.geometry.computeBoundingBox()
       }
     })
@@ -206,17 +215,22 @@ const emitters={
     w.rig='fixed'
     b.bindings.set('sheet',mesh=>{
       const p=mesh.geometry.attributes.position,q=mesh.geometry.attributes.normal,rest=p.array.slice(),n0=q.array.slice(),N=56,D=ZZ-z0
+      // y, z and tilt at each station along the sheet. The first stays zero.
+      const line=new Float64Array(3*(N+1))
+      let last
       return ({state:{sheet:t}})=>{
+        if (t===last) return
+        last=t
         // Walk along the bent sheet once, then look every vertex up.
-        const line=[[0,0,0]],e=t*t*(3-2*t)
+        const e=t*t*(3-2*t)
         for (let i=1;i<=N;i++) {
-          const s=(i-.5)/N,g=PI*e*(1-exp(-s*D/mix(.10,.022,e)))+.5*sin(PI*e)*s,[y,z]=line[i-1]
-          line.push([y+sin(g)*D/N,z+cos(g)*D/N,g])
+          const s=(i-.5)/N,g=PI*e*(1-exp(-s*D/mix(.10,.022,e)))+.5*sin(PI*e)*s
+          line[3*i]=line[3*i-3]+sin(g)*D/N;line[3*i+1]=line[3*i-2]+cos(g)*D/N;line[3*i+2]=g
         }
-        for (const [i,r] of line.entries()) r[0]=mix(r[0],-top+.0012,smooth(.55,1,t)*smooth(.24,.62,i/N))
+        for (let i=0;i<=N;i++) line[3*i]=mix(line[3*i],-top+.0012,smooth(.55,1,t)*smooth(.24,.62,i/N))
         for (let i=0;i<p.count;i++) {
-          const f=limit(rest[3*i+2]/D)*N,j=Math.min(N-1,Math.floor(f)),k=f-j,A=line[j],B=line[j+1],g=mix(A[2],B[2],k),h=rest[3*i+1]
-          p.setXYZ(i,rest[3*i],mix(A[0],B[0],k)+h*cos(g)+(t>.6&&cos(g)<0?.0012:0),mix(A[1],B[1],k)-h*sin(g))
+          const f=limit(rest[3*i+2]/D)*N,j=Math.min(N-1,Math.floor(f)),k=f-j,A=3*j,B=A+3,g=mix(line[A+2],line[B+2],k),h=rest[3*i+1]
+          p.setXYZ(i,rest[3*i],mix(line[A],line[B],k)+h*cos(g)+(t>.6&&cos(g)<0?.0012:0),mix(line[A+1],line[B+1],k)-h*sin(g))
           q.setXYZ(i,n0[3*i],n0[3*i+1]*cos(g)+n0[3*i+2]*sin(g),n0[3*i+2]*cos(g)-n0[3*i+1]*sin(g))
         }
         p.needsUpdate=q.needsUpdate=true

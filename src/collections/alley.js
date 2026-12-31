@@ -26,7 +26,7 @@ const emitters={
         const x1=min(x+1.35,S/2-.12)
         panel('sheet.0',i,washed[i%3],x,x1,()=>0,{nu:w.detail(30,15,7),nv:w.detail(12,7,3)})
         peg(x+.03,n++);peg((x+x1)/2,n++);peg(x1-.03,n++);done=true;x=x1
-      } else if (pick<.34) { // Shirt, hung by its hem with the sleeves down.
+      } else if (pick<.34&&x+.75<S/2) { // Shirt, hung by its hem with the sleeves down.
         const W=.56,c=(key(i,4)<.6?washed:dyed)[Math.floor(key(i,5)*5)],r=.72
         panel('shirt.'+i,i,c,x,x+W,r,{shape:v=>1-.10*v})
         for (const s of signs) {

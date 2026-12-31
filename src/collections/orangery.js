@@ -24,8 +24,11 @@ const emitters = {
     w.rig='water'
     w.skin('water','water',0x4d5a4e,nu,1,(u,v)=>{const y=level(w.plan.state),q=edge(y)*v,a=u*TAU;return [q*sin(a),y,q*cos(a),q*sin(a),q*cos(a),1]},{centre:true,reverse:true,wear:0,dirt:0})
     w.rig='fixed'
+    let last
     b.bindings.set('water',mesh=>({state})=>{
       mesh.visible=state.fill>0
+      if (state.fill===last) return
+      last=state.fill
       const g=mesh.geometry,p=g.attributes.position,y=level(state),r=edge(y)
       for (let j=0,k=0;j<2;j++) for (let i=0;i<=nu;i++) {const a=i/nu*TAU;p.setXYZ(k++,r*j*sin(a),y,r*j*cos(a))}
       p.needsUpdate=true

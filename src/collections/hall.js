@@ -402,7 +402,7 @@ function goodsLift(w,b,m) {
   const hitch=m.floor+m.car+.120,wy=R+.95
   const hang=(rig,z,rest,end)=>{
     w.rig=rig;rope(rig,[[0,axle,z],[0,rest,z]]);w.rig='fixed'
-    b.bindings.set(rig,mesh=>{const g=mesh.geometry,p=g.attributes.position,list=Array.from({length:p.count},(_,i)=>(axle-p.getY(i))/(axle-rest));return ({height})=>{const e=end(height-m.floor);list.forEach((t,i)=>p.setY(i,mix(axle,e,t)));p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}})
+    b.bindings.set(rig,mesh=>{const g=mesh.geometry,p=g.attributes.position,list=Array.from({length:p.count},(_,i)=>(axle-p.getY(i))/(axle-rest));let last;return ({height})=>{if (height===last) return;last=height;const e=end(height-m.floor);list.forEach((t,i)=>p.setY(i,mix(axle,e,t)));p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}})
   }
   hang('rope',.134,hitch,t=>hitch+t);hang('counter',-.664,wy+.02,t=>wy+.02-t)
   // Guides: T-rails for the platform and two rods for the weight.

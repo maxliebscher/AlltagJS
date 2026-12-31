@@ -66,7 +66,7 @@ function latticeLamp(w,b,m) {
     beam('arch.'+k,path(w.detail(18,10,5),t=>{const a=PI*t,h=b1+.08+.74*sin(a);return [.36*cos(a),h,z(h)+.012]}),.017)
     for (const s of signs) {
       const x=s*.13,y0=f.bell+.32,y1=f.chest-.12,d=W+.006,c=.075
-      w.skin('panel.'+k+'.'+s,'lacquer',cast,5,1,(_,v,i)=>{const p=[[-c,y0],[c,y0],[c,y1-.10],[0,y1],[-c,y1-.10],[-c,y0]][i],q=[x,(y0+y1)/2];return [mix(q[0],x+p[0],v),mix(q[1],p[1],v),d,p[0]/.28,p[1]/.28,1]},{centre:true,normal:undefined,...o})
+      w.skin('panel.'+k+'.'+s,'lacquer',cast,5,1,(_,v,i)=>{const p=[[-c,y0],[c,y0],[c,y1-.10],[0,y1],[-c,y1-.10],[-c,y0]][i],q=[x,(y0+y1)/2];return [mix(q[0],x+p[0],v),mix(q[1],p[1],v),d,p[0]/.28,p[1]/.28,1]},{centre:true,reverse:true,...o})
       beam('panel.rim.'+k+'.'+s,[[x-c,y0,d],[x+c,y0,d],[x+c,y1-.10,d],[x,y1,d],[x-c,y1-.10,d],[x-c,y0,d]],.009,{normal:Z,closed:true})
     }
   }))

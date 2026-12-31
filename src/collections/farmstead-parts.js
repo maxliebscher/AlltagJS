@@ -144,10 +144,36 @@ export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='clo
     w.sweep(id+'.stalk.'+i,name,tones[i%tones.length],[q(0,-.006),q(.55,.012+rough*.45*d(4)),q(1,rough*(d(5)-.2))],fibre?w.detail(.0014,.0021,.003):.0024,{n:3,cap:false,dirt:0,wear:0})
   }
 }
+/**
+ * computeVertexNormals splits the seams and poles a skin had welded. Vertices
+ * that share place and normal in the built shape are joined again after it.
+ */
+export function welder(geometry) {
+  const {position:p,normal:n}=geometry.attributes,first=new Map(),rows=new Map()
+  for (let i=0;i<p.count;i++) {
+    const key=[p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i)].join()
+    if (!first.has(key)) first.set(key,i)
+    else {
+      const j=first.get(key)
+      if (!rows.has(j)) rows.set(j,[j])
+      rows.get(j).push(i)
+    }
+  }
+  const groups=[...rows.values()]
+  return ()=>{
+    for (const row of groups) {
+      let x=0,y=0,z=0
+      for (const i of row) {x+=n.getX(i);y+=n.getY(i);z+=n.getZ(i)}
+      const l=Math.hypot(x,y,z)
+      if (l<1e-6) continue
+      for (const i of row) n.setXYZ(i,x/l,y/l,z/l)
+    }
+  }
+}
 /** Rewrites a rig from its full shape with map(point,t) as one control moves. */
 export function reshape(b,rig,key,map) {
   b.bindings.set(rig,mesh=>{
-    const g=mesh.geometry,p=g.attributes.position,rest=p.array.slice()
+    const g=mesh.geometry,p=g.attributes.position,rest=p.array.slice(),weld=welder(g)
     let last=null
     return ({state})=>{
       mesh.visible=state[key]>0
@@ -155,7 +181,7 @@ export function reshape(b,rig,key,map) {
       last=state[key]
       for (let i=0;i<rest.length;i+=3) p.array.set(map([rest[i],rest[i+1],rest[i+2]],last),i)
       p.needsUpdate=true
-      if (mesh.userData.slot!=='wisp') g.computeVertexNormals()
+      if (mesh.userData.slot!=='wisp') {g.computeVertexNormals();weld()}
       g.computeBoundingBox();g.computeBoundingSphere()
     }
   })

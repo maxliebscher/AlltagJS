@@ -1,4 +1,5 @@
-import {circle} from '../geometry.js'
+import {BufferGeometry,Float32BufferAttribute} from 'three'
+import {circle,paintOf} from '../geometry.js'
 import {finishes} from '../materials.js'
 import {collectionOf} from '../plan.js'
 
@@ -27,9 +28,39 @@ const arcWarp=radius=>(x,y,z)=>{
   const r=radius+z
   return [x,y,Math.sqrt(Math.max(.000001,r*r-x*x))]
 }
-const arcPlate=(b,id,slot,y,width,height,radius,depth=.008,o={})=>b.plate(id,slot,
-  roundedRect(width,height,Math.min(.02,width*.08,height*.08)),depth,
-  {...o,at:[0,y,0],warp:arcWarp(radius),bevel:0})
+// Curved sheet on a round body, cut in columns so its faces follow the curve.
+// A plain extrusion only has corners and would run as a chord inside the shell.
+function arcPlate(b,id,slot,y,width,height,radius,depth=.008,{x:shift=0,round=Math.min(.02,width*.08,height*.08),...o}={}){
+  const warp=arcWarp(radius),n=b.detail(20,12,6),m=b.detail(4,3,2),positions=[],uv=[],index=[],xs=[]
+  const corner=width/2-round
+  for(let i=0;i<=m;i++)xs.push(-width/2+round*(1-Math.cos(i/m*Math.PI/2)))
+  for(let i=1;i<n;i++)xs.push(-corner+2*corner*i/n)
+  for(let i=m;i>=0;i--)xs.push(width/2-round*(1-Math.cos(i/m*Math.PI/2)))
+  if(!round)xs.splice(0,xs.length,...Array.from({length:n+1},(_,i)=>width*(i/n-.5)))
+  const half=x=>height/2-round+Math.sqrt(Math.max(0,round*round-Math.max(0,Math.abs(x)-corner)**2))
+  const front=depth/2,back=-front
+  const quad=(a,c,d,e)=>{
+    const at=positions.length/3
+    for(const [px,py,pz] of [a,c,d,e]){positions.push(...warp(px+shift,py,pz));uv.push(px/.64,py/.64)}
+    index.push(at,at+1,at+2,at,at+2,at+3)
+  }
+  for(let i=1;i<xs.length;i++){
+    const l=xs[i-1],r=xs[i],L=half(l),R=half(r)
+    quad([l,-L,front],[r,-R,front],[r,R,front],[l,L,front])
+    quad([r,-R,back],[l,-L,back],[l,L,back],[r,R,back])
+    quad([l,L,front],[r,R,front],[r,R,back],[l,L,back])
+    quad([r,-R,front],[l,-L,front],[l,-L,back],[r,-R,back])
+  }
+  const l=xs[0],r=xs.at(-1),L=half(l),R=half(r)
+  quad([l,-L,back],[l,-L,front],[l,L,front],[l,L,back])
+  quad([r,-R,front],[r,-R,back],[r,R,back],[r,R,front])
+  const g=new BufferGeometry()
+  g.setAttribute('position',new Float32BufferAttribute(positions,3))
+  g.setAttribute('uv',new Float32BufferAttribute(uv,2))
+  g.setIndex(index)
+  g.computeVertexNormals()
+  b.add(id,slot,g,{...o,at:[0,y,0]})
+}
 
 function emitWireBin(b,plan){
   const steel='zinc',edge=.235
@@ -78,7 +109,7 @@ function emitWireBin(b,plan){
 }
 
 function emitAshBin(b,plan){
-  const paint=finishes[plan.style.finish]??darkGreen
+  const paint=paintOf(plan)
   b.box('pedestal.foot','steel',[0,.025,0],[.17,.05,.17],{radius:.018})
   cyl(b,'pedestal','steel',[0,.05,0],[0,.68,0],.038,{n:16})
   b.box('mount.bracket','steel',[0,.68,-.08],[.23,.07,.18],{radius:.014})
@@ -98,7 +129,7 @@ function emitAshBin(b,plan){
 }
 
 function emitDustbin(b,plan){
-  const enamel=finishes[plan.style.finish]??0x63736c
+  const enamel=paintOf(plan)
   const profile=[[0,.055],[.245,.055],[.263,.08],[.267,.13],[.274,.62],[.282,.69],[.286,.72],[.266,.72],[.258,.68],[.255,.15],[.235,.11],[0,.11]]
   b.lathe('can.shell','zinc',profile,{n:b.detail(60,32,14)})
   for(const [id,y,r,t] of [['bottom',.13,.266,.012],['waist',.38,.272,.009],['shoulder',.64,.276,.011],['rolled.rim',.72,.277,.012]])b.ring('bead.'+id,'steel',[0,y,0],r,t)
@@ -106,7 +137,7 @@ function emitDustbin(b,plan){
   for(const s of both){
     b.box('handle.mount','steel',[s*.267,.66,0],[.035,.07,.09],{radius:.009})
     b.tube('bail.handle','steel',[[s*.27,.66,-.075],[s*.315,.64,-.075],[s*.33,.68,-.075],[s*.33,.78,-.075],[s*.30,.80,-.075],[s*.27,.77,-.075]],.009,{steps:b.detail(30,18,8),sides:b.detail(8,6,4)})
-    b.box('foot','steel',[s*.18,.022,s*.18],[.105,.044,.105],{radius:.012})
+    for(const t of both)b.box('foot','steel',[s*.18,.022,t*.18],[.105,.044,.105],{radius:.012})
   }
   arcPlate(b,'municipal.badge','enamel',.42,.21,.12,.271,.008,{color:darkGreen})
   for(const s of both)b.ball('badge.rivet','brass',[s*.105,.42,Math.sqrt(.275*.275-.105*.105)+.003],.005,{n:8})
@@ -126,8 +157,10 @@ function emitMailbox(b,plan){
   b.lathe('crown','enamel',[[0,1.24],[.222,1.24],[.228,1.27],[.205,1.29],[.176,1.35],[.132,1.395],[.07,1.414],[0,1.414]],{n:b.detail(48,26,12),color:red})
   b.ring('crown.seam','brass',[0,1.28,0],.213,.007)
   arcPlate(b,'slot.shadow','rubber',1.045,.24,.022,.211,.004)
-  b.plate('slot.bezel','brass',roundedRect(.30,.078,.016),.008,{at:[0,1.045,0],
-    holes:[roundedRect(.252,.024,.01)],warp:arcWarp(.211),bevel:0})
+  for(const s of both){
+    arcPlate(b,'slot.bezel','brass',1.045+s*.0255,.30,.027,.211,.008)
+    arcPlate(b,'slot.bezel','brass',1.045,.024,.024,.211,.008,{x:s*.138,round:0})
+  }
   arcPlate(b,'letter.flap','enamel',1.055,.30,.065,.211,.014,{rig:'flap',color:red})
   arcPlate(b,'flap.grip','brass',1.022,.095,.014,.223,.004,{rig:'flap'})
   b.box('slot.weatherhood','enamel',[0,1.095,.224],[.32,.018,.045],
@@ -184,7 +217,7 @@ function emitBollard(b,plan){
 }
 
 function emitPosterStand(b,plan){
-  const boardColor=finishes[plan.style.finish]??0x47604d
+  const boardColor=paintOf(plan)
   panel(b,'poster.backboard','wood',[0,1.31,.164],.79,1.10,.04,{color:boardColor,radius:.012})
   for(const s of both){
     cyl(b,'frame.side','steel',[s*.405,.72,.195],[s*.405,1.91,.195],.022,{n:12})
@@ -255,7 +288,7 @@ function emitStopSign(b,plan){
 }
 
 function emitNewsBox(b,plan){
-  const paint=finishes[plan.style.finish]??postRed
+  const paint=paintOf(plan)
   b.box('base.plate','steel',[0,.025,0],[.32,.05,.27],{radius:.018})
   cyl(b,'stand','steel',[0,.05,0],[0,.26,0],.063,{n:16})
   b.box('cabinet','enamel',[0,.80,0],[.54,1.27,.42],{color:paint,radius:.045})

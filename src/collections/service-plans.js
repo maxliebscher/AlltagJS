@@ -88,7 +88,7 @@ const poses = {
     rigs.dome=hinge(X,-.75*Math.max(0,t-.35)/.65,O,[0,y+m.raise*t,-.06*t*t])
     for (const i of signs) {contact('x.'+i,[i*.155,0,0],'fixed',.02);contact('z.'+i,[0,0,i*.105],'fixed',.02)}
     for (const i of signs) anchor('handle.'+(i>0?'right':'left'),'hand',[i*.232,.030,0],'fixed',Z,Y)
-    anchor('knob','hand',[0,m.height-.012,0],'dome',Y,Z)
+    anchor('knob','hand',[0,m.height-y-.012,0],'dome',Y,Z)
     anchor('plate','cargo',[0,.030,0],'fixed',Y,Z)
     box('tray',[0,.014,0],[.50,.028,.32])
     box('dome',[0,.075,0],[.236,.15,.236],'dome')
@@ -106,7 +106,7 @@ const poses = {
   decanter(m,s,{rigs,anchor,contact,box,access}) {
     const t=s.stopper,u=Math.min(1,t/.4),v=Math.max(0,(t-.4)/.6),e=v*v*(3-2*v)
     // It comes to rest on the table on its side.
-    rigs.stopper=hinge(Z,-1.415*e,O,[.082*e,(m.neck+.075*u)*(1-e)+.0232*e+.05*Math.sin(Math.PI*e),.02*e])
+    rigs.stopper=hinge(Z,-1.357*e,O,[.082*e,(m.neck+.075*u)*(1-e)+.0172*e+.05*Math.sin(Math.PI*e),.02*e])
     ringed(contact,.044)
     anchor('neck','hand',[0,.185,0],'fixed',Y,Z)
     anchor('stopper','hand',[0,.040,0],'stopper',Y,Z)

@@ -27,12 +27,10 @@ export function pairSweep(w,z,mounted=false) {
     return p
   }
   for(const f of signs)w.skin('blade.'+z+'.'+f,'wood',c,w.detail(6,4,2),n,(u,v)=>blade(u,v,f),
-    {reverse:mounted?f<0:f>0,wear:.3})
-  if(mounted) {
-    for(const s of [0,1])w.skin('blade.edge.'+z+'.'+s,'wood',c,1,n,
-      (u,v)=>blade(s,v,2*u-1),{reverse:s===1,wear:.56})
-    w.skin('blade.tip.'+z,'wood',c,w.detail(6,4,2),1,(u,v)=>blade(u,1,2*v-1),{reverse:true,wear:.65})
-  }
+    {reverse:f<0,wear:.3})
+  for(const s of [0,1])w.skin('blade.edge.'+z+'.'+s,'wood',c,1,n,
+    (u,v)=>blade(s,v,2*u-1),{reverse:s===1,wear:.56})
+  w.skin('blade.tip.'+z,'wood',c,w.detail(6,4,2),1,(u,v)=>blade(u,1,2*v-1),{reverse:true,wear:.65})
   const cuff=[[.0275,-.11],[.031,-.10],[.031,.10],[.0275,.11]]
   if(mounted){cuff.unshift([.022,-.11]);cuff.push([.022,.11])}
   turned(w,'leather.'+z,'cloth',0x5a3a26,cuff,
