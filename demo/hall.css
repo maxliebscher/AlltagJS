@@ -34,7 +34,7 @@ html:not(.hall) #store,.hall #dock,.hall #pointer,#store [hidden]{display:none}
 #store #mute{padding:0;width:44px}
 #mute:not([aria-pressed=true]) .quiet,#mute[aria-pressed=true] .loud{display:none}
 #store .places{font-size:14px}
-#store .store-right a svg{width:16px}
+#store .store-right a svg{width:17px}
 #store[data-focus] .mast,#store[data-focus] .places{visibility:hidden}
 #store[data-focus]{background:linear-gradient(to top,#130f0a8c,transparent 18%)}
 #store[data-moving] #instruction,#store[data-moving] #touch-type{opacity:0;pointer-events:none}
@@ -113,7 +113,6 @@ html:not(.hall) #store,.hall #dock,.hall #pointer,#store [hidden]{display:none}
 }
 @media(max-width:370px){
   #matches{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #store[data-table] .store-right a{display:none}
 }
 @media(max-width:850px){
   #find span{display:none}

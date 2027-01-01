@@ -32,6 +32,23 @@ test('the orbit resists at the limit and reverses immediately',()=>{
   assert.ok(angles(rig.current)[2]>4)
 })
 
+test('a shot that follows the action keeps the look within its limits and off the walls',()=>{
+  const limits=[.25,.25,.6,1.5,.04],still={yaw:0,pitch:0,zoom:0,x:0,y:0}
+  const open=space([-8,0,-8,8,8,8],[])
+  const rig=orbit(pose([0,2,4],[0,1,0],39),limits,open,.04)
+  const plain=rig.current
+  assert.ok(rig.carry(still).eye.distanceTo(plain.eye)<1e-9)
+  rig.carry({...still,yaw:.1})
+  assert.ok(Math.abs(rig.offset.yaw-.1)<1e-9)
+  rig.carry({...still,yaw:9})
+  assert.equal(rig.offset.yaw,.25)
+  const tight=space([-8,0,-8,.4,8,8],[])
+  const near=orbit(pose([0,2,4],[0,1,0],39),limits,tight,.04)
+  near.carry({...still,yaw:.25})
+  assert.ok(near.offset.yaw>.05&&near.offset.yaw<.25)
+  assert.ok(near.current.eye.x<.4)
+})
+
 test('the starting camera matches the final trailer frame, with continuous rides to the workpieces',()=>{
   const room=hallRoom(),home=hallView('hall',16/9,room),film=shot('film',899/30).camera
   assert.ok(home.base.eye.distanceTo(film.position)<1e-8)

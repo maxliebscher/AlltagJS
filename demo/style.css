@@ -59,6 +59,9 @@ input[type=range]{appearance:none;display:block;width:100%;margin:0;touch-action
 #rail .page{min-height:var(--rail);gap:clamp(14px,1.9vw,34px)}
 .brand{font:600 25px/1 Georgia,serif;letter-spacing:-1.35px;gap:0;color:#fffaea}
 .brand em{font-weight:400;color:#f4a16d}
+.brand svg{width:15px;height:15px;margin-left:8px;color:#b9c6bb}
+.brand:hover svg{color:#ffa36a}
+#home{width:30px;justify-content:center}
 nav{gap:clamp(11px,1.62vw,27px);align-self:stretch}
 nav button{position:relative;gap:6px;font-weight:600;font-size:14px;align-self:stretch}
 nav button span{font-size:10px;opacity:.72;font-weight:500;letter-spacing:.2px}
@@ -81,7 +84,7 @@ nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:0;left:0
 #still~#dock #play{pointer-events:none;opacity:.64}
 noscript{position:relative;color:white;background:var(--ink);padding:16px}
 body.quiet #dock{inset:auto 13px 13px auto;border-radius:50%;overflow:hidden}
-body.quiet :is(#desk,.brand,#sites,.spacer,#weather,#view,#seeds,#tools>*:not(#toggle),#tools:before,#adjust){display:none!important}
+body.quiet :is(#desk,.brand,#home,#sites,.spacer,#weather,#view,#seeds,#tools>*:not(#toggle),#tools:before,#adjust){display:none!important}
 body.quiet #rail .page{min-height:40px;padding:0 3px}
 @media(min-width:1500px){:root{--desk:133px;--rail:60px}}
 @media(max-width:1140px){
@@ -98,7 +101,7 @@ body.quiet #rail .page{min-height:40px;padding:0 3px}
  :root{--inset:15px;--desk:98px}
  .folio{width:144px}#story{gap:12px}
  #copy{min-width:178px}#subject{font-size:10px;letter-spacing:1.1px}#headline{font-size:22px;min-height:32px}
- #weather-text,#tools a{display:none}#weather{min-width:27px}
+ #weather-text{display:none}#weather{min-width:27px}
  #options{min-width:187px;padding-left:16px}#stage{gap:10px}#stage button{font-size:13px}
  #deck{gap:10px;min-width:119px}#play{width:41px;height:41px}
  #rail .page{gap:10px}.strip:before{display:none}
@@ -111,17 +114,21 @@ body.quiet #rail .page{min-height:40px;padding:0 3px}
  body.adjust #story{display:none}
  body.adjust #options{display:grid;grid-template-columns:1fr 1fr;gap:28px;border:0;padding:0;width:100%}
  body.adjust :is(#view,#seeds,#tools #share){display:flex}
- body.adjust .brand,body.adjust #sites{display:none}
+ body.adjust #home,body.adjust #sites{display:none}
+ body.adjust #rail .page{gap:7px}
  #story{gap:20px}#deck{max-width:290px;margin-left:auto}
  .folio{width:166px}
  #rail .page{gap:12px}#weather-text{display:inline}
 }
 @media(max-width:600px){
- :root{--inset:14px;--desk:148px}
- #rail .page{gap:6px}
- .brand,#weather-text,#tools #toggle{display:none}
+ :root{--inset:14px;--desk:148px;--rail:76px}
+ #rail .page{flex-wrap:wrap;gap:0 6px;padding-block:3px}
+ #home,#weather-text,#tools #toggle{display:none}
+ .brand{margin-right:auto;min-height:34px;font-size:19px;letter-spacing:-.8px}
+ nav,body.adjust #view{order:1}
+ body.adjust :is(#seeds,#tools){order:2}
  body.adjust #tools #toggle,body.quiet #tools #toggle{display:inline-flex}
- nav{flex:1;justify-content:space-between;gap:4px}
+ nav{flex:1 0 100%;height:36px;justify-content:space-between;gap:4px}
  nav button{font-weight:600;padding:0 3px}
  .spacer{display:none}
  #weather{margin-left:4px}
@@ -129,7 +136,7 @@ body.quiet #rail .page{min-height:40px;padding:0 3px}
  .folio{grid-column:1;grid-row:1;width:100%;height:78px}
  .folio>button:not(#portrait){min-width:20px}
  .folio svg{width:16px}
- #print{bottom:15%;width:116%}
+ #print{bottom:15%;left:8px;width:104%}
  #copy{grid-column:2;grid-row:1;min-width:0;gap:1px}
  #subject{font-size:10px;letter-spacing:.68px;gap:5px}
  #subject svg{display:none}
@@ -144,7 +151,6 @@ body.quiet #rail .page{min-height:40px;padding:0 3px}
  body.adjust #rail .page{justify-content:space-between}
  body.adjust #weather{display:none}
  #stage button,#grade label{font-size:15px}
- body.adjust #tools a{display:none}
  .strip button,.strip a,#adjust{width:30px}
  #seeds{gap:0}
 }
@@ -152,7 +158,6 @@ body.quiet #rail .page{min-height:40px;padding:0 3px}
  :root{--inset:9px}
  #story{grid-template-columns:96px minmax(0,1fr) 39px;column-gap:8px}
  #play{width:39px;height:39px}
- #tools:empty,#tools a{display:none}
  #adjust{width:28px}.strip button{width:27px}
  #rail .page{gap:3px}
  body.adjust #view button[data-view=detail]{display:none}

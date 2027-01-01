@@ -58,11 +58,13 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 renderer.toneMappingExposure=1.09
 const scene=new T.Scene()
 const camera=new T.PerspectiveCamera(39,1,.012,110)
-let rig,room
+let rig,room,held=null
 const controls=navigation(canvas,delta=>{
   if (loading||!rig||transition) return
-  if (playing) play(false)
+  const before=rig.offset
   present(rig.move(delta))
+  held??={yaw:0,pitch:0,zoom:0,x:0,y:0}
+  for (const k in held) held[k]+=rig.offset[k]-before[k]
   request()
 })
 controls.target=new T.Vector3()
@@ -333,8 +335,10 @@ function itemShot(turn=0) {
   const eye=new T.Vector3(...s.eye).sub(center).applyAxisAngle(UP,turn).add(center)
   return [eye.toArray(),s.target,lens(rec.bounds,rec.root.matrix,s,turn,options)]
 }
-function focus(moment=time) {
+function focus(moment) {
   if (loading) return
+  // Only a shot that follows the action keeps the visitor's own look.
+  if (moment===undefined) {moment=time;held=null}
   const detail=!views.includes(state.view)
   gap={top:1,bottom:-1}
   if (!clean&&!document.body.classList.contains('quiet')) {
@@ -368,7 +372,13 @@ function fly(from) {
   transition(start)
 }
 const snapshot=()=>({eye:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,radius:radius(camera)})
+// Looking around never stops the action: each renewed shot keeps the look.
 function animate(t) {
+  const before=rig
+  enact(t)
+  if (held&&rig!==before) present(rig.carry(held))
+}
+function enact(t) {
   if (state.item) {
     // A moving item works its controls on the ruler; a static one turns the view.
     const rec=rows.get(ITEM)
