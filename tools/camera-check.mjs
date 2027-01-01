@@ -20,11 +20,11 @@ function scene(site,variant) {
   return scenes.get(key)
 }
 
-// The original studio's unmodified OrbitControls configuration. Two level
+// Reference OrbitControls configuration for the studio. Two level
 // drags of 137 CSS pixels on a 720 px high viewport. No DOM or GL context.
 export function replayOld(site) {
   const {room}=scene(site,0)
-  // Freeze the walk cameras from 8839d75, independent of later reframing.
+  // Keep the reference poses fixed when the walk cameras change.
   const base=pose(...{
     yard:[[.52,1.54,4.18],[.045,.395,-.328],39],
     gate:[[.996,1.55,4.557],[-.376,.688,-.294],47],

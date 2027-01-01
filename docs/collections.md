@@ -13,7 +13,7 @@ Sizes are nominal rest envelopes X × Y × Z in metres with local +Y up, rounded
 
 ## Demo links
 
-Each model name opens its item at the market gate with seed 1993. Hand tools rest on the table and bulky loads stand on the paving. Use the arrows beside the portrait to move between models. For a local preview, start `npm run dev` and open the same query on the local server, for example [`http://127.0.0.1:4892/?site=gate&view=table&item=washLine&seed=1993`](http://127.0.0.1:4892/?site=gate&view=table&item=washLine&seed=1993).
+Each model name opens its item at the market gate with seed 1993. Hand tools rest on the table and bulky loads stand on the paving. Use the arrows beside the portrait to move between models. For a local preview, run `npm run dev` and open `/?site=gate&view=table&item=washLine&seed=1993` on the local server.
 
 ## Contents
 

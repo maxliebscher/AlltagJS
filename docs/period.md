@@ -10,7 +10,7 @@ The five contact sheets show 39 kinds with seed 1993 at near detail. Each row gi
 | Fortress yard | [Yard equipment](media/period/fortress.jpg) | Nine planks in the wheelbarrow |
 | Roman bath | [Bathing equipment](media/period/baths.jpg) | Four folded towels |
 
-The 15 new kinds belong to the market family. Existing kinds retain their own families. Set counts and construction choices in `measures` when planning. Use `state` for motion on an existing model.
+The contact sheets mix families. For example, `picnicBasket` and `foldedNewspaper` belong to `market`, and `suitcase` belongs to `street`. Set counts and construction choices in `measures` when planning. Use `state` for motion on an existing model.
 
 ```js
 import { planObject, buildObject } from 'alltagjs'
