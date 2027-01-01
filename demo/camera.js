@@ -157,7 +157,27 @@ export function orbit(base,limits,room,r,blocked=()=>false) {
     if (result) {current=result.next;offset=result.u}
     return current
   }
-  return {base,limits,ranges,room,r,blocked,move,get current(){return current},get offset(){return offset}}
+  // Carry the visitor's own look over to a shot that moves with the action.
+  function carry(look) {
+    const candidate=t=>{
+      const u={}
+      for (const k in ranges) u[k]=Math.max(-ranges[k][0],Math.min(ranges[k][1],offset[k]+look[k]*t))
+      const next=at(u)
+      return room.sweep(current.eye,next.eye,r)||blocked(next) ? null : {u,next}
+    }
+    let result=candidate(1)
+    if (!result) {
+      let lo=0,hi=1
+      for (let i=0;i<10;i++) {
+        const mid=(lo+hi)*.5,found=candidate(mid)
+        if (found) {lo=mid;result=found}
+        else hi=mid
+      }
+    }
+    if (result) {current=result.next;offset=result.u}
+    return current
+  }
+  return {base,limits,ranges,room,r,blocked,move,carry,get current(){return current},get offset(){return offset}}
 }
 
 // Pointer and wheel inputs share this exact path with the CPU stress test.
