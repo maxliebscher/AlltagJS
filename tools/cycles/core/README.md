@@ -44,7 +44,7 @@ blender -b --factory-startup --python-exit-code 1 -P output/cycles/front/cycles_
 
 Opt in on a single view with `sunlight(direction, {skyHaze:true})`. Set `grade.haze` in inverse metres and `grade.hazeStart` in metres. The optional `grade.hazeEnd` forces complete extinction before a finite terrain edge. Use a distance greater than `hazeStart`. The usual exponential transmission applies without this option. With zero haze the surface stays clear.
 
-The world and the camera-ray extinction shader evaluate one shared sky group at the same direction. Near the tangent plane the group keeps the azimuth and continues a low sky sample below the horizon. Cloud opacity fades and low clouds cannot shade the clear sky brown. The new path includes sky strength once, in linear radiance. It replaces the flat compositor colour on opted-in views.
+The world and the camera-ray extinction shader evaluate one shared sky group at the same direction. Near the tangent plane the group keeps the azimuth and continues a low sky sample below the horizon. Cloud opacity fades and low clouds cannot shade the clear sky brown. With `skyHaze` enabled, the shader applies sky strength once in linear radiance and replaces the flat compositor colour.
 
 In custom loaders call `daylight` before `geometry`. Rebuild the scene on changes of atmosphere or light settings, especially when batching opted-in and legacy views. Skip any local fog or compositor tint in this mode. If building materials outside `geometry`, call `sky_haze(scene, material, grade)` once per completed surface. Leave real lamps separate from these non-sampled surfaces.
 

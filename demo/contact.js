@@ -12,7 +12,7 @@ export function grounded(contacts) {
 // Use the measured pose. A tool lying flat can also stand upright.
 export function lowProfile({width,depth,height}) {
   const span=Math.max(width,depth)
-  // Even the smallest old support stamp was 90 mm across.
+  // The smallest reference support stamp spans 90 mm.
   return span<=.09||height<=.10||height<=.20&&(span<=.20||height<=.30*span)
 }
 

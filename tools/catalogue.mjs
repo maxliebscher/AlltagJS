@@ -26,7 +26,7 @@ const fields=['name','use','view']
 // Demo links. The hosted query only resolves once the published demo carries the kind.
 // Kind names are plain identifiers, so they need no URL encoding.
 export const hosted='https://maxliebscher.github.io/AlltagJS/'
-export const local='http://127.0.0.1:4892/'
+export const local='/'
 export const seed=1993
 export const query=kind=>'?site=gate&view=table&item='+kind+'&seed='+seed
 
@@ -119,9 +119,7 @@ export function render({total,core,groups}) {
     '## Demo links','',
     'Each model name opens its item at the market gate with seed '+seed+'. Hand tools rest on the table and bulky loads stand on the paving. '+
       'Use the arrows beside the portrait to move between models. '+
-      'For a local preview, start `npm run dev` and open the same query on the local server'+
-      (first?', for example [`'+local+query(first)+'`]('+local+query(first)+').':
-        ' at `'+local+query('<kind>')+'`.')
+      'For a local preview, run `npm run dev` and open `'+local+query(first??'<kind>')+'` on the local server.'
   ]
   if (!groups.length) {
     out.push('','No supplemental collections are registered in this build.')

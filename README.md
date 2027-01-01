@@ -217,7 +217,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local prop hall](http://127.0.0.1:4892/). Choose **Find an object** to search by name or group. Drag a model to turn it on the workbench. **Copy code** gives the full-size object with the same options and seed.
+Open the address printed by the server to enter the prop hall. Choose **Find an object** to search by name or group. Drag a model to turn it on the workbench. **Copy code** gives the full-size object with the same options and seed.
 
 Run checks in another terminal.
 
@@ -242,7 +242,7 @@ node tools/catalogue.mjs
 node tools/hall-portraits.mjs
 ```
 
-The first three commands update the registries in `src/generated`, then `demo/items.js` and the [collection index](docs/collections.md). Each accepts `--check` to report stale output without writing. The last command draws the collection portraits from the models and writes the demo's PNG sheet. A collection kind opens locally at `http://127.0.0.1:4892/?site=gate&view=table&item=<kind>&seed=1993`.
+The first three commands update the registries in `src/generated`, then `demo/items.js` and the [collection index](docs/collections.md). Each accepts `--check` to report stale output without writing. The last command draws the collection portraits from the models and writes the demo's PNG sheet. With `npm run dev` running, open `/?site=gate&view=table&item=<kind>&seed=1993` on the local server.
 
 ## License
 

@@ -80,7 +80,7 @@ export async function compare(path,entry,materials) {
   } else if (path==='hall') {
     base=row[2]
     const old=[ellipse(row)],next=propMark(row,model)
-    // The old hall also placed a second circle under the watch case.
+    // The hall reference includes a second circle under the watch case.
     if (kind==='pocketWatch') old.push({x:-.6588,y:1.0183,z:1.3327,w:.081,d:.081,yaw:0})
     owned.push(overlay(before,old),overlay(after,next?[next]:[]))
     if (!next) mode='none'
