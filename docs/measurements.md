@@ -50,6 +50,23 @@ The studio uses one quad per corrected shadow. The turntable uses its existing s
 The hall uses one draw and at most 216 triangles, up from 204, including seven floor outlines.
 The old extra circle under the watch is gone.
 
+Studio marks sit 0.01 mm above the surface with no slope bias. Three.js can reuse the same
+WebGPU pipeline for both marks. With a negative slope bias the shadow showed through the
+flat middle of the 0.16 mm letter at an oblique angle.
+
+A native WebGPU render on an RTX 3080 Laptop GPU with D3D12 reproduced the band in
+`letterSet` (studio, seed 173309068, near, oblique, 799 × 380 pixels per view).
+In the right column, the median green value across pixels 265–363 on row 161 was 171/255.
+Removing the underside left it at 171. Removing the shadow raised it to 214.
+With the fix, all four views measured 214 with both paper surfaces and the shadow present.
+
+The catalogue test scans the drawn triangles of every kind at near, mid and far detail.
+It checks each corner normal against the winding and intersects opposite faces less than
+0.05 mm apart. The signed distance can vary by up to 0.001 mm across the six vertices to
+allow for rounding. A shared edge has no area. The test keeps buried joints and touching solids
+such as stacked cards. It rejects exposed duplicate layers and repeated opposite triangles
+within one part.
+
 `npm test` checks the masks, draw budgets and renderer material paths without a GPU.
 `node tools/contact-mutations.mjs` runs each fault separately in memory on Node 24.
 The comparison page is for the final hardware check.

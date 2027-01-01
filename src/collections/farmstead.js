@@ -1,6 +1,6 @@
 import { signs } from '../geometry.js'
 import { add, sub, mul, cross, unit, point, X, Y } from '../math.js'
-import { TAU, mix, rnd, noise, path, curve, limit } from '../skin.js'
+import { TAU, mix, rnd, noise, path, curve, limit, aboveFloor, softClamp } from '../skin.js'
 import { outdoor, crafted, beam, pole, cord, sheet, block, stone, log, turned, wheel, tone, wobble, pine, iron, wisp } from '../craft.js'
 import { plank, shell, nails, shingles, chain, links, heap, reshape, weathered, oak, ash, elm, straw } from './farmstead-parts.js'
 import { harrowFrame } from './farmstead-plans.js'
@@ -226,7 +226,7 @@ const emitters={
     const seat=E(Z)[1]-.0425
     rail(w,'bolster',[-.165,seat-.026,Z],[.165,seat-.026,Z],[.055,.050],40,oak)
     bar(w,'bolster.pin',[[-.165,seat-.056,Z],[.165,seat-.056,Z]],.006)
-    bar(w,'keeper',[[-.150,.70,Z],[-.158,.70,Z],[.150,.70,Z],[.158,.70,Z]],.007)
+    bar(w,'keeper',[[-.158,.70,Z],[-.150,.70,Z],[.150,.70,Z],[.158,.70,Z]],.007)
     rail(w,'block',[0,m.radius+.03,Z],[0,seat-.05,Z],[.10,.05],41,oak,side)
     rail(w,'pole',[0,m.radius+.002,Z-.10],[0,m.hitch[1],m.hitch[2]-.02],[.055,.050],42,oak,{...side,taper:.8})
     for (const s of signs) bar(w,'pole.stay.'+s,[[s*.17,m.radius+.03,Z+.034],[s*.09,m.radius+.03,Z+.20],[s*.026,.294,Z+.36]],[.010,.004],{normal:Y})
@@ -402,14 +402,21 @@ const emitters={
     stave(w,'spreader',[-.35,.44,0],[.35,.44,0],.018,15,weathered)
     log(w,'log',[-h,cy,0],[c-.0022,cy,0],r,{key:17,n:w.detail(26,16,10),rings:w.detail(10,4,2)})
     log(w,'log.off',[c+.0022,cy,0],[h,cy,0],r,{key:17,n:w.detail(26,16,10),rings:w.detail(10,4,2)})
-    // Uncut wood below the blade: a disc trimmed at the kerf floor.
-    const rim=(state,u,v)=>{const a=u*TAU,q=r*.93,f=cy+r-state.cut*(2*r-.022);return [c+(v-.5)*.0046,Math.min(f,cy+q*cos(a)),q*sin(a)]},nu=w.detail(40,26,14)
+    // Space the cut arc along its chord. Clamping only the height folds
+    // the rim back over itself once the cut passes the centre.
+    const nu=w.detail(40,26,14),q=r*.93
+    const rim=(cut,u,v)=>{
+      const a=u*TAU,t=a>PI?a-TAU:a,level=r-cut*(2*r-.022)
+      const angle=Math.acos(Math.max(-1,Math.min(1,level/q)))
+      const z=abs(t)<angle?sin(angle)*t/angle:sin(t)
+      return [c+(v-.5)*.0046,cy+Math.min(level,q*cos(t)),q*z]
+    }
     w.rig='kerf'
-    w.skin('kerf','wood',0xc49c66,nu,1,(u,v)=>[...rim(w.plan.state,u,v),v*.02,u*2,.8])
+    w.skin('kerf','wood',0xc49c66,nu,1,(u,v)=>[...rim(0,u,v),v*.02,u*2,.8])
     b.bindings.set('kerf',mesh=>{
       const g=mesh.geometry,p=g.attributes.position
       return ({state})=>{
-        for (let j=0,k=0;j<2;j++) for (let i=0;i<=nu;i++) p.setXYZ(k++,...rim(state,i/nu,j))
+        for (let j=0,k=0;j<2;j++) for (let i=0;i<=nu;i++) p.setXYZ(k++,...rim(state.cut,i/nu,j))
         p.needsUpdate=true
         g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
       }
@@ -594,7 +601,14 @@ const emitters={
       return [x,c+(y-c)*e,s*z*e]
     },[w.detail(48,28,16),w.detail(60,30,14)],w.detail(700,240,0),{name:'hay',fibre:[10,2],color:meadow,tones:grass,rough:.055,wisps:w.detail(1500,700,230),wisp:w.lod==='far'?[.3,.48]:[.18,.36],length:[.07,.24],calm:(u,v)=>limit((.5-abs(u%1-.5))*14)*limit(end(v)[1]*2-.8),
       bound:([x,y,z])=>[Math.max(-F-.05,Math.min(F+.05,x)),y,z]})
-    reshape(b,'hay','fill',([x,y,z],t)=>{const q=y0+(Math.min(y,yt)-y0)*t;return [x,q,z*Math.max(.3,W(Math.max(y0,q))/W(Math.max(y0,y)))]})
+    // Compress the top of the load smoothly. A hard cut flattens both
+    // sides of the stalks into the same plane.
+    const cap=m.heap*.1
+    reshape(b,'hay','fill',([x,y,z],t)=>{
+      const top=yt-aboveFloor(yt-y,0,cap)
+      const q=y0+(top-y0)*t
+      return [x,q,z*Math.max(.3,W(Math.max(y0,q))/W(Math.max(y0,y)))]
+    })
     w.rig='fixed'
   },
   chickenCoop(w,b,m) {
@@ -723,10 +737,11 @@ const emitters={
         [x-.03,y(x)-H*.49,-.014]],t=>[.012+.022*t,.003],{normal:X,n:w.detail(8,6,4)})
       w.sweep('tie.'+i,'cloth',color,path(w.detail(12,8,5),t=>[x,y(x)+.009*cos(t*TAU),.016+.009*sin(t*TAU)]),
         [.017,.006],{normal:X,closed:true,n:w.detail(8,6,4)})
-      for (const reverse of [false,true]) sheet(w,'rag.'+i+(reverse?'.back':''),color,w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
+      // Cloth is double sided. One sheet stays visible even at a tight fold.
+      sheet(w,'rag.'+i,color,w.detail(6,4,2),w.detail(8,5,3),(u,v)=>{
         const q=(u-.5)*W*(.21+.85*Math.sqrt(v)),z=.016+.02*v*sin(u*5+i)+.03*v*(e(5)-.5)
-        return [x+q*cos(turn)+.065*v*v*sin(i+1),y(x)+.004-H*v*(1+.16*wobble(w.seed,i*7,u,2)*v+.085*v**5*sin(u*17+i)),z+.6*q*sin(turn)+(reverse?-.0008:.0008)]
-      },{size:[W,H],reverse:!reverse,light:(u,v)=>.82+.14*sin(9*u+i)+.17*v})
+        return [x+q*cos(turn)+.065*v*v*sin(i+1),y(x)+.004-H*v*(1+.16*wobble(w.seed,i*7,u,2)*v+.085*v**5*sin(u*17+i)),z+.6*q*sin(turn)]
+      },{size:[W,H],reverse:true,light:(u,v)=>.82+.14*sin(9*u+i)+.17*v})
     }
   },
   sheafStook(w,b,m) {
@@ -770,7 +785,13 @@ const emitters={
       for (let j=0,n=w.detail(230,115,34);j<n;j++) {
         const q=k=>rnd(w.seed,41000+i*4000+j*6+k),head=j%5>1,u=j*2.39996,t=head?mix(.47,.94,q(0)):mix(.04,.37,q(0)),l=mix(.34,.58,q(1))*w.detail(1,1,1.2),out=add(mul(s,cos(u)),[0,sin(u),0])
         wisp(w,id+'.wisp.'+j,at(u,t),out,{along:head?d:mul(d,-1),color:gold[(i+j)%4],length:l,width:l*mix(.20,.32,q(2)),angle:(q(3)-.5)*.16,lift:.010+.022*q(4),root:.012,shade:mix(.84,1.14,q(5)),key:j,sag:.03,
-          bound:([x,h,z])=>[Math.max(-.80,Math.min(.80,x)),Math.max(0,Math.min(.562,h)),Math.max(-.330,Math.min(.330,z))]})
+          bound:([x,h,z])=>{
+            // A corner clips a whole strip to a line. Keep that line
+            // collapsed and round only the approach to a single plane.
+            const edges=(abs(x)>=.80)+(h<=0||h>=.562)+(abs(z)>=.330)
+            const limit=edges>1?0:.04*l
+            return [softClamp(x,-.80,.80,limit),softClamp(h,0,.562,limit),softClamp(z,-.330,.330,limit)]
+          }})
       }
       // Tied with a twisted rope of the same straw, its ends tucked under.
       cord(w,id+'.band',path(w.detail(30,18,10),t=>at(t*TAU,.42+.006*sin(t*TAU),1.05)),.013,{color:0xa8894a,closed:true,n:w.detail(7,5,3)})

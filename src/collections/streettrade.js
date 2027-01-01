@@ -1,6 +1,6 @@
 import { Matrix4 } from 'three'
 import { signs } from '../geometry.js'
-import { TAU, mix, rnd, path, noise } from '../skin.js'
+import { TAU, mix, rnd, path, noise, softClamp } from '../skin.js'
 import { quads } from '../still.js'
 import { crafted, outdoor, beam, block, pole, cord, wisp, turned, wheel, sheet, tone, oak, pine, iron, linen, wobble } from '../craft.js'
 import { cansOf } from './streettrade-plans.js'
@@ -71,7 +71,15 @@ const emitters={
       turned(w,'pole.shoe','steel',iron,[[.0345,-.20],[.0385,-.20],[.0385,-.03],[.030,0],[0,.004]],{at:[0,Y(m.bar)-.001,m.bar-.004],axis:'z',n:w.detail(16,10,7),wear:.5})
       link('pole.ring',[0,Y(m.bar-.08)-.012,m.bar-.08],.050,[0,0,1])
       w.sweep('pole.hook','steel',iron,[[0,.030,-.17],[0,.062,-.150],[0,.074,-.115],[0,.060,-.085]].map(([x,y,z])=>[x,Y(m.bar)+y,m.bar+z]),.008,{n:w.detail(7,5,3)})
-      if (w.lod!=='far') for (const s of signs) for (let i=0;i<7;i++) {const o=.052+.003*i,q=Y(m.bar-.08)-.050-i*.043;w.sweep('breast.chain.'+s+'.'+i,'steel',iron,path(w.detail(10,6,5),t=>{const a=t*TAU,c=.013*cos(a);return [s*o+(i%2?c:0),q+.027*sin(a),m.bar-.08+(i%2?0:c)]}),.0042,{closed:true,n:w.detail(5,3,3)})}
+      if (w.lod!=='far') for (const s of signs) for (let i=0;i<7;i++) {
+        const o=.052+.003*i,q=Y(m.bar-.08)-.050-i*.043
+        const link=path(w.detail(10,6,5),t=>{
+          const a=t*TAU,c=.013*cos(a)
+          return [s*o+(i%2?c:0),q+.027*sin(a),m.bar-.08+(i%2?0:c)]
+        })
+        w.sweep('breast.chain.'+s+'.'+i,'steel',iron,link,.0042,
+          {closed:true,n:w.detail(5,3,3),normal:i%2?[0,0,1]:[1,0,0]})
+      }
     }
     // Floor boards on two sills.
     w.rig='fixed'
@@ -104,7 +112,10 @@ const emitters={
       const d=k=>rnd(w.seed,61000+i*7+k),x=1.9*(((i*.6180340+.04*d(0))%1)-.5),z=1.92*((i+d(1))/n-.5),e=.03,p=face(x,z),a=face(x+e,z),q=face(x,z+e),A=a.map((v,k)=>v-p[k]),B=q.map((v,k)=>v-p[k])
       const N=[B[1]*A[2]-B[2]*A[1],B[2]*A[0]-B[0]*A[2],B[0]*A[1]-B[1]*A[0]],L=Math.hypot(...N)||1,l=mix(.2,.42,d(2))*w.detail(1,1,1.4)
       wisp(w,'wisp.'+i,p,N.map(v=>v/L),{color:tones[i%5],length:l,width:l*mix(.34,.56,d(3)),angle:(d(4)-.5)*2,lift:.03+.05*d(5),root:.04,shade:mix(.8,1.14,d(5)),key:i,
-        bound:v=>{const y=Math.max(F+.004,v[1]),m=mix(.50,.86,Math.min(1,(y-F)/.75));return [Math.max(-m,Math.min(m,v[0])),y,Math.max(-bl/2-.03,Math.min(bl/2+.03,v[2]))]}})
+        bound:([x,h,z])=>{
+          const y=Math.max(F+.004,h),m=mix(.50,.86,Math.min(1,(y-F)/.75)),end=bl/2+.03
+          return [softClamp(x,-m,m,y===F+.004||abs(z)>=end?0:.04*l),y,Math.max(-end,Math.min(end,z))]
+        }})
     }
     w.rig='fixed'
     b.bindings.set('load',mesh=>{

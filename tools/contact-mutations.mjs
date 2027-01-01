@@ -17,6 +17,9 @@ const changes=[
   ['tall','contact.js','return span<=.09','return true||span<=.09','tall objects keep'],
   ['draws','surfaces.js','parent.add(plane)','parent.add(plane,plane.clone())','one studio draw'],
   ['triangles','surfaces.js','new T.PlaneGeometry(1,1)','new T.PlaneGeometry(1,1,2,1)','one studio draw'],
+  ['depth','surfaces.js','opacity:a,depthWrite:false','opacity:a,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1','studio stamps and outlines'],
+  ['lift','surfaces.js','liftOffSurface=.00001','liftOffSurface=.001','studio stamps and outlines'],
+  ['thickness','../src/skin.js','sheetThickness=.00016','sheetThickness=.00004','studio stamps and outlines'],
   ['hall','hall/marks.js','scene.add(mesh)','scene.add(mesh,mesh.clone())','packed hall marks']
 ]
 

@@ -22,7 +22,7 @@
     const legacy=selected!=='hall'&&['site','view','item','weather','stage','slope','seed','time','lod','debug','clean'].some(k=>query.has(k))
     document.documentElement.classList.toggle('hall',!legacy)
     const poster=Object.hasOwn(posters,selected)?posters[selected]:query.has('item')?'market':'hanghof'
-    const plate='./docs/media/'+(legacy?poster+'.jpg':'overview.webp')
+    const plate='./docs/media/'+(legacy?poster+'.jpg':'loading.webp')
     function preload(href,as) {
       const link=document.createElement('link')
       link.rel=as==='script'?'modulepreload':'preload'

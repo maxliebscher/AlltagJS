@@ -1,5 +1,5 @@
 import { signs } from '../geometry.js'
-import { TAU, mix, rnd, noise, path, limit } from '../skin.js'
+import { TAU, mix, rnd, noise, path, limit, sheetThickness, aboveFloor, softClamp } from '../skin.js'
 import { outdoor, beam, pole, cord, stone, wisp, tone, oak, bark } from '../craft.js'
 
 const {sin,cos,abs,PI}=Math
@@ -43,7 +43,7 @@ const emitters={
     }
     for (let i=0,n=w.detail(2200,1100,300);i<n;i++) {
       const d=k=>rnd(w.seed,33000+i*6+k),t=.06+.90*(i+d(0))/n,a=i*2.39996+.2*d(1),q=R(t)-.02,l=mix(.26,.5,d(2))*w.detail(1,1,1.4)
-      wisp(w,'hay.'+i,[q*cos(a),.05+t*(m.eaveY-.05),q*sin(a)],[cos(a),0,sin(a)],{color:hay[i%4],length:l,width:l*mix(.34,.56,d(3)),angle:(d(4)+d(2)-1)*1.1,lift:.03+.05*d(5),root:.04,shade:mix(.88,1.12,d(5)),key:i,bound:p=>[p[0],Math.max(.01,p[1]),p[2]]})
+      wisp(w,'hay.'+i,[q*cos(a),.05+t*(m.eaveY-.05),q*sin(a)],[cos(a),0,sin(a)],{color:hay[i%4],length:l,width:l*mix(.34,.56,d(3)),angle:(d(4)+d(2)-1)*1.1,lift:.03+.05*d(5),root:.04,shade:mix(.88,1.12,d(5)),key:i,bound:p=>[p[0],aboveFloor(p[1],.01,.04*l),p[2]]})
     }
     const eave=path(w.detail(64,32,16),t=>[(m.eave-.05)*cos(t*TAU),m.eaveY-.12,(m.eave-.05)*sin(t*TAU)])
     w.sweep('eave','paper',thatch[1],eave,.05,{closed:true,n:w.detail(8,8,4),wear:0,dirt:0,light:.8})
@@ -137,9 +137,9 @@ const emitters={
     w.skin('thatch','hay',thatch[1],U,V,(u,v)=>{const q=rnd(w.seed,Math.round(u*U)*31+Math.round(v*V)*7),e=Math.min(u,1-u,v,1-v)*9,x=mix(X1,-X1,u),z=mix(z0,z1,v);return [x,roof(z)+.05+th*limit(e)**.5*(1-.10*q*limit(e)),z,u*5,v*4,.74+.42*q]},{wear:0,dirt:0})
     for (let i=0,n=w.detail(1200,640,180);i<n;i++) {
       const d=k=>rnd(w.seed,21000+i*6+k),x=mix(-X1+.05,X1-.05,(i*.6180340+.03*d(0))%1),z=mix(z0+.07,z1-.07,(i+d(1))/n),g=(ef-eb)/(m.front-m.back),q=Math.hypot(1,g),l=mix(.24,.46,d(2))*w.detail(1,1,1.3),e=Math.min(X1-abs(x),z-z0,z1-z)
-      wisp(w,'straw.'+i,[x,roof(z)+.05+th*limit(e*4)**.5*.93,z],[0,1/q,-g/q],{color:thatch[i%5],length:l,width:l*mix(.34,.52,d(3)),angle:(d(4)-.5)*.5,lift:.012+.018*d(5),root:.02,shade:mix(.90,1.12,d(5)),key:i,sag:.05,bound:p=>[Math.max(-X1,Math.min(X1,p[0])),Math.min(1.62,p[1]),Math.max(z0,Math.min(z1,p[2]))]})
+      wisp(w,'straw.'+i,[x,roof(z)+.05+th*limit(e*4)**.5*.93,z],[0,1/q,-g/q],{color:thatch[i%5],length:l,width:l*mix(.34,.52,d(3)),angle:(d(4)-.5)*.5,lift:.012+.018*d(5),root:.02,shade:mix(.90,1.12,d(5)),key:i,sag:.05,bound:p=>[softClamp(p[0],-X1,X1,.04*l),Math.min(1.62,p[1]),softClamp(p[2],z0,z1,.04*l)]})
     }
-    w.skin('thatch.under','paper',0x5f4e2c,4,4,(u,v)=>{const x=mix(-X1,X1,u),z=mix(z0,z1,v);return [x,roof(z)+.05,z,u*5,v*4,.6]},{wear:0,dirt:0})
+    w.skin('thatch.under','paper',0x5f4e2c,4,4,(u,v)=>{const x=mix(-X1,X1,u),z=mix(z0,z1,v);return [x,roof(z)+.05,z,u*5,v*4,.6]},{normalOffset:sheetThickness,wear:0,dirt:0})
     // Trodden litter and a hollowed trough.
     w.skin('litter','earth',dung[1],w.detail(20,12,6),w.detail(24,14,6),(u,v)=>{const n=noise(u,v,18,20,9);return [mix(H-.05,-H+.05,u),.004+.045*n*limit(Math.min(u,1-u,v,1-v)*8),mix(m.back+.05,m.run-.05,v),u*5,v*8,.6+.6*n]},{wear:0,dirt:0})
     const t=[.52,m.run-.42],s=.40

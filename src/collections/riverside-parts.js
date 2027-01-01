@@ -1,6 +1,6 @@
 import { signs } from '../geometry.js'
 import { add, sub, mul, unit, cross } from '../math.js'
-import { TAU, path, mix, smooth, curve } from '../skin.js'
+import { TAU, path, mix, smooth, curve, sheetThickness } from '../skin.js'
 import { cord, tone, turned, iron } from '../craft.js'
 import { stackTie, trapCentres, fykeRings, throatOf } from './riverside-plans.js'
 
@@ -231,7 +231,7 @@ export function netting(w,id,at,cols,rows,wrap=false,thread=.00135,heaped=false)
         sub(sample(start+j,.012),sample(start+j,-.012))))
       w.skin(name,'cloth',c,1,end-start,(u,v,i,j)=>{
         return [...add(knots[j],mul(dirs[j],(2*u-1)*r*(heaped?1.52:1.35))),u*.02,v*2,.87]
-      },{wear:.06,dirt:.25})
+      },{wear:.06,dirt:.25,reverse:!heaped&&s<0,normalOffset:heaped?0:s*sheetThickness/2})
     }
   }
 }

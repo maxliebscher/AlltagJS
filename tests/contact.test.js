@@ -246,6 +246,40 @@ test('tall objects keep the previous pad and studio stamps',async()=>{
   } finally {c.dispose();ao.dispose();model.dispose()}
 })
 
+test('studio stamps and outlines stay below paper in either WebGPU draw order',async()=>{
+  const plan=planObject('letterSet',{seed:173309068})
+  const ao=occlusion(),model=await loadObject(plan,{materials:bank,lod:'near'})
+  const legacy=new Group(),current=new Group()
+  const old=ao.stamps(legacy,model,onFloor),next=ao.place(current,model,onFloor)
+  try {
+    old.update(onFloor)
+    next.update(onFloor)
+    assert.ok(legacy.children.some(m=>m.visible)&&current.children.some(m=>m.visible))
+    assert.ok(model.stats.triangles<=6270&&model.stats.drawCalls<=4)
+    const sheet=model.parts.find(p=>p.id==='sheet')
+    const back=model.parts.find(p=>p.id==='sheet.back')
+    const p=model.group.getObjectByName('fixed/paper').geometry.attributes.position
+    // Both materials can use the same WebGPU pipeline. Its depth bias
+    // must not depend on which mark was rendered first.
+    for (const plane of [...legacy.children,...current.children]) {
+      assert.equal(plane.material.polygonOffset,false)
+      assert.ok(plane.position.y>0&&plane.position.y<back.min[1]+next.clearance)
+    }
+    const index=model.group.getObjectByName('fixed/paper').geometry.index.array
+    assert.ok(sheet.count>0)
+    assert.equal(sheet.count,back.count)
+    for (let i=0;i<sheet.count;i+=3) {
+      for (let j=0;j<3;j++) {
+        const a=index[sheet.first+i+j],b=index[back.first+i+(3-j)%3]
+        assert.equal(p.getX(a),p.getX(b))
+        assert.equal(p.getZ(a),p.getZ(b))
+        const gap=p.getY(a)-p.getY(b)
+        assert.ok(gap>=.0001&&gap<=.0002)
+      }
+    }
+  } finally {old.dispose();next.dispose();ao.dispose();model.dispose()}
+})
+
 test('WebGL and WebGPU material paths retain the studio map and the pad UV channel',async()=>{
   const model=await build('openNewspaper'),root=new Group(),ao=occlusion()
   const c=ao.place(root,model,onFloor),quad=root.children[0]

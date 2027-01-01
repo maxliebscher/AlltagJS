@@ -133,16 +133,19 @@ function shadowStamp() {
 export function occlusion() {
   const map=shadowStamp()
   const materials=new Map()
+  // WebGPU can reuse one pipeline for both marks. A slope bias on either
+  // one would pull the other through a flat sheet at oblique angles.
+  const liftOffSurface=.00001
   const geometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
   // Row zero in a projected map is the negative Z edge.
   const uv=geometry.attributes.uv
   for (let i=0;i<uv.count;i++) uv.setY(i,1-uv.getY(i))
   function add(parent,x,z,w,d,a=.5) {
     if (!materials.has(a)) materials.set(a,new T.MeshBasicMaterial({map,transparent:true,
-      color:0x211810,opacity:a,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))
+      color:0x211810,opacity:a,depthWrite:false}))
     const plane=new T.Mesh(geometry,materials.get(a))
     plane.scale.set(w,1,d)
-    plane.position.set(x,.001,z)
+    plane.position.set(x,liftOffSurface,z)
     plane.name='contact'
     parent.add(plane)
     return plane
@@ -162,7 +165,7 @@ export function occlusion() {
       for (let i=0;i<dots.length;i++) {
         const c=contacts[i],dot=dots[i]
         dot.visible=onFloor&&!!c?.active&&c.role==='ground'
-        if (dot.visible) dot.position.set(c.position[0],lift+.0012,c.position[2])
+        if (dot.visible) dot.position.set(c.position[0],lift+liftOffSurface,c.position[2])
       }
     }
     return {update,dispose(){}}
@@ -188,7 +191,7 @@ export function occlusion() {
     plane.name='contact'
     parent.add(plane)
     function upload() {
-      plane.position.set(area.left+area.width/2,base+.00001,area.back+area.depth/2)
+      plane.position.set(area.left+area.width/2,base+liftOffSurface,area.back+area.depth/2)
       plane.scale.set(area.width,1,area.depth)
       for (let i=0;i<pixels.length;i++) bytes[i*4+3]=255-pixels[i]
       texture.needsUpdate=true

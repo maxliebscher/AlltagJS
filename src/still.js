@@ -96,7 +96,7 @@ export function pad(w,id,name,color,at,[x,y,z],{edge=.5,flat=edge,n=w.detail(26,
     const a=u*TAU,b=(v-.5)*PI,k=q(cos(b),flat)
     let p=[x*q(sin(a),edge)*k,y*q(sin(b),flat),z*q(cos(a),edge)*k]
     if (v<1e-9||v>1-1e-9) p=[0,sign(v-.5)*y,0]
-    if (shape) p=shape(p,u,v)
+    if (shape) p=shape(p,v===0||v===1?0:u,v)
     return [at[0]+p[0],at[1]+p[1],at[2]+p[2],(p[0]+.4*p[1])/.28,(p[2]+.6*p[1])/.28,light(p,u,v),0,own?.(p,u,v)]
   },{seam:true,poles:true,...o})
 }
@@ -136,7 +136,7 @@ export function pleat(x,y,p,layers,k=5) {
   const line=[]
   for (let i=0;i<layers;i++) {
     const s=i%2?-1:1,h=y+i*p
-    line.push([-s*x,h],[0,h],[s*(x-p/2),h])
+    line.push([-s*(i?x-p/2:x),h],[0,h],[s*(x-p/2),h])
     if (i<layers-1) line.push(...arc(s*(x-p/2),h+p/2,p/2,s>0?-PI/2:-PI/2,s>0?PI/2:-PI*1.5,k).slice(1,-1))
   }
   return line
@@ -148,12 +148,14 @@ export const spiral=(y,r0,r1,turns,n)=>path(n,t=>{
 })
 
 /** Loose flat quads as one part: print, stitches, scales. Corners run anticlockwise seen from the front. */
-export function quads(w,id,name,color,list,{light=()=>1}={}) {
+export function quads(w,id,name,color,list,{light=()=>1,normal}={}) {
   if (!list.length) return
   const p=[],n=[],uv=[],rgb=[],ix=[],c=new Color(color),[slot,scale]=w.slots[name]??[name,1]
   list.forEach((quad,q)=>{
-    const [a,b,,d]=quad,u=b.map((v,i)=>v-a[i]),v=d.map((x,i)=>x-a[i])
-    const m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],L=hypot(...m)||1,k=light(q)
+    // The diagonals also give a normal for a triangular mark.
+    const [a,b,e,d]=quad,u=e.map((v,i)=>v-a[i]),v=d.map((x,i)=>x-b[i])
+    const m=normal??[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]]
+    const L=hypot(...m)||1,k=light(q)
     for (const x of quad) {p.push(...x);n.push(m[0]/L,m[1]/L,m[2]/L);uv.push(x[0]/.28*scale,x[2]/.28*scale);rgb.push(c.r*k,c.g*k,c.b*k)}
     ix.push(4*q,4*q+1,4*q+2,4*q,4*q+2,4*q+3)
   })

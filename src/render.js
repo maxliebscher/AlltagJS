@@ -1,5 +1,5 @@
 import { Group, Mesh, InstancedMesh, Matrix4, BufferGeometry, Float32BufferAttribute, PlaneGeometry, CylinderGeometry } from 'three'
-import { Builder } from './geometry.js'
+import { Builder, alignNormals } from './geometry.js'
 import { createMaterials } from './materials.js'
 import { checkPlan, describeObject, toMatrix } from './plan.js'
 import { identity, checkFrame } from './math.js'
@@ -154,7 +154,12 @@ function build(emit,plan,{lod='near',materials,graphics}={}) {
       if (!f) throw new Error('Missing hinge '+rig+' on '+plan.kind)
       mesh.matrix.fromArray(toMatrix(f))
       mesh.matrixWorldNeedsUpdate=true
-      update?.(pose)
+      if (update) {
+        const {normal,position}=mesh.geometry.attributes
+        const n=normal.version,p=position.version
+        update(pose)
+        if (mesh.visible&&(n!==normal.version||p!==position.version)) alignNormals(mesh.geometry,n===normal.version)
+      }
       if (rig==='returns') {
         mesh.count=pose.state.bottles
         mesh.visible=mesh.count>0

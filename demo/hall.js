@@ -161,7 +161,7 @@ export async function start(canvas,gl) {
       const poster=new Image()
       poster.id='still'
       poster.alt='The prop hall'
-      poster.src='./docs/media/overview.webp'
+      poster.src='./docs/media/loading.webp'
       canvas.before(poster)
     }
     search.close()

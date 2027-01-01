@@ -20,7 +20,7 @@ const emitters={
     w.frame=new Matrix4().makeRotationX(-m.lift).setPosition(0,ty,tz)
     const L=front-back,at=t=>back+t*L,body=[[0,at(0)-.10],[.030,at(0)-.10],[.042,at(0)-.075],[.034,at(0)-.045],[.030,at(0)-.03],[.100,at(0)-.02],[.152,at(0)],[.152,at(.018)],[.140,at(.026)],[.138,at(.16)],
       [.146,at(.165)],[.146,at(.18)],[.135,at(.185)],[.126,at(.40)],[.134,at(.405)],[.134,at(.42)],[.120,at(.425)],[.112,at(.52)],[.120,at(.525)],[.120,at(.54)],[.108,at(.545)],[.086,at(.90)],[.094,at(.905)],[.094,at(.92)],[.088,at(.925)],[.112,at(.985)],[.106,at(1)],[m.bore,at(1)],[m.bore,at(1)-.34]]
-    turned(w,'barrel','brass',bronze,body,{axis:'z',n:w.detail(40,24,12),wear:.12,dirt:.25})
+    turned(w,'barrel','brass',bronze,body,{axis:'z',n:w.detail(38,22,10),wear:.12,dirt:.25})
     turned(w,'bore','brass',0x15120d,[[m.bore*.98,at(1)-.33],[0,at(1)-.32]],{axis:'z',n:w.detail(20,12,8),wear:0})
     turned(w,'trunnions','brass',bronze,[[0,-.245],[.046,-.245],[.046,.245],[0,.245]],{axis:'x',n:w.detail(18,12,8)})
     if (w.lod!=='far') {
