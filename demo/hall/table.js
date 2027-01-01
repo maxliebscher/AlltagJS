@@ -5,8 +5,8 @@ import { show } from '../camera.js'
 import { hallView } from './camera.js'
 import { recipe } from './catalogue.js'
 import { lightFinish } from './light.js'
-import { layContact, projectContact } from './contact.js'
-import { measure, surfaces } from './measure.js'
+import { layContact, padContact } from './contact.js'
+import { measure } from './measure.js'
 
 // Clear the typewriter's place on the front bench for the duration of a visit.
 // The nearest swept obstruction is the gear base, 283 mm from this axis.
@@ -68,22 +68,13 @@ function stand(probe) {
   return base
 }
 
-function footprint(group,{base,radius}) {
-  const centre=new Matrix4().makeTranslation(-base.x,-base.y,-base.z)
-  const scale=3/(radius*1.1),m=new Matrix4()
-  return projectContact(160,draw=>{
-    surfaces(group,(mesh,world,index,start,stop)=>{
-      m.makeScale(scale,scale,scale).multiply(centre).multiply(world)
-      draw(mesh.geometry.attributes.position.clone().applyMatrix4(m),index,start,stop)
-    })
-  },{left:-3,back:-3,width:6,depth:6})
-}
-
 export function workbench({scene,actors,bounce,focus},route) {
   const root=new Group(),pivot=new Group()
   const bank=createMaterials({size:256})
   const probe=bounce.probes.table,base=stand(probe),pad=base.children.at(-1)
-  const original=actors.get('typewriter').group
+  pad.material.polygonOffset=true
+  pad.material.polygonOffsetUnits=1
+  const original=actors.get('typewriter')
   root.name='Turntable'
   root.position.set(bench.x,bench.y,bench.z)
   root.add(pivot,base)
@@ -95,8 +86,9 @@ export function workbench({scene,actors,bounce,focus},route) {
     pivot.scale.setScalar(scale)
     base.scale.set(radius,rise,radius)
     pad.material.aoMap?.dispose()
-    const r=scale*current.bounds.radius*1.1/radius
-    layContact(pad,current.mark,{left:-r,back:-r,width:2*r,depth:2*r})
+    const area=current.mark.area,side=2.2*current.bounds.radius
+    const width=scale*(area?.width??side)/radius,depth=scale*(area?.depth??side)/radius
+    layContact(pad,current.mark,{left:-width/2,back:-depth/2,width,depth})
     root.updateMatrixWorld(true)
   }
   async function display(row,aspect,prepare) {
@@ -111,13 +103,13 @@ export function workbench({scene,actors,bounce,focus},route) {
       catch (error) {model.dispose();throw error}
       if (serialAtLoad!==serial) {model.dispose();return false}
     }
-    const mark=footprint(model.group,bounds)
+    const mark=padContact(model,bounds)
     current?.model.dispose()
     current={row,model,code,bounds,mark}
     model.group.position.copy(bounds.base).negate()
     pivot.add(model.group)
     pivot.rotation.y=base.rotation.y=Math.atan2(.208,.815)-Math.atan2(row.view[0],row.view[2])
-    original.visible=false
+    original.show(false)
     scene.add(root)
     resize(aspect)
     return true
@@ -128,7 +120,7 @@ export function workbench({scene,actors,bounce,focus},route) {
     current=undefined
     focus.clear()
     root.removeFromParent()
-    original.visible=true
+    original.show(true)
   }
   return {display,resize,clear,root,offset:benchOffset,turn(angle){pivot.rotation.y+=angle;base.rotation.y=pivot.rotation.y},
     get current(){return current},get angle(){return pivot.rotation.y},

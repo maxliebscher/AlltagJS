@@ -141,7 +141,7 @@ export function heap(w,id,f,[nu,nv],stalks,{color=0xb59a56,tones=straw,name='clo
     const d=k=>rnd(w.seed,1800+i*7+k),u=d(0),v=mix(.06,.94,d(1)),n=normal(u,v),p=f(u,v)
     const t=unit(cross(n,Math.abs(n[1])<.9?[0,1,0]:[1,0,0])),s=cross(n,t),a=fibre?-PI/2+(d(2)+d(6)-1)*1.5:TAU*d(2),l=mix(...length,d(3)**2)
     const go=add(mul(t,Math.cos(a)),mul(s,Math.sin(a))),q=(k,h)=>{const r=add(p,add(mul(go,l*k),mul(n,h)));return bound([r[0],r[1]-.25*l*k*k,r[2]])}
-    w.sweep(id+'.stalk.'+i,name,tones[i%tones.length],[q(0,-.006),q(.55,.012+rough*.45*d(4)),q(1,rough*(d(5)-.2))],fibre?w.detail(.0014,.0021,.003):.0024,{n:3,cap:false,dirt:0,wear:0})
+    w.sweep(id+'.stalk.'+i,name,tones[i%tones.length],[q(0,-.006),q(.55,.012+rough*.45*d(4)),q(1,rough*(d(5)-.2))],fibre?w.detail(.0014,.0021,.003):.0024,{n:3,cap:false,dirt:0,wear:0,compressible:w.rig!=='fixed'})
   }
 }
 /**

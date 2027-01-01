@@ -6,7 +6,7 @@
 const rays=Array.from({length:24},(_,i)=>{const z=1-(i+.5)/24,r=Math.sqrt(1-z*z),a=i*2.399963;return [r*Math.cos(a),r*Math.sin(a),z+.02]})
 const leaf=6,clear=new Set(['glass','window'])
 
-function tree(T) {
+export function escapeRays(T) {
   const n=T.length/9,ix=Uint32Array.from({length:n},(_,i)=>i),mid=new Float32Array(n*3),box=[],node=[]
   for (let i=0;i<n;i++) for (let k=0;k<3;k++) mid[3*i+k]=T[9*i+k]+T[9*i+3+k]+T[9*i+6+k]
   const make=(a,b)=>{
@@ -64,7 +64,7 @@ export function insideOut(object,{samples=6,lift=2e-5}={}) {
     spans.push([part,from,T.length/9])
     if (!clear.has(part.slot)) for (let k=9*from;k<T.length;k++) solid.push(T[k])
   }
-  const free=solid.length?tree(Float32Array.from(solid)):()=>true,found=[]
+  const free=solid.length?escapeRays(Float32Array.from(solid)):()=>true,found=[]
   for (const [part,a,b] of spans) {
     if (clear.has(part.slot)) continue
     const count=Math.min(samples,b-a);let tested=0,wrong=0

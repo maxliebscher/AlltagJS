@@ -2,17 +2,16 @@ import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { chartUV, layout } from './charts.js'
-import { looseFruit } from './stock.js'
-import { finishes, fixtures, props } from './plan.js'
+import { finishes, fixtures } from './plan.js'
 
-function tile(size,pixel,alpha=false) {
+function tile(size,pixel) {
   const data=new Uint8ClampedArray(size*size*4)
   for (let j=0;j<size;j++) for (let i=0;i<size;i++) {
     const k=4*(j*size+i),v=pixel((i+.5)/size,(j+.5)/size,i,j)
     if (Array.isArray(v)) {
       data[k]=v[0];data[k+1]=v[1];data[k+2]=v[2]
-    } else data[k]=data[k+1]=data[k+2]=alpha?255:v
-    data[k+3]=alpha?v:255
+    } else data[k]=data[k+1]=data[k+2]=v
+    data[k+3]=255
   }
   const map=new T.DataTexture(new Uint8Array(data.buffer),size,size)
   map.wrapS=map.wrapT=T.RepeatWrapping
@@ -20,7 +19,7 @@ function tile(size,pixel,alpha=false) {
   map.minFilter=T.LinearMipmapLinearFilter
   map.generateMipmaps=true
   map.anisotropy=4
-  if (!alpha) map.colorSpace=T.SRGBColorSpace
+  map.colorSpace=T.SRGBColorSpace
   map.needsUpdate=true
   return map
 }
@@ -133,33 +132,4 @@ export function buildRoom(scene,charted=false) {
     scene.add(mesh)
   }
   return {dispose(){for (const m of materials.values()) m.dispose();for (const t of Object.values(maps)) t.dispose()}}
-}
-
-export function contact(scene) {
-  const marks=[]
-  for (const row of props) {
-    if (looseFruit(row)) continue
-    const [,x,y,z,yaw,w,,d]=row
-    if (y<.01||y>1.1||Math.abs(x)>9||z< -17) continue
-    const factor=y>.4?1.09:1.37
-    marks.push([x,y+.0008,z,w*factor,d*factor,yaw*Math.PI/180])
-  }
-  // The watch's swept bounds include the long chain. A separate footprint
-  // under the round case keeps the rim seated on the writing desk.
-  marks.push([-.6588,1.0183,1.3327,.081,.081,0])
-  const map=tile(64,(u,v)=>255*Math.max(0,1-4*((u-.5)**2+(v-.5)**2))**2,true)
-  const mat=new T.MeshBasicMaterial({map,transparent:true,opacity:.56,color:0x23170e,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-.25,polygonOffsetUnits:-2})
-  const mesh=new T.InstancedMesh(new T.PlaneGeometry(),mat,marks.length)
-  const transform=new T.Object3D()
-  marks.forEach(([x,y,z,w,d,a],i)=>{
-    transform.position.set(x,y,z)
-    transform.rotation.set(-Math.PI/2,a,0,'YXZ')
-    transform.scale.set(w,d,1)
-    transform.updateMatrix()
-    mesh.setMatrixAt(i,transform.matrix)
-  })
-  mesh.name='contact'
-  mesh.renderOrder=-1
-  scene.add(mesh)
-  return {dispose(){map.dispose();mat.dispose();mesh.dispose()}}
 }

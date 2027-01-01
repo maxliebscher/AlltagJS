@@ -50,7 +50,8 @@ function cordwood(w,m) {
         long(rim,id+'.bark',tone(w,k,bark),(a,t)=>.72+.40*rnd(w.seed,k*7+a)+.10*Math.sin(t*9+a),{seam:kind==='round',wear:.05})
         if (flat.length) long(flat,id+'.split',tone(w,k+3,heart),(a,t)=>.86+.22*rnd(w.seed,k*5+(a>>1)),{wear:.05})
         // Growth rings run round the pith of the whole trunk.
-        const all=kind==='round'?rim:[...rim,...(kind==='half'?[]:[c.pith])],hub=kind==='half'?[0,-.499]:kind==='round'?c.pith:[c.pith[0]*.6,c.pith[1]*.6],R=Math.max(...rim.map(([p,q])=>Math.hypot((p-c.pith[0])*W,(q-c.pith[1])*h)))
+        const all=kind==='round'?rim:[...rim,...(kind==='half'?[]:[c.pith])],R=Math.max(...rim.map(([p,q])=>Math.hypot((p-c.pith[0])*W,(q-c.pith[1])*h)))
+        const hub=kind==='half'?rim[0]:[0,1].map(axis=>all.reduce((sum,p)=>sum+p[axis],0)/all.length)
         const ring=[...all,all[0]]
         w.skin(id+'.end','endgrain',tone(w,k+5,heart),ring.length-1,1,(_,v,a)=>{const g=ring[a],p=[mix(hub[0],g[0],v),mix(hub[1],g[1],v)];return [...place(p,0),.5+.48*(p[0]-c.pith[0])*W/R,.5+.48*(p[1]-c.pith[1])*h/R,.88+.24*r(9)]},{centre:true,seam:true,reverse:turned,wear:.05,dirt:.1})
       }
@@ -64,7 +65,7 @@ function cordwood(w,m) {
 
 const emitters={
   ridgeTent(w,b,m) {
-    const {half:B,length:L,ridge:H}=m,open=w.plan.state.open
+    const {half:B,length:L,ridge:H}=m
     const ridge=s=>H-.10*(1-s*s)
     for (const q of signs) {
       sheet(w,'slope.'+q,canvas,w.detail(28,16,8),w.detail(16,10,6),(u,v)=>{
@@ -85,13 +86,16 @@ const emitters={
     const flap=(q,open)=>(u,v)=>{
       // Free edge folds outward and gathers beside the slope.
       const inner=limit(open*v*.92),x=q*B*v*mix(inner,1,u),fold=open*(1-u)*v
-      return [x+q*.03*open*sin(u*TAU*2.5)*v,Math.max(.004,H*(1-v)),L/2*(1+.05*v)+.02+.34*fold+.035*open*sin(u*TAU*2)*v]
+      // Keep the ripple slope below the slope of the gathered cloth.
+      const ripple=Math.min(.03*open,B*(1-inner)/(TAU*2.5))
+      return [x+q*ripple*sin(u*TAU*2.5)*v,Math.max(.004,H*(1-v)),L/2*(1+.05*v)+.02+.34*(fold+open*sin(u*TAU*2)*v/(2*TAU))]
     }
     const grids=signs.map(q=>[q,w.detail(14,9,5),w.detail(14,9,5)])
-    for (const [q,nu,nv] of grids) sheet(w,'door.'+q,0xc9bd9f,nu,nv,flap(q,open),{size:[1.4,2.4],light:(u,v)=>weave(w,u*.4,H*(1-v),12)*(.9+.12*sin(u*TAU*2)),reverse:q<0})
+    // Start with the same unfolded grid for every opening angle.
+    for (const [q,nu,nv] of grids) sheet(w,'door.'+q,0xc9bd9f,nu,nv,flap(q,0),{size:[1.4,2.4],light:(u,v)=>weave(w,u*.4,H*(1-v),12)*(.9+.12*sin(u*TAU*2)),reverse:q<0})
     w.rig='fixed'
     b.bindings.set('doors',mesh=>{
-      let last=open
+      let last=0
       const g=mesh.geometry,p=g.attributes.position
       return ({state})=>{
         if (state.open===last) return

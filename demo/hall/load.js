@@ -19,6 +19,10 @@ export function unpack(bytes) {
     return {band,finish,position,normal,color,index}
   })
   if (header.floor) batches.contact={size:header.floor,pixels:take(Uint8Array,header.floor**2)}
+  if (header.marks) {
+    batches.marks=header.marks
+    for (const mark of batches.marks) if (mark.size) mark.pixels=take(Uint8Array,mark.size**2)
+  }
   if (offset!==bytes.byteLength) throw Error('Incomplete hall geometry')
   return batches
 }
@@ -36,8 +40,9 @@ export async function loadStock(materials) {
 }
 
 export function furnish(scene,batches,materials,glass) {
-  for (const {band,finish,position,normal,color,index} of batches) {
+  for (const {band,finish,position,normal,color,index,floorRanges} of batches) {
     const g=new BufferGeometry()
+    if (floorRanges) g.userData.floorRanges=floorRanges
     g.setAttribute('position',new BufferAttribute(position,3))
     g.setAttribute('normal',new BufferAttribute(normal,3,true))
     g.setAttribute('color',new BufferAttribute(color,3,true))

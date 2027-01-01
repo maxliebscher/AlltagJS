@@ -120,7 +120,7 @@ const emitters={
     w.rig='fixed'
     // Neck strap laid on the table.
     const strap=curve([[.0605,.086,.0],[.074,.050,.012],[.088,.006,.035],[.110,.0022,.085],[.070,.0022,.170],[-.02,.0022,.195],[-.110,.0022,.170],[-.165,.0022,.110],[-.150,.0022,.050],[-.100,.0040,.020],[-.074,.046,.006],[-.0605,.086,0]],w.detail(84,40,20))
-    w.sweep('strap','paint',0x4a2f1e,strap,t=>[.0013,.0052],{normal:[0,1,0],n:w.detail(7,5,4),wear:.25,dirt:.1})
+    w.sweep('strap','paint',0x4a2f1e,strap,t=>[.0013,.0052],{normal:[0,1,0],n:w.detail(7,5,4),rest:true,wear:.25,dirt:.1})
     b.box('buckle','brass',[-.02,.0028,.1955],[.013,.0040,.017],{color:brass,radius:.001})
   },
   sextant(w,b,m) {

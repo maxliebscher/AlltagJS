@@ -1,5 +1,5 @@
 import { signs } from '../geometry.js'
-import { TAU, mix, path, rnd, smooth } from '../skin.js'
+import { TAU, mix, path, rnd, smooth, sheetThickness } from '../skin.js'
 import { crafted, block, turned } from '../craft.js'
 
 const {sin,cos,PI,sqrt,min,max,abs,sign}=Math
@@ -171,7 +171,10 @@ plate(w,'headlamp.'+s,'lacquer',lamp,[s*.62,.66,z1-.012],[.11,.075],1,{cut:.03})
       for (const [k,y] of ys.entries()) {
         const disc=(name,color,d)=>turned(w,name,'lacquer',color,[[r*.94,d-.004],[r*.9,d+.006],[0,d+.012]],{at:[0,y,0],axis:'z',n,wear:0,dirt:0})
         w.rig=rig;disc(id+'.lens.'+k,colors[0][k],front+.004)
-        w.skin(id+'.hood.'+k,'lacquer',dark,n,2,(u,_,i,j)=>{const a=PI*mix(-.12,1.12,u),q=r*(j===1?1.08:1.0),z1=front+r*1.25*(.35+.65*max(0,sin(a)));return [q*cos(a),y+q*sin(a),j===0?front:j===1?z1:front,u,j,1]},{seam:true,wear:.02,dirt:.1})
+        for (const inside of [false,true]) w.skin(id+'.hood.'+k+(inside?'.inside':''),'lacquer',dark,n,1,(u,v)=>{
+          const a=PI*mix(-.12,1.12,u),q=r*(1+.08*v),reach=r*1.25*(.35+.65*max(0,sin(a)))
+          return [q*cos(a),y+q*sin(a),front+v*reach,u,v,1]
+        },{reverse:inside,normalOffset:sheetThickness/2,wear:.02,dirt:.1})
         w.rig=rigs+k;disc(id+'.light.'+k,colors[1][k],front+.012)
       }
       w.rig='fixed'

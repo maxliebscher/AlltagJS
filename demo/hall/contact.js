@@ -1,50 +1,30 @@
-import { BufferAttribute, DataTexture, LinearFilter, LinearMipmapLinearFilter, RedFormat } from 'three'
+import { BufferAttribute, DataTexture, LinearFilter, LinearMipmapLinearFilter, Matrix4, RedFormat } from 'three'
+import { contactField, grounded, lowProfile, raster } from '../contact.js'
+import { surfaces } from './measure.js'
 
 // Orthographic projection from below. Keep the lowest surface in each cell,
 // including spokes, tyres and table feet. The three filter widths approximate
 // how much of the room is hidden at different distances above the boards.
-const hallFloor={left:-10.8,back:-16,width:22,depth:32}
-export function floorContact(scene,size=1024) {
+export const hallFloor={left:-10.8,back:-16,width:22,depth:32}
+export function floorContact(scene,size=1024,all=false) {
   return projectContact(size,draw=>{
     for (const mesh of scene.children) {
       // The merged fixed batches are already in hall coordinates.
       if (!mesh.isMesh||mesh.isInstancedMesh||mesh.name==='room/boards'||!mesh.castShadow) continue
       const {index,attributes:{position:p}}=mesh.geometry
-      draw(p,index?.array,0,index?.count??p.count)
+      const ranges=mesh.geometry.userData.floorRanges
+      if (!all&&ranges) {
+        for (const [first,end] of ranges) draw(p,index?.array,first,end)
+      } else draw(p,index?.array,0,index?.count??p.count)
     }
   })
 }
 
 export function projectContact(size,visit,area=hallFloor) {
-  const {left,back,width,depth}=area
+  const {width,depth}=area
   const heights=new Float32Array(size*size).fill(2)
   const sx=size/width,sz=size/depth
-  visit((p,a,start,stop)=>{
-    for (let k=start;k<stop;k+=3) {
-      const i=a?a[k]:k,j=a?a[k+1]:k+1,l=a?a[k+2]:k+2
-      const ay=p.getY(i),by=p.getY(j),cy=p.getY(l)
-      if (Math.min(ay,by,cy)>1.9||Math.max(ay,by,cy)<0) continue
-      const ax=(p.getX(i)-left)*sx-.5,az=(p.getZ(i)-back)*sz-.5
-      const bx=(p.getX(j)-left)*sx-.5,bz=(p.getZ(j)-back)*sz-.5
-      const cx=(p.getX(l)-left)*sx-.5,cz=(p.getZ(l)-back)*sz-.5
-      const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(size-1,Math.floor(Math.max(ax,bx,cx)))
-      const z0=Math.max(0,Math.ceil(Math.min(az,bz,cz))),z1=Math.min(size-1,Math.floor(Math.max(az,bz,cz)))
-      // A tyre or a rod can be narrower than a pixel.
-      if (ay<.04&&ax>=0&&az>=0&&ax<size-1&&az<size-1) {
-        const cell=Math.round(az)*size+Math.round(ax)
-        heights[cell]=Math.min(heights[cell],ay)
-      }
-      const det=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz)
-      if (Math.abs(det)<1e-6||x0>x1||z0>z1) continue
-      const ux=(bz-cz)/det,uz=(cx-bx)/det,vx=(cz-az)/det,vz=(ax-cx)/det
-      for (let z=z0;z<=z1;z++) for (let x=x0;x<=x1;x++) {
-        const u=(x-cx)*ux+(z-cz)*uz,v=(x-cx)*vx+(z-cz)*vz
-        if (u<0||v<0||u+v>1) continue
-        const cell=z*size+x
-        heights[cell]=Math.min(heights[cell],cy+u*(ay-cy)+v*(by-cy))
-      }
-    }
-  })
+  visit(raster(size,area,heights,1.9,.04))
   const shade=new Float32Array(heights.length)
   const t=new Float32Array(heights.length),temp=new Float32Array(heights.length)
   function blur(from,to,radius,stride) {
@@ -71,14 +51,31 @@ export function projectContact(size,visit,area=hallFloor) {
   return {size,pixels}
 }
 
-export function layContact(floor,{size,pixels},area=hallFloor) {
+export function broadContact(group,{base,radius}) {
+  const centre=new Matrix4().makeTranslation(-base.x,-base.y,-base.z)
+  const scale=3/(radius*1.1),m=new Matrix4()
+  return projectContact(160,draw=>{
+    surfaces(group,(mesh,world,index,start,stop)=>{
+      m.makeScale(scale,scale,scale).multiply(centre).multiply(world)
+      draw(mesh.geometry.attributes.position.clone().applyMatrix4(m),index,start,stop)
+    })
+  },{left:-3,back:-3,width:6,depth:6})
+}
+
+export function padContact(model,bounds) {
+  if (!grounded(model.contacts)) return {size:1,pixels:new Uint8Array([255])}
+  if (lowProfile(bounds)) return contactField(model.group,bounds).mark
+  return broadContact(model.group,bounds)
+}
+
+export function layContact(floor,{size,pixels,mipmaps=true},area=hallFloor) {
   const {left,back,width,depth}=area
   // Three reads the red channel of aoMap. Keep this as a single-channel
   // texture instead of reserving an RGBA target for the entire floor.
   const texture=new DataTexture(pixels,size,size,RedFormat)
   texture.magFilter=LinearFilter
-  texture.minFilter=LinearMipmapLinearFilter
-  texture.generateMipmaps=true
+  texture.minFilter=mipmaps?LinearMipmapLinearFilter:LinearFilter
+  texture.generateMipmaps=mipmaps
   texture.channel=1
   texture.needsUpdate=true
   const p=floor.geometry.attributes.position

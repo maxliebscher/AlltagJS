@@ -1,6 +1,6 @@
 import { Color, Matrix4, Euler, Ray, Vector3 } from 'three'
 import { signs } from '../geometry.js'
-import { Writer, TAU, mix, limit, rnd, path, curve } from '../skin.js'
+import { Writer, TAU, mix, limit, rnd, path, curve, sheetThickness } from '../skin.js'
 import { basket, coil } from './quay-plans.js'
 import { usage } from './quay-parts.js'
 
@@ -216,7 +216,8 @@ function fruit(b,seed,tag='',seat) {
     }
     // Even a basket with twenty leaves must fit the triangle budget.
     // One crease and two edges are enough for the smaller packed leaves.
-    for(const s of signs)b.skin(tag+'leaf.'+s,b.base,s===1?0x667126:0x84834a,tag?2:4,tag?6:9,(v,t)=>f(.01+.98*t,2*v-1),{reverse:s===-1,seam:false})
+    for(const s of signs)b.skin(tag+'leaf.'+s,b.base,s===1?0x667126:0x84834a,tag?2:4,tag?6:9,
+      (v,t)=>f(.01+.98*t,2*v-1),{reverse:s===-1,normalOffset:sheetThickness/2})
     tube(b,tag+'midrib',0x999451,path(tag?3:9,t=>f(t,0).slice(0,3)),.00025,{n:tag?3:5})
   }
 }

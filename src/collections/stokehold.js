@@ -1,6 +1,6 @@
 import {  } from 'three'
 import { signs } from '../geometry.js'
-import { TAU, mix, path, limit, smooth, rnd, noise, curve } from '../skin.js'
+import { TAU, mix, path, limit, smooth, rnd, noise, curve, aboveFloor } from '../skin.js'
 import { tone, stone, cord, hemp } from '../craft.js'
 import { dressed, spun, loft, slab, pad, quads, lettering, rod, wire, ring, placed, script } from '../still.js'
 
@@ -89,7 +89,7 @@ const emitters={
     const count=w.detail(170,70,24)
     for (let i=0;i<count;i++) {
       const x=(2*rnd(w.seed,i*5)-1)*.93,z=(2*rnd(w.seed,i*5+1)-1)*.94,s=mix(.016,.038,rnd(w.seed,i*5+2)**1.6)*(w.lod==='far'?1.35:1)
-      stone(w,'lump.'+i,[x*X,h(x,z)+s*.25,cz+z*Z],[s*1.25,s*.78,s],{color:[0x141315,0x1b1a1d,0x100f11][i%3],name:'clay',key:i+20,turn:rnd(w.seed,i*5+3)*TAU,rough:.38,edge:.6,n:w.detail(8,6,5),dirt:0,wear:0})
+      stone(w,'lump.'+i,[x*X,h(x,z)+s*.25,cz+z*Z],[s*1.25,s*.78,s],{color:[0x141315,0x1b1a1d,0x100f11][i%3],name:'clay',key:i+20,turn:rnd(w.seed,i*5+3)*TAU,rough:.38,edge:.6,n:w.detail(8,6,5),dirt:0,wear:0,compressible:true})
     }
     w.rig='fixed'
     b.bindings.set('coal',mesh=>{
@@ -131,9 +131,10 @@ const emitters={
   cottonWaste(w,b,m) {
     const [X,H,Z]=m.size,yarns=[0xcfc7b4,0xbdb5a3,0xdcd6c8,0xa59e90,0xc7bfad,0x8f6a62,0xd3ccbc,0x6f7788,0xb3ab9b,0xc4b48a]
     // One lumpy body; every thread follows its surface and only the ends stand off.
-    const body=(g,e,k)=>{
+    const body=(g,e,k,width=0)=>{
       const u=((g/TAU)%1+1)%1,q=cos(e)**.75,r=k*(1+.30*noise(u,limit(e/PI+.5),7,4,w.seed)+.16*noise(u,limit(e/PI+.5),17,9,w.seed+1))
-      const s=a=>Math.sign(a)*Math.min(abs(a),1.06);return [X*.44*s(r*q*sin(g)),Math.max(.0012,H*.42+H*.46*r*sin(e)),Z*.44*s(r*q*cos(g))]
+      const s=a=>Math.sign(a)*Math.min(abs(a),1.06),y=H*.42+H*.46*r*sin(e)
+      return [X*.44*s(r*q*sin(g)),width?aboveFloor(y,width,2*width):Math.max(.0012,y),Z*.44*s(r*q*cos(g))]
     }
     w.skin('core','cloth',0xaaa291,w.detail(48,28,14),w.detail(26,15,8),(u,v)=>[...body(u*TAU,(v-.5)*PI,w.lod==='far'?1.06:.97),u*3,v*2,.55+.35*v+.35*noise(u,v,40,24,w.seed+2)],{seam:true,poles:true,...quiet})
     const count=w.detail(230,80,30),steps=w.detail(26,14,7),wd=w.lod==='near'?.0011:w.lod==='mid'?.0024:.0034
@@ -141,8 +142,12 @@ const emitters={
       const r=k=>rnd(w.seed,i*23+k)
       let g=r(0)*TAU,e=mix(-.9,1.5,r(1)),h=r(2)*TAU
       const loose=w.lod==='far'?0:r(3)>.82?.12:.02
-      const ends=w.lod==='far'?.09:0,pts=path(12,(t,j)=>{h+=(r(j%14+4)-.5)*2.6;g+=.20*cos(h)/Math.max(.35,cos(e));e=Math.min(1.45,Math.max(-1.1,e+.18*sin(h)));return body(g,e,1+ends+.012*r(j+12)+loose*(abs(2*t-1)**4))})
-      w.sweep('thread.'+i,'cloth',yarns[w.lod==='far'?i%3:i%yarns.length],curve(pts,steps),wd,{n:3,light:t=>.80+.25*sin(t*9+i),...quiet})
+      const ends=w.lod==='far'?.09:0,pts=path(12,(t,j)=>{h+=(r(j%14+4)-.5)*2.6;g+=.20*cos(h)/Math.max(.35,cos(e));e=Math.min(1.45,Math.max(-1.1,e+.18*sin(h)));return body(g,e,1+ends+.012*r(j+12)+loose*(abs(2*t-1)**4),wd)})
+      // Round tight turns in the yarn before sweeping its section.
+      let yarn=curve(pts,steps)
+      for (let pass=0;pass<2;pass++) yarn=yarn.map((p,j)=>j===0||j===steps?p:
+        p.map((v,k)=>.5*v+.25*(yarn[j-1][k]+yarn[j+1][k])))
+      w.sweep('thread.'+i,'cloth',yarns[w.lod==='far'?i%3:i%yarns.length],yarn,wd,{n:3,rest:true,light:t=>.80+.25*sin(t*9+i),...quiet})
     }
   },
   openSpanner(w,b,m) {

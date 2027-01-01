@@ -142,6 +142,7 @@ async function itemModel(plan) {
 function forget(id) {
   const rec=rows.get(id)
   rec.print?.dispose()
+  rec.contact.dispose()
   rec.model.dispose()
   rec.root.removeFromParent()
   rows.delete(id)
@@ -168,12 +169,8 @@ function place(plan=scenePlan(),built=null) {
       root.name='placement.'+id
       root.add(model.group)
       scene.add(root)
-      const [x,,z]=p.size,lift=row.base??0
-      const [cx,cz,w,d]=row.shade??[0,0,x*1.72,z*1.23]
-      const shadow=ao.add(root,cx,cz,w,d,id==='cart'?.32:.46)
-      shadow.position.y+=lift
-      const feet=model.pose.contacts.map(c=>ao.add(root,0,0,Math.max(.09,c.radius*5),Math.max(.09,c.radius*5),.64))
-      rec={root,model,shadow,feet,lift,shadowZ:cz}
+      rec={root,model,contact:ao.place(root,model,row)}
+      model.group.position.y+=rec.contact.clearance??0
       if (id==='cart') rec.print=tyrePrint(root,p.seed)
       rows.set(id,rec)
     }
@@ -185,7 +182,7 @@ function place(plan=scenePlan(),built=null) {
     rec.model.setState(p.state)
     if (id===ITEM) rec.bounds??=sweep(rec.model)
     rec.print?.draw(0,0)
-    contact(rec)
+    rec.contact.update(row)
   }
   // A record the plan no longer lists, such as a closed item, leaves the scene.
   for (const id of [...rows.keys()]) if (!ids.has(id)) forget(id)
@@ -216,19 +213,6 @@ function place(plan=scenePlan(),built=null) {
   renderer.shadowMap.needsUpdate=true
   ui.update(0)
 }
-function contact(rec) {
-  const {model,feet,shadow,row,lift=0}=rec
-  const onFloor=row.mode!=='hung'&&row.mode!=='mounted'
-  shadow.visible=onFloor&&row.id!=='hose'
-  if (row.id==='water') shadow.scale.y=1-model.state.tilt*.54
-  shadow.position.z=(rec.shadowZ??0)+(model.state.distance??0)
-  model.pose.contacts.forEach(({active,role,position:p},i)=>{
-    const foot=feet[i]
-    if (!foot) return
-    foot.visible=active&&onFloor&&role==='ground'
-    foot.position.set(p[0],lift+.0012,p[2])
-  })
-}
 function clear() {
   action?.dispose()
   action=null
@@ -236,8 +220,9 @@ function clear() {
   jet=null
   cycles?.dispose()
   cycles=null
-  for (const {model,root,print} of rows.values()) {
+  for (const {model,root,print,contact} of rows.values()) {
     print?.dispose()
+    contact.dispose()
     model.dispose()
     root.removeFromParent()
   }
@@ -389,7 +374,7 @@ function animate(t) {
     const rec=rows.get(ITEM)
     if (rec&&itemInfo(rec.model.plan.kind).moving) {
       rec.model.setState(itemPose(rec.row.plan,t))
-      contact(rec)
+      rec.contact.update(rec.row)
       renderer.shadowMap.needsUpdate=true
     } else if (rec) {
       const s=itemShot(turnAt(t))
@@ -415,7 +400,7 @@ function animate(t) {
   if (state.view==='pump') jet.update(t)
   ui.update(t)
   if (inspection.has(state.view)) el('value').textContent=Math.round(rig.offset.yaw*180/Math.PI)+'°'
-  for (const rec of rows.values()) contact(rec)
+  for (const rec of rows.values()) rec.contact.update(rec.row)
   if (!inspection.has(state.view)) renderer.shadowMap.needsUpdate=true
 }
 function play(on) {

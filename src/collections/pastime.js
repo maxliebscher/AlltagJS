@@ -1,6 +1,6 @@
 import { Color } from 'three'
 import { signs } from '../geometry.js'
-import { TAU, mix, path, limit, smooth, rnd, noise, curve } from '../skin.js'
+import { TAU, mix, path, limit, smooth, rnd, noise, curve, sheetThickness } from '../skin.js'
 import { tone, block, sheet } from '../craft.js'
 import { arc, flow, dressed, spun, loft, slab, pad, band, quads, lettering, measure, setText, script, rod, wire, ring, placed } from '../still.js'
 import { page, position, cards } from './pastime-plans.js'
@@ -105,7 +105,9 @@ function face(w,id,suit,rank,red,map) {
   }
   const rows=layouts[rank]??[[0,1],[0,-1]]
   for (const [x,y] of rows) list.push(...cover(s,x*.0115,y*.0098,rank==='A'?.0105:.0050,y<0,map))
-  quads(w,id,'paper',color,list)
+  // Every printed mark faces out of the card, including mirrored strokes.
+  const print=(key,tint,marks)=>quads(w,key,'paper',tint,marks,{normal:[0,1,0]})
+  print(id,color,list)
   if (!layouts[rank]) { // Court cards: a mirrored crowned bust in flat colour
     const tint=[0xb0332e,0xc79c45,0x2f4a78,0x24242a],part=[[],[],[],[]]
     for (const f of [1,-1]) {
@@ -113,8 +115,8 @@ function face(w,id,suit,rank,red,map) {
       poly(0,[[-15,-13],[15,-13],[11,1],[5,4],[-5,4],[-11,1]]);poly(2,[[-4,-13],[4,-13],[2.5,3],[-2.5,3]])
       poly(1,[[-6,13],[6,13],[8,20],[3,16.5],[0,21],[-3,16.5],[-8,20]]);poly(3,[[-6.5,13],[-6.5,4],[-3,5],[-3,13]]);poly(3,[[6.5,13],[3,13],[3,5],[6.5,4]])
     }
-    part.forEach((l,i)=>quads(w,id+'.court.'+i,'paper',tint[i],l))
-    quads(w,id+'.court.face','paper',0xe8c9a4,[1,-1].flatMap(f=>cover(arc(0,0,.0042,0,TAU*.92,9),0,f*.0222,1,false,(x,y)=>map(x,y))).map(q=>q.map(([x,y,z])=>[x,y+.00004,z])))
+    part.forEach((l,i)=>print(id+'.court.'+i,tint[i],l))
+    print(id+'.court.face',0xe8c9a4,[1,-1].flatMap(f=>cover(arc(0,0,.0042,0,TAU*.92,9),0,f*.0222,1,false,(x,y)=>map(x,y))).map(q=>q.map(([x,y,z])=>[x,y+.00004,z])))
   }
 }
 
@@ -409,7 +411,12 @@ const emitters={
     const [A,B]=m.sheet,f=(x,z)=>.0025+.010*smooth(.03,.17,abs(x))*(1-smooth(.20,.36,abs(x)))+.014*smooth(.26,.375,abs(x))*(.4+.6*abs(sin(z*5+x*3+1)))+.013*exp(-abs(x)/.012)+.004*noise(x*1.1+.5,z+.5,6,5,w.seed)+.004
     const nx=w.detail(60,30,12),nz=w.detail(20,10,5)
     const at=(x,z,l=0)=>[x*(1-.6*smooth(0,.4,abs(x))*.03),Math.max(.0012,f(x,z)-.0052)+l,z]
-    for (const [i,d] of [[0,0],[1,.0012]]) w.skin('sheet.'+i,'paper',[0xe2d8bf,0xd8cdb2][i],nx,nz,(u,v)=>{const x=mix(-A/2+.004*i,A/2-.004*i,u),z=mix(-B/2+.003*i,B/2+.002*i,v),p=at(x,z);return [p[0],Math.max(0,p[1]-(p[1]<.002?.0012:d)),p[2],u*2.6,v*1.9,(i?.85:1)*(1-.25*exp(-abs(x)/.006))]},{reverse:i===0,...quiet})
+    // Rest the underside on the table. Clamping both layers to the same
+    // height would leave opposite faces in the same plane.
+    for (const [i,d] of [[0,0],[1,.0012]]) w.skin('sheet.'+i,'paper',[0xe2d8bf,0xd8cdb2][i],nx,nz,(u,v)=>{
+      const x=mix(-A/2+.004*i,A/2-.004*i,u),z=mix(-B/2+.003*i,B/2+.002*i,v),p=at(x,z)
+      return [p[0],p[1]-d,p[2],u*2.6,v*1.9,(i?.85:1)*(1-.25*exp(-abs(x)/.006))]
+    },{reverse:i===0,...quiet})
     if (w.lod==='far') return
     const tint={...quiet}
     for (const [i,x0] of [[0,-A/2],[1,0]]) newsprint(w,'page.'+i,[A/2,B],(x,y)=>at(x0+x,-B/2+y,.0011),i+3,i===1)
@@ -419,7 +426,7 @@ const emitters={
     // Written sheet, opened from two folds.
     const X=.082,Z=.105,curl=z=>.0100*smooth(.030,.105,abs(z))*(.7+.3*Math.sign(z))+.0022*exp(-(((abs(z)-.035)/.006)**2))
     placed(w,[-.073,0,-.012],[0,.055,0],()=>{
-      const rows=w.detail(28,16,8),cols=w.detail(8,4,2),step=2*Z/rows,paper=.00016
+      const rows=w.detail(28,16,8),cols=w.detail(8,4,2),step=2*Z/rows,paper=sheetThickness
       const at=(x,z,h=paper)=>[x,curl(z)*(1+.10*sin(x*20))+h,z]
       for (const front of [true,false]) w.skin(front?'sheet':'sheet.back','paper',cream,cols,rows,(u,v)=>{
         const x=mix(-X,X,u),z=mix(-Z,Z,v)
